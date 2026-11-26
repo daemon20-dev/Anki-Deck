@@ -28,7 +28,8 @@
 
   <!-- FOOTER: explanation toggle -->
   <div id="gm-footer">
-    <button id="gm-expl-btn" type="button" aria-controls="gm-expl-anim-wrap" aria-expanded="false" disabled>
+    <button id="gm-expl-btn" type="button" aria-controls="gm-expl-anim-wrap" aria-expanded="false" disabled
+            onclick="event.stopPropagation(); window.gmToggleExplanation && window.gmToggleExplanation();">
       Explanation <span class="gm-kbd">H</span>
     </button>
   </div>
@@ -62,21 +63,21 @@
     }
   };
 
+  // Enable the button only when this card has an explanation. The click is
+  // handled by its inline onclick (no listener to stack up across renders).
   var btn = document.getElementById('gm-expl-btn');
-  if (btn && document.getElementById('gm-expl-anim-wrap')) {
-    btn.disabled = false;
-    btn.addEventListener('click', function () { window.gmToggleExplanation(); });
-  }
+  if (btn) btn.disabled = !document.getElementById('gm-expl-anim-wrap');
 
   /* ── AnkiDroid: bind to "User Action 1" ── */
   window.userJs1 = function () { window.gmToggleExplanation(); };
 
-  /* ── Desktop hotkey: H (registered once per page) ── */
-  if (!window.gmExplHotkeyBound) {
-    window.gmExplHotkeyBound = true;
-    document.addEventListener('keyup', function (e) {
+  /* ── Desktop hotkey: H — one press, one toggle (registered once per page).
+     keydown reacts immediately; held-down repeats are ignored. ── */
+  if (!window.gmExplHotkeyBound2) {
+    window.gmExplHotkeyBound2 = true;
+    document.addEventListener('keydown', function (e) {
       var t = e.target;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.code === 'KeyH' || e.key === 'h' || e.key === 'H') window.gmToggleExplanation();
     });

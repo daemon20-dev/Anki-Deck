@@ -250,6 +250,8 @@
 
   var blocks = document.querySelectorAll('#gm-question, #gm-answer, #gm-expl-body');
   for (var b = 0; b < blocks.length; b++) {
+    if (blocks[b].getAttribute('data-gm-formatted')) continue;     // already done
+    blocks[b].setAttribute('data-gm-formatted', '1');
     try { structure(blocks[b]); } catch (e) { /* never break the card over formatting */ }
     try { decorate(blocks[b]); } catch (e) { }
   }

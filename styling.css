@@ -111,10 +111,16 @@ body {
   align-items: center;
   padding: 20px 16px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  /* The stage only positions the card: taps outside the card fall
+     through to Anki (show answer / tap zones / gestures). */
+  pointer-events: none;
+  /* Edge vignette lives here: the stage is a full-screen layer anyway,
+     so this costs no extra GPU memory. */
+  background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(1, 2, 10, 0.7) 100%) no-repeat;
 }
+#gm-stage > #gm-panel { pointer-events: auto; }
 
 #qa { opacity: 1 !important; transition: none !important; }
 
@@ -158,8 +164,7 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
 
 /* Everything that moves is a GPU layer that only animates transform /
    opacity — no per-frame repaints, filters or layout. */
-.gm-stars, .gm-sparkle, .gm-moon::after, .gm-shooting,
-.gm-clouds, .gm-mist, .gm-firefly { will-change: transform, opacity; }
+.gm-clouds, .gm-mist { will-change: transform; }
 
 /* ── Stars ── */
 .gm-stars {
@@ -169,6 +174,8 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
           mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 78%);
 }
 .gm-stars--near {
+  animation: none;          /* static: painted into the sky, no extra GPU layer */
+  opacity: 0.55;
   --d: 2.5s;
   animation-duration: 7s;
 }
@@ -283,7 +290,6 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
   position: absolute;
   width: 18px;
   height: 8px;
-  will-change: transform;
   animation: gm-flap 0.9s ease-in-out infinite alternate;
 }
 .gm-bird svg { fill: rgba(196, 206, 240, 0.55); }
@@ -367,9 +373,8 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
 .gm-firefly:nth-child(7) { left: 94%; bottom: 20%; --d: 7.8s; }
 
 /* Gentle vignette so the panel always reads well */
-.gm-vignette {
-  background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(1, 2, 10, 0.7) 100%);
-}
+/* The vignette is painted by #gm-stage (one layer fewer). */
+.gm-vignette { display: none; }
 
 /* ════════════════════════════════════════════════
    4. SCENE KEYFRAMES
@@ -765,6 +770,10 @@ li.gm-labelled--note { list-style: none; margin-left: -1.2em; }
   text-transform: uppercase;
   color: var(--ink-3);
   cursor: pointer;
+  min-height: 36px;
+  touch-action: manipulation;          /* no double-tap-zoom delay on phones */
+  -webkit-user-select: none;
+          user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease,
               box-shadow 0.2s ease, transform 0.15s ease;
@@ -907,4 +916,9 @@ li.gm-labelled--note { list-style: none; margin-left: -1.2em; }
   .gm-flock--low  { top: 52%; }
   #gm-panel { font-size: 15px; }
   #gm-question { font-size: 1.15em; }
+}
+
+/* Phones: one cloud strip instead of two (saves a ~9 MB GPU layer). */
+@media (max-width: 600px) {
+  .gm-clouds--low { display: none; }
 }
