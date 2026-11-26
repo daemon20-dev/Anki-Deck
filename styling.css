@@ -535,9 +535,8 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
   text-align: left; text-align-last: left; line-height: 1.35; color: #fff;
 }
 .gm-block h1, .gm-block h2 {
-  margin: 1.2em 0 0.55em; padding-bottom: 0.35em;
+  margin: 1.2em 0 0.5em;
   font-size: 1.12em; font-weight: 750; letter-spacing: 0.01em;
-  border-bottom: 1px solid var(--line-strong);
 }
 .gm-block h3 { margin: 1em 0 0.4em; font-size: 1.02em; font-weight: 700; color: #e3e8ff; }
 .gm-block h4 { margin: 0.85em 0 0.3em; font-size: 0.95em; font-weight: 650; color: var(--accent); }
@@ -647,7 +646,15 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
 .gm-rich li { text-align: justify; }
 #gm-answer.gm-rich { font-size: 0.97em; line-height: 1.7; }
 .gm-rich th, .gm-rich td { text-align: left; text-align-last: auto; -webkit-hyphens: manual; hyphens: manual; }
-.gm-gap { height: 0.7em; }
+.gm-gap { height: 0.3em; }
+/* A little space after each paragraph (each line/paragraph you typed) */
+.gm-block .gm-line:not(:last-child) { margin-bottom: 0.6em; }
+.gm-block .gm-line + ul, .gm-block .gm-line + ol { margin-top: 0; }
+
+/* (1) (2) (3) / (a) (b) (c) enumerations keep their parenthesised markers */
+@counter-style gm-paren-decimal { system: extends decimal; prefix: "("; suffix: ") "; }
+@counter-style gm-paren-alpha   { system: extends lower-alpha; prefix: "("; suffix: ") "; }
+.gm-block ol[style*="gm-paren"] { padding-left: 2em; }
 .gm-gap + .gm-sublabel, .gm-gap + .gm-caps-label, .gm-gap + .gm-term,
 .gm-gap + h2, .gm-gap + h3, .gm-gap + h4, .gm-gap + .gm-labelled--note { margin-top: 0; }
 
