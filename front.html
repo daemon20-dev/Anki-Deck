@@ -106,74 +106,112 @@
 
 <script>
 (function () {
-  /* ── Plain-text formatter (basic deck) ──
-     Text pasted from Circle to Search, phones or other plain-text sources
-     arrives as lines with "•", "-", "1." markers or tab / "|"-separated
-     columns. At display time (notes are never modified) such lines become
-     real bullet lists, numbered lists and tables, so they pick up the
-     card's list and table styling. Blocks that already contain real lists
-     or tables are left exactly as they are. */
-  var SP = '(?:\\s|&nbsp;|\\u00a0)';
-  var LEAD_TAGS = /^((?:<[^>]+>)*)([\s\S]*)$/;
-  var BULLET = new RegExp('^(' + SP + '*)([•●◦○▪■‣⁃∙·\\-–—*])' + SP + '+([\\s\\S]*)$');
-  var NUMBER = new RegExp('^(' + SP + '*)(\\d{1,3}|[a-zA-Z]|[ivxIVX]{1,5})([.)])' + SP + '+([\\s\\S]*)$');
+  'use strict';
+  /* ── Reviewer formatter (basic deck) ──────────────────────────────────
+     Runs when a card is shown; notes are never modified. Works on Front,
+     Back and Explanation whether the text was pasted as plain text
+     (Circle to Search, phones, Markdown from an AI chat) or as rich text.
 
-  function indentOf(s) {
-    return s.replace(/&nbsp;| /g, ' ').replace(/\t/g, '    ').length;
+     Structure (plain text / Markdown only):
+       ## / ### / ####  and  "I. Title" / "A. Title"   → headings
+       • ● - * ◦ ▪ (indented = nested)                  → bullet lists
+       1.  a.  i. (indented or lettered = nested)       → numbered lists
+       tab- or |-separated rows, |---| separators       → tables
+       **bold**  *italic*                               → bold / italic
+     Conventions (any text):
+       General Rule: / Exception: / Exceptions: / NOTE: → labelled lines
+       ELEMENTS OF …: / REQUISITES OF …: (all caps)     → list labels
+       OBLIGATION (all-caps line)                       → definition term
+       "As to subject matter:" before a list            → sub-label
+       "- Term - description" list items                → bold term
+       [Art. 1156, NCC]                                 → provision citation
+       (Case v. Case, G.R. No. …, Year)                 → italic case cite
+  */
+  var NB = '(?:\\s|&nbsp;|\\u00a0)';
+  var LEAD_TAGS = /^((?:<[^>]+>)*)([\s\S]*)$/;
+  var MD_HEAD = /^\s*(#{1,6})\s+([\s\S]*)$/;
+  var BULLET = new RegExp('^(' + NB + '*)([•●◦○▪■‣⁃∙·\\-–*])' + NB + '+([\\s\\S]*)$');
+  var NUMBER = new RegExp('^(' + NB + '*)(\\d{1,3}|[ivx]{1,5}|[a-z]|[IVXL]{1,4}|[A-Z])([.)])' + NB + '+([\\s\\S]*)$');
+  var LIST_STYLE = { '1': 'decimal', a: 'lower-alpha', A: 'upper-alpha', i: 'lower-roman' };
+
+  function strip(s) { return s.replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' '); }
+  function indentOf(s) { return s.replace(/&nbsp;| /g, ' ').replace(/\t/g, '    ').length; }
+
+  function inline(s) {
+    return s
+      .replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>')
+      .replace(/__([^_]+?)__/g, '<b>$1</b>')
+      .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, '$1<i>$2</i>');
+  }
+
+  // "Main Concept Title": short, no closing punctuation, mostly capitalised words
+  function looksLikeTitle(html) {
+    var t = strip(html).trim();
+    if (!t || t.length > 110 || /[.;,]$/.test(t)) return false;
+    var words = t.split(/\s+/);
+    var caps = words.filter(function (w) { return /^[A-Z0-9("'\[]/.test(w); }).length;
+    return caps >= Math.ceil(words.length * 0.6);
   }
 
   function classify(raw) {
     var t = LEAD_TAGS.exec(raw), tags = t[1], rest = t[2], m;
+    var plain = strip(rest);
+    if (/^\s*```/.test(plain)) return { kind: 'skip' };
+
+    if ((m = MD_HEAD.exec(rest))) {
+      var n = m[1].length;
+      return { kind: 'head', level: n <= 2 ? 2 : n === 3 ? 3 : 4, html: tags + m[2] };
+    }
     if ((m = BULLET.exec(rest))) {
-      var lvl = indentOf(m[1]) >= 6 ? 2 : indentOf(m[1]) >= 2 ? 1 : 0;
+      var ind = indentOf(m[1]);
+      var lvl = ind >= 2 ? Math.min(3, Math.floor(ind / 2)) : 0;
       if (/[◦○]/.test(m[2])) lvl = Math.max(lvl, 1);
       if (/[▪■]/.test(m[2])) lvl = Math.max(lvl, 2);
       return { kind: 'li', ordered: false, level: lvl, html: tags + m[3] };
     }
     if ((m = NUMBER.exec(rest))) {
-      var mark = m[2], type = /^\d/.test(mark) ? '1' : /^[ivx]{2,}$/i.test(mark) ? 'i' : 'a';
-      var level = type === '1' ? 0 : type === 'a' ? 1 : 2;
-      level = Math.max(level, indentOf(m[1]) >= 2 ? 1 : 0);
-      return { kind: 'li', ordered: true, type: type, level: level, html: tags + m[4],
-               weak: type !== '1' };   // letters / roman need a neighbouring item to count
+      var mark = m[2], body = tags + m[4];
+      if (/^[A-Z]+$/.test(mark) && m[3] === '.' && looksLikeTitle(m[4])) {
+        // Plain-text headings: "I. Main Concept" (Roman) / "A. Sub-Concept" (letter)
+        var roman = /^[IVXL]+$/.test(mark) && (mark.length > 1 || /[IVX]/.test(mark));
+        return { kind: 'head', level: roman ? 2 : 3, html: tags + mark + '. ' + m[4] };
+      }
+      var type = /^\d/.test(mark) ? '1' : /^[ivx]{2,}$/.test(mark) ? 'i' : /^[A-Z]+$/.test(mark) ? 'A' : 'a';
+      var indN = indentOf(m[1]);
+      var level = indN >= 2 ? Math.min(3, Math.floor(indN / 2)) : type === '1' ? 0 : type === 'i' ? 2 : 1;
+      return { kind: 'li', ordered: true, type: type, level: level, html: body, weak: type !== '1' };
     }
-    var plain = raw.replace(/<[^>]+>/g, '');
     if (plain.indexOf('\t') !== -1) return { kind: 'row', cells: raw.split('\t') };
     if ((plain.match(/\|/g) || []).length >= 2 || /^\s*\|/.test(plain)) {
-      if (/^[\s|:\-]+$/.test(plain)) return { kind: 'sep' };          // markdown |---|---|
+      if (/^[\s|:\-]+$/.test(plain)) return { kind: 'sep' };          // |---|---|
       var cells = raw.split('|');
       if (/^\s*(<[^>]+>\s*)*$/.test(cells[0])) cells.shift();
       if (cells.length && /^\s*(<[^>]+>\s*)*$/.test(cells[cells.length - 1])) cells.pop();
       return { kind: 'row', cells: cells };
     }
-    return { kind: /^\s*$/.test(plain.replace(/&nbsp;/g, '')) ? 'blank' : 'text', html: raw };
+    return { kind: /^\s*$/.test(plain) ? 'blank' : 'text', html: raw };
   }
 
   function buildList(items) {
     var out = '', stack = [];
     function open(it) {
       var tag = it.ordered ? 'ol' : 'ul';
-      out += '<' + tag + (it.ordered && it.type !== '1' ? ' type="' + it.type + '"' : '') + '>';
+      out += '<' + tag + (it.ordered ? ' style="list-style-type:' + LIST_STYLE[it.type] + '"' : '') + '>';
       stack.push({ tag: tag, level: it.level });
     }
-    items.forEach(function (it, i) {
+    items.forEach(function (it) {
       if (!stack.length) open(it);
+      else if (it.level > stack[stack.length - 1].level) open(it);
       else {
+        out += '</li>';
+        while (stack.length > 1 && it.level < stack[stack.length - 1].level) out += '</' + stack.pop().tag + '></li>';
         var top = stack[stack.length - 1];
-        if (it.level > top.level) { open(it); }
-        else {
-          out += '</li>';
-          while (stack.length > 1 && it.level < stack[stack.length - 1].level) {
-            out += '</' + stack.pop().tag + '></li>';
-          }
-          top = stack[stack.length - 1];
-          if ((it.ordered ? 'ol' : 'ul') !== top.tag && it.level === top.level) {
-            out += '</' + stack.pop().tag + '>';
-            open(it);
-          }
+        if ((it.ordered ? 'ol' : 'ul') !== top.tag && it.level === top.level) {
+          out += '</' + stack.pop().tag + '>';
+          open(it);
         }
       }
-      out += '<li>' + it.html.trim();
+      out += '<li>' + inline(it.html.trim());
     });
     out += '</li>';
     while (stack.length) out += '</' + stack.pop().tag + '>' + (stack.length ? '</li>' : '');
@@ -181,40 +219,36 @@
   }
 
   function buildTable(rows) {
-    var out = '<table>';
-    rows.forEach(function (r, i) {
+    return '<table>' + rows.map(function (r, i) {
       var tag = i === 0 ? 'th' : 'td';
-      out += '<tr>' + r.cells.map(function (c) { return '<' + tag + '>' + c.trim() + '</' + tag + '>'; }).join('') + '</tr>';
-    });
-    return out + '</table>';
+      return '<tr>' + r.cells.map(function (c) { return '<' + tag + '>' + inline(c.trim()) + '</' + tag + '>'; }).join('') + '</tr>';
+    }).join('') + '</table>';
   }
 
-  function format(el) {
+  /* 1. Plain text / Markdown → structure */
+  function structure(el) {
     var html = el.innerHTML;
-    if (/<(ul|ol|table)\b/i.test(html)) return;            // already real lists / tables
+    if (/<(ul|ol|table|h[1-6])\b/i.test(html)) return;   // already rich: keep as pasted
 
     var lines = html
       .replace(/\r/g, '')
-      .replace(/<(div|p)(\s[^>]*)?>\s*<br\s*\/?>\s*<\/\1>/gi, '\n')        // <div><br></div> = one empty line
-      .replace(/<\/(div|p)>\s*<(div|p)(\s[^>]*)?>/gi, '\n')               // line boundary between blocks
+      .replace(/<(div|p)(\s[^>]*)?>\s*<br\s*\/?>\s*<\/\1>/gi, '\n')      // <div><br></div> = empty line
+      .replace(/<\/(div|p)>\s*<(div|p)(\s[^>]*)?>/gi, '\n')
       .replace(/<\/?(div|p)(\s[^>]*)?>/gi, '\n')
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/^\n+|\n+$/g, '')
       .split('\n');
     var parts = lines.map(classify);
 
-    // Letter / roman items only count when another list item is next to them
+    // Lettered / roman items only count when another list item is next to them
     parts.forEach(function (p, i) {
-      if (p.weak) {
-        var near = function (j) { while (parts[j] && parts[j].kind === 'blank') j += j > i ? 1 : -1; return parts[j] && parts[j].kind === 'li'; };
-        if (!near(i - 1) && !near(i + 1)) parts[i] = { kind: 'text', html: lines[i] };
-      }
+      if (!p.weak) return;
+      var near = function (j, d) { while (parts[j] && parts[j].kind === 'blank') j += d; return parts[j] && parts[j].kind === 'li'; };
+      if (!near(i - 1, -1) && !near(i + 1, 1)) parts[i] = { kind: 'text', html: lines[i] };
     });
-    var rowCount = parts.filter(function (p) { return p.kind === 'row'; }).length;
-    if (!parts.some(function (p) { return p.kind === 'li'; }) && rowCount < 2) return;   // nothing to do
 
     var out = [], i = 0;
-    function nextNonBlank(j) { while (parts[j] && parts[j].kind === 'blank') j++; return j; }
+    var nextNonBlank = function (j) { while (parts[j] && parts[j].kind === 'blank') j++; return j; };
     while (i < parts.length) {
       var p = parts[i];
       if (p.kind === 'li') {
@@ -232,27 +266,98 @@
           i++;
         }
         out.push(rows.length >= 2 ? { block: buildTable(rows) }
-                                  : { text: rows.map(function (r) { return r.cells.join(' '); }).join('<br>') });
+          : { line: rows.map(function (r) { return r.cells.join(' '); }).join(' ') });
+      } else if (p.kind === 'head') {
+        out.push({ block: '<h' + p.level + '>' + inline(p.html.trim()) + '</h' + p.level + '>' });
+        i++;
+      } else if (p.kind === 'skip') {
+        i++;
       } else {
-        out.push({ text: p.html, blank: p.kind === 'blank' });
+        out.push(p.kind === 'blank' ? { blank: true } : { line: p.html });
         i++;
       }
     }
 
-    // Re-join: text lines with <br>, blocks on their own, no stray blank lines around blocks
-    var res = '', prevBlock = true;
+    var res = '';
     out.forEach(function (o, k) {
-      if (o.block) { res += o.block; prevBlock = true; return; }
-      if (o.blank && (prevBlock || (out[k + 1] && out[k + 1].block) || k === out.length - 1)) return;
-      res += (prevBlock ? '' : '<br>') + o.text;
-      prevBlock = false;
+      if (o.block) res += o.block;
+      else if (o.line !== undefined) res += '<div class="gm-line">' + inline(o.line) + '</div>';
+      else if (k > 0 && out[k - 1].line !== undefined && out[k + 1] && out[k + 1].line !== undefined) res += '<div class="gm-gap"></div>';
     });
     el.innerHTML = res;
   }
 
+  /* 2. Reviewer conventions (any text, rich or plain) */
+  var CITE = /\[([^\[\]]{2,160})\]/g;
+  var CASE = /\(([^()]{0,200}?(?:\sv(?:s)?\.\s|G\.R\.|\bPhil\.|SCRA)[^()]{0,200})\)/g;
+  var LABEL = /^(\s*(?:<(?!\/)[^>]+>\s*)*)(General Rules?|Exceptions? to the Exceptions?|Exceptions?|NOTES?|Note|Notes)\s*(:)?((?:\s*<\/[^>]+>)*)\s*(:)?\s*/;
+
+  function decorate(el) {
+    // Citations, in text only (never inside tags)
+    el.innerHTML = el.innerHTML.replace(/(^|>)([^<]+)/g, function (all, gt, text) {
+      return gt + text
+        .replace(CITE, function (m, inner) {
+          return /\d|NCC|Code|Constitution|Rules?|R\.A\.|Act|Decree/.test(inner) ? '<span class="gm-cite">[' + inner + ']</span>' : m;
+        })
+        .replace(CASE, '<i class="gm-case">($1)</i>');
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('i, em'), function (n) {
+      if (/^\s*\(/.test(n.textContent) && /\)\s*$/.test(n.textContent)) n.classList.add('gm-case');
+    });
+
+    var nodes = el.querySelectorAll('.gm-line, p, li, div');
+    Array.prototype.forEach.call(nodes, function (node) {
+      if (node.tagName === 'DIV' && !node.classList.contains('gm-line') &&
+          node.querySelector('div, p, ul, ol, table, h2, h3, h4')) return;     // containers
+
+      // Labelled lines: General Rule / Exception / NOTE
+      var m = LABEL.exec(node.innerHTML);
+      if (m && (m[3] || m[5])) {
+        var word = m[2].toLowerCase();
+        var kind = /^note/.test(word) ? 'note' : /^exception/.test(word) ? 'exc' : 'rule';
+        node.innerHTML = m[1] + '<span class="gm-label gm-label--' + kind + '">' + m[2] + ':</span>' + m[4] +
+          (node.innerHTML.length > m[0].length ? ' ' : '') + node.innerHTML.slice(m[0].length);
+        node.classList.add('gm-labelled', 'gm-labelled--' + kind);
+        return;
+      }
+
+      // Own text (without nested lists)
+      var own = node.cloneNode(true);
+      Array.prototype.forEach.call(own.querySelectorAll('ul, ol, table'), function (x) { x.remove(); });
+      var txt = own.textContent.replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+      var noCite = txt.replace(/\[[^\]]*\]/g, '').trim();
+      var letters = noCite.replace(/[^A-Za-z]/g, '');
+      var allCaps = letters.length >= 3 && letters === letters.toUpperCase();
+      var next = node.nextElementSibling;
+
+      if (node.tagName !== 'LI') {
+        if (allCaps && /:$/.test(noCite)) { node.classList.add('gm-caps-label'); return; }     // ELEMENTS OF …:
+        if (allCaps && noCite.split(' ').length <= 6 && !/[.:]$/.test(noCite)) { node.classList.add('gm-term'); return; }  // OBLIGATION
+        if (/:$/.test(txt) && txt.length <= 110 && next && /^(UL|OL|TABLE)$/.test(next.tagName)) {
+          node.classList.add('gm-sublabel');                                                    // As to subject matter:
+          return;
+        }
+      }
+
+      // "Term - description" list items: bold term (unless already bold)
+      if (node.tagName === 'LI') {
+        var t = /^((?:\s*<(?!\/)[^>]+>)*)([^<>]{2,90}?)\s[-–]\s/.exec(node.innerHTML);
+        if (t && !/<(b|strong)\b/i.test(t[1]) && t[2].trim().split(/\s+/).length <= 10) {
+          node.innerHTML = t[1] + '<b class="gm-dt">' + t[2].trim() + '</b> - ' + node.innerHTML.slice(t[0].length);
+        }
+      }
+    });
+
+    // Structured content reads as a justified reviewer page
+    if (el.querySelector('h2, h3, h4, ul, ol, table, .gm-labelled, .gm-caps-label, .gm-term') ||
+        el.querySelectorAll('.gm-line').length > 2) el.classList.add('gm-rich');
+  }
+
   var blocks = document.querySelectorAll('#gm-question, #gm-answer, #gm-expl-body');
   for (var b = 0; b < blocks.length; b++) {
-    try { format(blocks[b]); } catch (e) { /* never break the card over formatting */ }
+    try { structure(blocks[b]); } catch (e) { /* never break the card over formatting */ }
+    try { decorate(blocks[b]); } catch (e) { }
   }
 }());
 </script>

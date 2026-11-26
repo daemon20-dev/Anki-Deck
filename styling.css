@@ -525,11 +525,19 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
 .gm-block p, .gm-block div > p { margin: 0.5em 0; }
 .gm-block p:first-child { margin-top: 0; }
 .gm-block p:last-child  { margin-bottom: 0; }
+/* Reviewer headings: ## I. Main  /  ### A. Sub  /  #### Sub-sub */
 .gm-block h1, .gm-block h2, .gm-block h3, .gm-block h4 {
-  margin: 0.6em 0 0.35em; line-height: 1.3; font-weight: 700; color: #fff;
+  text-align: left; text-align-last: left; line-height: 1.35; color: #fff;
 }
-.gm-block h1 { font-size: 1.35em; } .gm-block h2 { font-size: 1.2em; }
-.gm-block h3 { font-size: 1.08em; } .gm-block h4 { font-size: 1em; }
+.gm-block h1, .gm-block h2 {
+  margin: 1.2em 0 0.55em; padding-bottom: 0.35em;
+  font-size: 1.12em; font-weight: 750; letter-spacing: 0.01em;
+  border-bottom: 1px solid var(--line-strong);
+}
+.gm-block h3 { margin: 1em 0 0.4em; font-size: 1.02em; font-weight: 700; color: #e3e8ff; }
+.gm-block h4 { margin: 0.85em 0 0.3em; font-size: 0.95em; font-weight: 650; color: var(--accent); }
+.gm-block > h1:first-child, .gm-block > h2:first-child,
+.gm-block > h3:first-child, .gm-block > h4:first-child { margin-top: 0; }
 .gm-block hr { border: 0; border-top: 1px solid var(--line-strong); margin: 0.9em 0; }
 .gm-block blockquote {
   margin: 0.6em 0; padding: 0.2em 0 0.2em 0.9em; text-align: left;
@@ -620,6 +628,69 @@ img { max-width: 100%; height: auto; border-radius: 10px; }
 /* Anki {{hint:Field}} links */
 .gm-block a.hint { font-size: 0.85em; color: var(--ink-3); text-decoration: none; border-bottom: 1px dashed var(--ink-4); }
 .gm-block div.hint { margin-top: 0.4em; font-size: 0.9em; color: var(--ink-2); }
+/* ── Reviewer conventions (set by src/format.html) ── */
+
+/* Structured answers / explanations read as a justified page */
+.gm-block.gm-rich {
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+          hyphens: auto;
+}
+.gm-rich ul, .gm-rich ol { display: block; margin-left: 0; margin-right: 0; }
+.gm-rich li { text-align: justify; }
+#gm-answer.gm-rich { font-size: 0.97em; line-height: 1.7; }
+.gm-rich th, .gm-rich td { text-align: left; text-align-last: auto; -webkit-hyphens: manual; hyphens: manual; }
+.gm-gap { height: 0.7em; }
+.gm-gap + .gm-sublabel, .gm-gap + .gm-caps-label, .gm-gap + .gm-term,
+.gm-gap + h2, .gm-gap + h3, .gm-gap + h4, .gm-gap + .gm-labelled--note { margin-top: 0; }
+
+/* Labels: General Rule / Exception / NOTE */
+.gm-label { font-weight: 750; margin-right: 0.15em; }
+.gm-label--rule { color: #aebfff; }
+.gm-label--exc  { color: #ffb8c6; }
+.gm-label--note { color: #ffe0a6; }
+.gm-labelled--rule, .gm-labelled--exc { margin: 0.35em 0; }
+.gm-labelled--exc { padding-left: 0.9em; }        /* exception sits under its rule */
+.gm-labelled--note {
+  margin: 0.6em 0;
+  padding: 0.5em 0.8em;
+  border-left: 2px solid rgba(255, 224, 166, 0.45);
+  border-radius: 0 8px 8px 0;
+  background: rgba(255, 224, 166, 0.05);
+}
+li.gm-labelled--note { list-style: none; margin-left: -1.2em; }
+
+/* ELEMENTS OF …: / REQUISITES OF …: */
+.gm-caps-label {
+  margin: 0.9em 0 0.3em;
+  text-align: left;
+  font-size: 0.84em;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+/* OBLIGATION (definition term) */
+.gm-term {
+  margin: 0.9em 0 0.15em;
+  text-align: left;
+  font-size: 0.9em;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #fff;
+}
+/* As to subject matter: / Art. 19 vs. Art. 21: */
+.gm-sublabel { margin: 0.7em 0 0.15em; text-align: left; font-style: italic; font-weight: 600; color: var(--ink-2); }
+.gm-block > :first-child.gm-caps-label, .gm-block > :first-child.gm-term, .gm-block > :first-child.gm-sublabel { margin-top: 0; }
+
+/* Term - description */
+.gm-dt { color: #fff; font-weight: 700; }
+
+/* [Art. 1156, NCC]  and  (Case v. Case, G.R. No. …) */
+.gm-cite { color: var(--accent); font-size: 0.9em; opacity: 0.85; }
+.gm-case { color: var(--ink-3); font-style: italic; }
+
 /* @rich-text:end */
 
 /* ── Height-animated collapsibles (no JS measuring needed) ── */
