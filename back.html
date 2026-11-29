@@ -355,6 +355,27 @@
     Array.prototype.forEach.call(el.querySelectorAll('.gm-sec'), function (d) { if (!d.childNodes.length) d.remove(); });
   }
 
+  /* Content after an ALL-CAPS list label ("LEGAL EFFECTS …:") belongs to
+     it until the next topic, label or heading: wrap it so it is indented
+     beneath the label (topic > list label > sub-label > items). */
+  function groupUnderLabels(el) {
+    var kids = Array.prototype.slice.call(el.children), group = null;
+    kids.forEach(function (n) {
+      var stop = /^H[1-6]$/.test(n.tagName) || n.classList.contains('gm-term') || n.classList.contains('gm-caps-label');
+      if (stop) {
+        group = null;
+        if (n.classList.contains('gm-caps-label')) {
+          group = document.createElement('div');
+          group.className = 'gm-sec gm-sec--label';
+          n.parentNode.insertBefore(group, n.nextSibling);
+        }
+        return;
+      }
+      if (group) group.appendChild(n);
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('.gm-sec--label'), function (d) { if (!d.childNodes.length) d.remove(); });
+  }
+
   /* 2. Reviewer conventions (any text, rich or plain) */
   var CITE = /\[([^\[\]]{2,160})\]/g;
   var CASE = /\(([^()]{0,200}?(?:\sv(?:s)?\.\s|G\.R\.|\bPhil\.|SCRA)[^()]{0,200})\)/g;
@@ -417,6 +438,7 @@
       }
     });
 
+    groupUnderLabels(el);
     sectionize(el);
 
     // Structured content reads as a justified reviewer page
