@@ -212,6 +212,25 @@
     el.innerHTML = res;
   }
 
+  /* Group content under its heading so the hierarchy shows:
+     h2 (I.) > h3 (A.) section > h4 section. Headings stay at their own level;
+     the content below them is wrapped and indented. */
+  function sectionize(el) {
+    if (!el.querySelector(':scope > h3, :scope > h4')) return;
+    var frag = document.createDocumentFragment(), sec3 = null, sec4 = null;
+    function section(level) { var d = document.createElement('div'); d.className = 'gm-sec gm-sec--' + level; return d; }
+    Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+      var tag = n.nodeType === 1 ? n.tagName : '';
+      if (tag === 'H1' || tag === 'H2') { sec3 = sec4 = null; frag.appendChild(n); }
+      else if (tag === 'H3') { sec4 = null; frag.appendChild(n); sec3 = section(3); frag.appendChild(sec3); }
+      else if (tag === 'H4') { var host = sec3 || frag; host.appendChild(n); sec4 = section(4); host.appendChild(sec4); }
+      else (sec4 || sec3 || frag).appendChild(n);
+    });
+    el.innerHTML = '';
+    el.appendChild(frag);
+    Array.prototype.forEach.call(el.querySelectorAll('.gm-sec'), function (d) { if (!d.childNodes.length) d.remove(); });
+  }
+
   /* 2. Reviewer conventions (any text, rich or plain) */
   var CITE = /\[([^\[\]]{2,160})\]/g;
   var CASE = /\(([^()]{0,200}?(?:\sv(?:s)?\.\s|G\.R\.|\bPhil\.|SCRA)[^()]{0,200})\)/g;
@@ -273,6 +292,8 @@
         }
       }
     });
+
+    sectionize(el);
 
     // Structured content reads as a justified reviewer page
     if (el.querySelector('h2, h3, h4, ul, ol, table, .gm-labelled, .gm-caps-label, .gm-term') ||
