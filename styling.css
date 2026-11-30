@@ -748,6 +748,29 @@ h1 + .gm-term, h2 + .gm-term, h3 + .gm-term, h4 + .gm-term { margin-top: 0.2em; 
 .gm-cite { color: #9aa8d6; font-size: 0.93em; font-weight: 400; font-style: normal; text-decoration: none; letter-spacing: 0; }
 .gm-case { color: #9aa8d6; font-style: italic; font-weight: 400; text-decoration: none; }
 
+/* ── PLAIN FORMAL STYLE (overrides the above) ───────────────────────
+   Only bold and bullets: one text colour, no lines, no indented
+   sections, no boxes. Structure is shown by bold alone. Justified. */
+.gm-block.gm-rich, .gm-rich li { text-align: justify; text-align-last: left; }
+.gm-block h1, .gm-block h2, .gm-block h3, .gm-block h4,
+.gm-term, .gm-caps-label, .gm-sublabel {
+  margin: 1em 0 0.35em; padding: 0; border: 0; background: none;
+  font-size: 1em; font-weight: 700; font-style: normal; letter-spacing: 0;
+  line-height: inherit; text-transform: none; color: inherit; text-align: left;
+}
+.gm-block > :first-child { margin-top: 0 !important; }
+.gm-sec, .gm-sec--label, .gm-sec--3, .gm-sec--4 { padding: 0; margin: 0; border: 0; }
+.gm-labelled--exc, .gm-labelled--note, li.gm-labelled--note {
+  padding: 0; margin: 0.35em 0; border: 0; background: none; list-style: inherit;
+}
+.gm-label, .gm-label--rule, .gm-label--exc, .gm-label--note, .gm-dt { color: inherit; font-weight: 700; }
+.gm-cite, .gm-case { color: inherit; font-size: inherit; }
+.gm-block li::marker { color: inherit; }
+.gm-block ul ul, .gm-block ol ol, .gm-block ul ol, .gm-block ol ul { margin: 0.2em 0; }
+.gm-block table, .gm-block th, .gm-block td { color: inherit; }
+.gm-block th, .gm-block thead td { background: none !important; }
+.gm-block tr:nth-child(even) td { background: none; }
+
 /* @rich-text:end */
 
 /* ── Height-animated collapsibles (no JS measuring needed) ── */
