@@ -20,11 +20,13 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   light pours out through the arch in a fan of shafts that spreads down to
   the bottom corners; the shafts sway and flicker, a pool of light follows
   them, and the far side falls into shadow. Dust, and fireflies at night,
-  drift through it. A paper and plaster texture lies over everything.
+  drift through it. There is no paper texture; only a very fine film grain.
 - **Strict palette:** eight colours and their mixes: midnight `#050b16`,
   navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
   sepia `#5c4532`, vermilion `#a8452b` (small accents only) and laurel
   `#4d5f3a` (leaves and trees). They are listed at the top of `styling.css`.
+  By night the blues are slightly greyer, and a warm orange (ochre and
+  vermilion mixed) lights cloud edges, leaves and trees.
 - **Dark mode:** a deep blue night, parchment text on midnight, gold
   details. **Light mode:** a rich day sky with deep blue cloud shadows,
   midnight text on parchment. Switch with the round sun or moon button in

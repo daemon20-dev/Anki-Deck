@@ -114,7 +114,7 @@ rays = (f'<defs><radialGradient id="lx-g-ray" gradientUnits="userSpaceOnUse" cx=
 
 
 # Painterly clouds: shade, body, sunlit side and a bright rim, lit from the sun
-def cloud(cx, cy, size, rng, lx=None, ly=None):
+def cloud(cx, cy, size, rng, lx=None, ly=None, soft=False):
     if lx is None:
         dx, dy = SX - cx, SY - cy
         n = math.hypot(dx, dy) or 1
@@ -126,9 +126,13 @@ def cloud(cx, cy, size, rng, lx=None, ly=None):
         puffs.append((cx + math.cos(a) * d * 1.5, cy + math.sin(a) * d * .7, size * rng.uniform(.32, .58)))
     shade = "".join(f'<circle cx="{f(x - lx * s * .24)}" cy="{f(y - ly * s * .24)}" r="{f(s)}"/>' for x, y, s in puffs)
     body = "".join(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(s * .92)}"/>' for x, y, s in puffs)
-    lit = "".join(f'<circle cx="{f(x + lx * s * .2)}" cy="{f(y + ly * s * .2)}" r="{f(s * .74)}"/>'
+    # soft clouds (the low bank behind the hills) get feathered light, so
+    # their highlights don't read as round bushes behind the trees
+    lf = ' fill="url(#lx-g-softlit)"' if soft else ""
+    rf = ' fill="url(#lx-g-softrim)"' if soft else ""
+    lit = "".join(f'<circle cx="{f(x + lx * s * .2)}" cy="{f(y + ly * s * .2)}" r="{f(s * .74)}"{lf}/>'
                   for x, y, s in puffs)
-    rim = "".join(f'<circle cx="{f(x + lx * s * .4)}" cy="{f(y + ly * s * .4)}" r="{f(s * .56)}"/>'
+    rim = "".join(f'<circle cx="{f(x + lx * s * .4)}" cy="{f(y + ly * s * .4)}" r="{f(s * .56)}"{rf}/>'
                   for x, y, s in puffs)
     return (f'<g class="lx-c-shade">{shade}</g><g class="lx-c-body">{body}</g>'
             f'<g class="lx-c-lit">{lit}</g><g class="lx-c-rim">{rim}</g>')
@@ -167,8 +171,11 @@ bank = []
 for off in (-1440, 0, 1440, 2880):
     for x, y, size, seed in spec:
         if -size * 1.6 < x + off < 2880 + size * 1.6:
-            bank.append(cloud(x + off, y, size, random.Random(seed), .25, -.97))
-bank = '<rect x="-1440" y="830" width="5760" height="120" class="lx-c-body"/>' + "".join(bank)
+            bank.append(cloud(x + off, y, size, random.Random(seed), .25, -.97, soft=True))
+bank = ('<defs><radialGradient id="lx-g-softlit">' + stop(0, "--cl-lit", 1) + stop(.55, "--cl-lit", .7) + stop(1, "--cl-lit", 0)
+        + '</radialGradient><radialGradient id="lx-g-softrim">' + stop(0, "--cl-rim", 1) + stop(.4, "--cl-rim", .5) + stop(1, "--cl-rim", 0)
+        + '</radialGradient></defs>'
+        + '<rect x="-1440" y="830" width="5760" height="120" class="lx-c-body"/>' + "".join(bank))
 
 
 # ════════════════ ARCHITECTURE ════════════════
@@ -745,19 +752,36 @@ def cypress(x, base, h, w):
     lit = "lx-g-tree-r" if side > 0 else "lx-g-tree-l"
     body = (f'M{f(x)} {f(base - h)} C{f(x + w * .45)} {f(base - h * .7)} {f(x + w * .6)} {f(base - h * .25)} {f(x + w * .2)} {f(base)} '
             f'L{f(x - w * .2)} {f(base)} C{f(x - w * .6)} {f(base - h * .25)} {f(x - w * .45)} {f(base - h * .7)} {f(x)} {f(base - h)} Z')
-    tufts = "".join(f'<ellipse cx="{f(x + side * w * .16 * (1 - abs(t - .5)))}" cy="{f(base - h * t)}" rx="{f(w * .3 * (1.2 - t))}" '
-                    f'ry="{f(h * .05)}" class="lx-tree-lit" opacity=".55"/>' for t in (.22, .4, .58, .74))
-    return (f'<path d="{body}" class="lx-tree"/><path d="{body}" fill="url(#{lit})"/>' + tufts
+
+    def edge(u, inset):                 # a point just inside the lit edge, u = 0 at the foot, 1 at the tip
+        bulge = math.sin(math.pi * min(1, u * 1.35)) * .42 + .18 * (1 - u)
+        return x + side * w * max(.04, bulge - inset), base - h * u
+    # short, flame-like brush strokes along the lit edge, as a painter would lay them
+    strokes = []
+    for u0, u1, ins in ((.1, .3, .1), (.27, .5, .08), (.47, .7, .1), (.66, .88, .12)):
+        pts = [edge(u0 + (u1 - u0) * k / 4, ins + .06 * math.sin(math.pi * k / 4)) for k in range(5)]
+        strokes.append(f'<path d="{poly(pts)}" fill="none" class="lx-tree-lit" stroke-width="{f(w * .11)}" '
+                       f'stroke-linecap="round" opacity=".7"/>')
+    return (f'<path d="{body}" class="lx-tree"/><path d="{body}" fill="url(#{lit})"/>' + "".join(strokes)
             + f'<ellipse cx="{f(x + side * w * .5)}" cy="{f(base + 1)}" rx="{f(w * 1.1)}" ry="2.5" fill="url(#lx-g-pool2)"/>')
 
 
 def pine(x, base, h):
-    canopy = "".join(f'<ellipse cx="{f(x + dx)}" cy="{f(base - h + dy)}" rx="{rx}" ry="{ry}" class="lx-tree"/>'
-                     for dx, dy, rx, ry in ((0, 0, 34, 11), (-20, 5, 22, 8), (22, 4, 24, 8), (-4, -6, 22, 8)))
-    canopy += "".join(f'<ellipse cx="{f(x + dx)}" cy="{f(base - h + dy)}" rx="{rx}" ry="{ry}" fill="url(#lx-g-crown)"/>'
-                      for dx, dy, rx, ry in ((0, 0, 34, 11), (-20, 5, 22, 8), (22, 4, 24, 8), (-4, -6, 22, 8)))
-    return (f'<path d="M{f(x)} {base} Q{f(x - 4)} {f(base - h * .5)} {f(x + 2)} {f(base - h + 4)}" fill="none" class="lx-tree-ln" stroke-width="3"/>'
-            + canopy + f'<ellipse cx="{f(x + 6)}" cy="{f(base - h - 6)}" rx="16" ry="4" class="lx-tree-lit"/>')
+    """An umbrella pine: a flat, lumpy crown on a leaning trunk."""
+    top, half = base - h, 40
+    rr = random.Random(int(x))
+    # crown outline: a scalloped top edge, a flatter underside
+    up = [(x - half + 2 * half * k / 10, top - 5 * math.sin(math.pi * k / 10) - rr.uniform(0, 3.5)) for k in range(11)]
+    d = f"M{f(x - half)} {f(top + 6)}"
+    for (x0, y0), (x1, y1) in zip(up, up[1:]):
+        d += f" Q{f((x0 + x1) / 2)} {f(min(y0, y1) - 4.5)} {f(x1)} {f(y1)}"
+    d += f" Q{f(x + half + 2)} {f(top + 9)} {f(x + half - 6)} {f(top + 11)} Q{f(x)} {f(top + 16)} {f(x - half + 6)} {f(top + 11)} Q{f(x - half - 2)} {f(top + 9)} {f(x - half)} {f(top + 6)}Z"
+    # light catches the top of each lump: short arcs, not dots
+    lit = "".join(f'<path d="M{f(x0 + 1)} {f(y0 - 1)} Q{f((x0 + x1) / 2)} {f(min(y0, y1) - 4)} {f(x1 - 1)} {f(y1 - 1)}" '
+                  f'fill="none" class="lx-tree-lit" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>'
+                  for (x0, y0), (x1, y1) in zip(up[2:9], up[3:10]))
+    return (f'<path d="M{f(x)} {base} Q{f(x - 4)} {f(base - h * .5)} {f(x + 2)} {f(top + 8)}" fill="none" class="lx-tree-ln" stroke-width="3"/>'
+            f'<path d="{d}" class="lx-tree"/><path d="{d}" fill="url(#lx-g-crown)"/>' + lit)
 
 
 def temple(x, base, s=1.0):
@@ -784,8 +808,8 @@ LAND_DEFS = ('<defs><linearGradient id="lx-g-ridge" x1="0" y1="0" x2="0" y2="1">
              '<linearGradient id="lx-g-tree-l" x1="1" y1="0" x2="0" y2="0">'
              + stop(0, "--leaf-lo", .45) + stop(.5, "--leaf-lo", .05) + stop(.62, "--leaf-hi", .22) + stop(1, "--leaf-hi", .5)
              + '</linearGradient>'
-             '<radialGradient id="lx-g-crown" cx=".45" cy=".2" r=".8">'
-             + stop(0, "--leaf-hi", .5) + stop(.45, "--leaf-hi", .08) + stop(1, "--leaf-lo", .55) + '</radialGradient>'
+             '<linearGradient id="lx-g-crown" x1="0" y1="0" x2="0" y2="1">'
+             + stop(0, "--leaf-hi", .32) + stop(.4, "--leaf-hi", .04) + stop(1, "--leaf-lo", .6) + '</linearGradient>'
              '<radialGradient id="lx-g-pool2">' + stop(0, "--leaf-lo", .55) + stop(1, "--leaf-lo", 0) + '</radialGradient>'
              '</defs>')
 land = (LAND_DEFS + ridge(812, 22, 2, "lx-hill-far") + temple(880, 806, 1.0)
@@ -836,7 +860,6 @@ html = ['<!-- ░░ LUMEN ░░ animated background, generated by tools/gen_fr
         '  <div class="lx-l lx-side"></div>\n',
         layer("lx-flies", flies),
         f'  <div class="lx-feathers">{feathers}</div>\n',
-        '  <div class="lx-l lx-plaster"></div>\n',
         '  <div class="lx-grain"></div>\n',
         '  <div class="lx-l lx-vignette"></div>\n',
         '</div>\n']
