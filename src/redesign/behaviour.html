@@ -52,20 +52,6 @@
     card.querySelector('.lx-q').classList.add('lx-inked');
   }
 
-  /* ── Focus line: tap a line of the answer or explanation to keep it
-     bright and dim the rest; tap it again (or empty space) to clear. ── */
-  if (back) {
-    card.addEventListener('click', function (e) {
-      if (e.target.closest('a, button, input, textarea, select, .cloze')) return;
-      var u = e.target.closest('.lx-inked .lx-u');
-      var lit = card.querySelector('.lx-lit');
-      if (lit) lit.classList.remove('lx-lit');
-      var on = u && u !== lit;
-      if (on) u.classList.add('lx-lit');
-      card.classList.toggle('lx-spot', !!on);
-    });
-  }
-
   /* ── Explanation, shown at the bottom of the card; folds away. Looks elements up on every call, so it never
      holds on to a stale card (Anki desktop reuses the page between cards). ── */
   window.lxToggleExplanation = function (force) {
@@ -74,11 +60,6 @@
     if (!wrap) return;
     var open = typeof force === 'boolean' ? force : !wrap.classList.contains('is-open');
     wrap.classList.toggle('is-open', open);
-    if (!open) {
-      var c = document.getElementById('lx-card');
-      var lit = c && c.querySelector('#lx-expl .lx-lit');
-      if (lit) { lit.classList.remove('lx-lit'); c.classList.remove('lx-spot'); }
-    }
     if (btn) {
       btn.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));

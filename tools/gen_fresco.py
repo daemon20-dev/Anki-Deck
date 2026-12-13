@@ -647,27 +647,6 @@ beams = (f'<defs><radialGradient id="lx-g-beam" gradientUnits="userSpaceOnUse" c
 
 shafts = f'<g clip-path="url(#lx-c-cone)" fill="url(#lx-g-beam)">' + "".join(shafts) + '</g>'
 
-# Motes drifting in the sunlight
-def dot(cls, x, y, r, d, t):
-    return f'<i class="{cls}" style="--x:{round(x)};--y:{round(y)};--r:{f(r)};--d:{f(d)}s;--t:{f(t)}s"></i>'
-
-
-motes = "".join(
-    dot("lx-mote", SX + math.cos(a) * d * 1.2, SY + 80 + math.sin(a) * d * .8, R.uniform(.8, 2), R.uniform(0, 14), R.uniform(9, 17))
-    for a, d in ((R.uniform(0, 2 * math.pi), R.uniform(40, 520)) for _ in range(48)))
-
-# Feathers drifting down (HTML, so each one can fall the full height)
-feather = ('<svg viewBox="0 0 24 64" aria-hidden="true">'
-           '<path class="lx-f-vane" d="M12 4 C20 12 21 30 17 46 C15 52 13 56 12 58 C11 56 9 52 7 46 C3 30 4 12 12 4 Z"/>'
-           '<path class="lx-f-line" d="M12 6 L12 63" stroke-width="1"/>'
-           + "".join(f'<path class="lx-f-line" d="M12 {y} L{x} {y - 5}" stroke-width=".5"/>'
-                     for y, x in ((14, 18), (20, 19.5), (26, 20), (32, 20), (38, 19.5), (44, 18),
-                                  (14, 6), (20, 4.5), (26, 4), (32, 4), (38, 4.5), (44, 6)))
-           + '</svg>')
-feathers = "".join(
-    f'<span class="lx-feather" style="left:{l}%;--d:{d}s;--t:{t}s;--s:{s}"><span class="lx-sway">{feather}</span></span>'
-    for l, d, t, s in ((14, 0, 34, 1), (31, 13, 41, .8), (47, 26, 37, 1.1), (63, 6, 44, .75), (78, 19, 39, .95), (90, 31, 46, .85)))
-
 # ════════════════ LANDSCAPE AND VEGETATION ════════════════
 # Leaves are written as plain paths (no transforms), so every renderer draws
 # them the same. Classes: lx-lf leaf, lx-lf2 sunlit leaf, lx-lf0 leaf in
@@ -861,7 +840,7 @@ def ridge(y0, amp, seed, cls):
     rr = random.Random(seed)
     pts = [(x, y0 - amp * (math.sin(x / 90 + seed) * .6 + math.sin(x / 37 + seed * 2) * .25) - rr.uniform(0, 3))
            for x in range(360, 1100, 20)]
-    d = f"M360 900 {poly(pts)[1:]} L1100 900 Z"
+    d = f"M360 960 {poly(pts)[1:]} L1100 960 Z"
     return f'<path d="{d}" class="{cls}"/><path d="{d}" fill="url(#lx-g-ridge)"/>'
 
 
@@ -902,7 +881,12 @@ def pine(x, base, h):
             f'<path d="{d}" class="lx-tree"/><path d="{d}" fill="url(#lx-g-crown)"/>' + lit)
 
 
-def temple(x, base, s=1.0):
+def temple(x, base, s=1.0, foot=None):
+    foot = base + 8 * s if foot is None else foot
+    steps = "".join(f'<rect x="{f(x - (31 + 3 * k) * s)}" y="{f(base + k * 3 * s)}" width="{f((62 + 6 * k) * s)}" '
+                    f'height="{f(foot - base - k * 3 * s)}" class="lx-temple"/>'
+                    f'<rect x="{f(x - (31 + 3 * k) * s)}" y="{f(base + k * 3 * s + 2.2 * s)}" width="{f((62 + 6 * k) * s)}" '
+                    f'height="{f(.8 * s)}" class="lx-temple-sh"/>' for k in range(3))
     o = [f'<path d="M{f(x - 30 * s)} {f(base - 26 * s)} L{f(x)} {f(base - 38 * s)} L{f(x + 30 * s)} {f(base - 26 * s)} Z" class="lx-temple"/>',
          f'<rect x="{f(x - 30 * s)}" y="{f(base - 26 * s)}" width="{f(60 * s)}" height="{f(3 * s)}" class="lx-temple"/>',
          f'<rect x="{f(x - 31 * s)}" y="{f(base - 3 * s)}" width="{f(62 * s)}" height="{f(3 * s)}" class="lx-temple"/>']
@@ -912,7 +896,7 @@ def temple(x, base, s=1.0):
     # the shaded underside of the roof and the cella behind the columns
     o.append(f'<rect x="{f(x - 30 * s)}" y="{f(base - 23 * s)}" width="{f(60 * s)}" height="{f(2 * s)}" class="lx-temple-sh"/>')
     o.insert(0, f'<rect x="{f(x - 24 * s)}" y="{f(base - 23 * s)}" width="{f(48 * s)}" height="{f(20 * s)}" class="lx-temple-sh" opacity=".6"/>')
-    return "".join(o)
+    return "".join(o) + steps
 
 
 LAND_DEFS = ('<defs><linearGradient id="lx-g-ridge" x1="0" y1="0" x2="0" y2="1">'
@@ -930,30 +914,23 @@ LAND_DEFS = ('<defs><linearGradient id="lx-g-ridge" x1="0" y1="0" x2="0" y2="1">
              + stop(0, "--leaf-hi", .32) + stop(.4, "--leaf-hi", .04) + stop(1, "--leaf-lo", .6) + '</linearGradient>'
              '<radialGradient id="lx-g-pool2">' + stop(0, "--leaf-lo", .55) + stop(1, "--leaf-lo", 0) + '</radialGradient>'
              '</defs>')
-land = (LAND_DEFS + ridge(812, 22, 2, "lx-hill-far") + temple(880, 806, 1.0)
+def ridge_y(x, y0, amp, seed):
+    rr = random.Random(seed)
+    pts = [(xx, y0 - amp * (math.sin(xx / 90 + seed) * .6 + math.sin(xx / 37 + seed * 2) * .25) - rr.uniform(0, 3))
+           for xx in range(360, 1100, 20)]
+    return pts
+
+
+_far = [y for xx, y in ridge_y(0, 812, 22, 2) if 840 <= xx <= 920]
+LIFT = 28                               # how far the hills rise from where they sat
+land = ('<g transform="translate(0 -%d)">' % LIFT + LAND_DEFS + ridge(812, 22, 2, "lx-hill-far")
+        + temple(880, min(_far) + 1.5, 1.0, foot=max(_far) + 6)
         + '<rect x="360" y="780" width="740" height="70" fill="url(#lx-g-haze)"/>'
         + ridge(842, 16, 5, "lx-hill-near")
         + "".join(cypress(x, b, h, w) for x, b, h, w in
                   ((452, 846, 96, 17), (474, 848, 70, 13), (512, 850, 118, 19), (936, 846, 108, 18),
                    (962, 849, 78, 14), (990, 846, 124, 20)))
-        + pine(590, 846, 62) + pine(842, 848, 50))
-
-# Fireflies by night, glints of pollen by day
-flies = []
-for _ in range(30):
-    if R.random() < .55:
-        x = R.choice([R.uniform(-60, 420), R.uniform(1020, 1500)])
-        y = R.uniform(260, 860)
-    else:
-        x, y = R.uniform(440, 1000), R.uniform(560, 850)
-    flies.append(dot(f"lx-fly lx-fly-{R.choice('abc')}", x, y, R.uniform(5, 9), R.uniform(0, 20), R.uniform(9, 18)))
-flies = "".join(flies)
-
-leaf_svg = ('<svg viewBox="-10 -18 20 20" aria-hidden="true">'
-            f'<path class="lx-fall-leaf" d="{shape(IVY, 0, 0, 0, 1)}"/></svg>')
-feathers += "".join(
-    f'<span class="lx-feather lx-leaf" style="left:{l}%;--d:{d}s;--t:{t}s;--s:{s}"><span class="lx-sway">{leaf_svg}</span></span>'
-    for l, d, t, s in ((8, 4, 29, .9), (24, 21, 33, .7), (71, 11, 31, .85), (94, 27, 35, .75)))
+        + pine(590, 846, 62) + pine(842, 848, 50) + '</g>')
 
 # ════════════════ ASSEMBLE ════════════════
 html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" style="display:none">\n',
@@ -966,7 +943,6 @@ html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" st
         layer("lx-rings lx-rings-a", rings_a),
         layer("lx-rings lx-rings-b", rings_b),
         layer("lx-swirl", swirl),
-        f'  <div class="lx-l lx-dots lx-motes">{motes}</div>\n',
         f'  <div class="lx-strip lx-bank"><svg viewBox="0 0 2880 900" preserveAspectRatio="none" aria-hidden="true">{bank}</svg></div>\n',
         layer("lx-land", land),
         layer("lx-arch", arch + veg),
@@ -974,8 +950,6 @@ html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" st
         layer("lx-shafts", shafts),
         '  <div class="lx-l lx-glow"></div>\n',
         '  <div class="lx-l lx-side"></div>\n',
-        f'  <div class="lx-l lx-dots lx-flies">{flies}</div>\n',
-        f'  <div class="lx-feathers">{feathers}</div>\n',
         '  <div class="lx-grain"></div>\n',
         '  <div class="lx-l lx-vignette"></div>\n',
         '</div>\n']

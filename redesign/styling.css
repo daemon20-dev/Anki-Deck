@@ -5,10 +5,9 @@
      triumphal arch, with fluted Corinthian columns, a Greek key frieze
      with the motto SAPERE AVDE ("dare to know"), niches and laurel
      reliefs, overgrown with ivy and acanthus. Through the arch, a sun
-     vortex turns over hills with cypresses and a small temple, clouds
-     swirl, stars and fireflies shine at night, and feathers and leaves
-     drift down through beams of light that slowly sweep across the
-     stone. The scene keeps running when the card flips. Only whole
+     stands over hills with cypresses and a small temple. Only the light
+     (turning rays, swaying shafts) and the clouds move; there are no
+     particles. The scene keeps running when the card flips. Only whole
      layers move, so animating it never repaints the drawing.
    • One strict palette of nine colours (section 1). Every colour in the
      theme is one of them, at some opacity, or a mix of two. Dark and
@@ -20,13 +19,12 @@
      midnight).
    • Switch modes with the small round button in the top right corner on
      every card, the T key, or AnkiDroid User Action 2. Remembered.
-   • Front: the question, with the explanation closed below it.
+   • Front: only the question.
    • Back: a line of light opens from a small star, the answer comes into
      focus piece by piece, and the explanation follows at the bottom of
      the card, closed until asked for: the book button beside the mode
      button, its heading, the H key or AnkiDroid User Action 1 open it and
      bring it into view, and fold it again.
-     Tap a line to focus it.
    • One stylesheet for the basic and cloze note types. No network
      fonts or images. Respects "reduce motion".
    ════════════════════════════════════════════════════════════════ */
@@ -109,10 +107,6 @@
   --tree:     var(--midnight);
   --tree-lit: rgba(var(--ember-rgb), 0.55);
   --temple:   rgba(var(--clay-rgb), 0.8);
-  --fly:      var(--ochre);    --fly-op: 1;
-  --mote:   var(--parchment);
-  --vane:   rgba(var(--parchment-rgb), 0.92);
-  --quill:  var(--ochre);
   --grain-op: 0.08;
   --vignette: rgba(var(--midnight-rgb), 0.95);
   --veil: rgba(var(--midnight-rgb), 0.35);
@@ -198,10 +192,6 @@
   --tree:     var(--laurel);
   --tree-lit: rgba(var(--ochre-rgb), 0.45);
   --temple:   var(--parchment);
-  --fly:      var(--parchment); --fly-op: 0.75;
-  --mote:   var(--ochre);
-  --vane:   var(--parchment);
-  --quill:  var(--sepia);
   --grain-op: 0.09;
   --vignette: rgba(var(--ink-rgb), 0.68);
   --veil: rgba(var(--parchment-rgb), 0.4);
@@ -337,7 +327,6 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-gf         { fill: var(--gilt-fill); }
 .lx-inscr      { fill: var(--inscr, var(--gilt-fill)); font: 600 21px var(--serif); letter-spacing: 0.32em; }
 .lx-beams      { opacity: var(--beam-op); }
-.lx-mote       { fill: var(--mote); }
 .lx-fl-shade   { flood-color: var(--fl-shade); }
 .lx-fl-lit     { flood-color: var(--fl-lit); }
 .lx-tex        { opacity: var(--tex-op); }
@@ -357,27 +346,17 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-tree-ln    { stroke: var(--tree); }
 .lx-temple     { fill: var(--temple); }
 .lx-temple-sh  { fill: var(--hill-near); }
-.lx-flies      { opacity: var(--fly-op); }
-.lx-fall-leaf  { fill: var(--leaf); fill: color-mix(in srgb, var(--leaf) 70%, var(--leaf-hi)); }
-:root:not([data-lx-theme="light"]) .lx-fall-leaf { fill: color-mix(in srgb, var(--leaf) 45%, var(--midnight)); }
-.lx-f-vane     { fill: var(--vane); }
-.lx-f-line     { stroke: var(--quill); fill: none; }
-
-/* The sun vortex. Whole layers turn (cheap for the GPU), pivoting on
-   the sun: two sets of brush rings turn opposite ways, the rays turn
-   slowly, and the clouds swirl around it slower still. */
-.lx-rays, .lx-rings, .lx-swirl {
+:root:not([data-lx-theme="light"]) 
+/* Only the light and the clouds move. Whole layers turn (cheap for the
+   GPU), pivoting on the sun: the rays turn slowly and the clouds swirl
+   around it slower still. The rings and the glow hold still. */
+.lx-rays, .lx-swirl {
   transform-origin: 50% calc(100% - 570 * var(--u));
   will-change: transform;
 }
 .lx-rays     { animation: lx-turn 420s linear infinite; }
-.lx-rings-a  { animation: lx-turn 150s linear infinite; }
-.lx-rings-b  { animation: lx-turn 210s linear infinite reverse, lx-breathe 8s ease-in-out infinite alternate; }
 .lx-swirl    { animation: lx-turn 900s linear infinite; }
-.lx-warm     { animation: lx-breathe 11s ease-in-out infinite alternate; }
-.lx-core     { animation: lx-breathe 6s ease-in-out infinite alternate; --d: 2s; }
-.lx-warm, .lx-core, .lx-side, .lx-side::after { will-change: opacity; }
-.lx-dots > i { will-change: transform, opacity; }
+.lx-side, .lx-side::after { will-change: opacity; }
 .lx-beams > svg { animation: lx-breathe 9s ease-in-out infinite alternate; --d: 3s; will-change: opacity; }
 /* Directional light: the sun's light pours out through the arch in a fan
    that spreads to the bottom corners. The shafts inside it sway slowly as
@@ -414,58 +393,8 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 @keyframes lx-side { from { opacity: var(--side-op); } to { opacity: calc(var(--side-op) * 0.3); } }
 
 
-/* Fireflies wander and blink */
-.lx-fly {
-  background: radial-gradient(closest-side, var(--fly) 0%, var(--fly) 18%, transparent 100%);
-  animation: var(--fly-path, lx-fly-a) var(--t, 12s) ease-in-out infinite;
-}
-.lx-fly-b { --fly-path: lx-fly-b; }
-.lx-fly-c { --fly-path: lx-fly-c; }
-@keyframes lx-fly-a {
-  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
-  15%  { opacity: 1; }
-  40%  { transform: translate3d(calc(28 * var(--u)), calc(-30 * var(--u)), 0); opacity: 0.35; }
-  60%  { opacity: 1; }
-  100% { transform: translate3d(calc(-14 * var(--u)), calc(-64 * var(--u)), 0); opacity: 0; }
-}
-@keyframes lx-fly-b {
-  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
-  20%  { opacity: 0.9; }
-  50%  { transform: translate3d(calc(-34 * var(--u)), calc(-18 * var(--u)), 0); opacity: 0.2; }
-  75%  { opacity: 1; }
-  100% { transform: translate3d(calc(-8 * var(--u)), calc(-52 * var(--u)), 0); opacity: 0; }
-}
-@keyframes lx-fly-c {
-  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
-  25%  { opacity: 1; }
-  45%  { transform: translate3d(calc(18 * var(--u)), calc(14 * var(--u)), 0); opacity: 0.4; }
-  70%  { opacity: 0.95; }
-  100% { transform: translate3d(calc(40 * var(--u)), calc(-36 * var(--u)), 0); opacity: 0; }
-}
-.lx-stars > svg { animation: lx-twinkle 7s ease-in-out infinite alternate; will-change: opacity; }
-.lx-stars-b > svg { --d: 3.5s; }
-@keyframes lx-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
 @keyframes lx-breathe { from { opacity: 0.7; } to { opacity: 1; } }
 @keyframes lx-turn { to { transform: rotate(360deg); } }
-
-/* Motes and fireflies: small dots placed in drawing units */
-.lx-dots > i {
-  position: absolute;
-  left: calc(50% + (var(--x) - 720 - var(--r)) * var(--u));
-  top: calc(100% - (900 - var(--y) + var(--r)) * var(--u));
-  width: calc(var(--r) * 2 * var(--u));
-  height: calc(var(--r) * 2 * var(--u));
-  border-radius: 50%;
-  opacity: 0;
-}
-/* Motes drift up through the sunlight */
-.lx-mote { background: var(--mote); animation: lx-mote var(--t, 12s) linear infinite; }
-@keyframes lx-mote {
-  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
-  20%  { opacity: 0.9; }
-  80%  { opacity: 0.7; }
-  100% { transform: translate3d(0, calc(-140 * var(--u)), 0); opacity: 0; }
-}
 
 /* The cloud bank at the foot of the sky: a strip two periods wide,
    scaled like the other layers, sliding one period and looping. */
@@ -481,28 +410,6 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-strip > svg { display: block; width: 100%; height: 100%; }
 .lx-bank { animation: lx-drift 260s linear infinite; }
 @keyframes lx-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
-
-/* Feathers drift down through the light, rocking as they fall */
-.lx-feathers { position: absolute; inset: 0; overflow: hidden; }
-.lx-feather {
-  position: absolute;
-  top: -90px;
-  width: calc(20px * var(--s, 1));
-  animation: lx-fall var(--t, 40s) linear infinite;
-  will-change: transform;
-}
-.lx-feather .lx-sway { display: block; animation: lx-rock 6s ease-in-out infinite alternate; }
-.lx-feather svg { display: block; width: 100%; height: auto; overflow: visible; }
-@keyframes lx-fall {
-  0%   { transform: translate3d(0, 0, 0) rotate(-20deg); opacity: 0; }
-  8%   { opacity: 0.9; }
-  85%  { opacity: 0.8; }
-  100% { transform: translate3d(-60px, calc(100vh + 160px), 0) rotate(40deg); opacity: 0; }
-}
-@keyframes lx-rock {
-  from { transform: translateX(-26px) rotate(-28deg); }
-  to   { transform: translateX(26px) rotate(22deg); }
-}
 
 /* Texture: a fine film grain */
 .lx-grain {
@@ -662,17 +569,6 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   animation: lx-focus-in 0.3s var(--ease) calc(0.06s + min(var(--i, 0), 8) * 30ms) backwards;
 }
 .lx-back.lx-cloze .lx-q .lx-u { animation: lx-focus-in 0.3s var(--ease) calc(0.02s + min(var(--i, 0), 8) * 30ms) backwards; }
-
-/* Focus line: tap a line to keep it bright and dim the rest */
-.lx-u { border-radius: 6px; transition: opacity 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease; }
-.lx-back .lx-inked .lx-u:not(.cloze) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.lx-spot .lx-inked .lx-u:not(.cloze) { opacity: 0.26; }
-.lx-spot .lx-inked .lx-u.lx-lit {
-  opacity: 1;
-  background-color: var(--lit-bg);
-  box-shadow: 0 0 0 6px var(--lit-bg);
-}
-.lx-spot .lx-q { opacity: 0.4; transition: opacity 0.3s ease; }
 
 /* ════════════════════════════════════════════════
    7. EXPLANATION (bottom of the card) · MODE BUTTON (corner)
@@ -937,11 +833,6 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   min-width: 2.8em;
   text-align: center;
   letter-spacing: 0.14em;
-  animation: lx-glint 2.8s ease-in-out 1s infinite;
-}
-@keyframes lx-glint {
-  0%, 100% { border-bottom-color: var(--gold-soft); }
-  50%      { border-bottom-color: var(--accent); }
 }
 .lx-back.lx-cloze .cloze { color: var(--ink-strong); font-style: italic; }
 .lx-cloze .cloze-inactive { color: inherit; }
@@ -957,9 +848,8 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-back .lx-q { font-size: 1.22em; }
   .lx-sep { margin: 18px 0 16px; }
 }
-/* Phones: three feathers are enough on a narrow screen */
+/* Phones: a narrower light pool */
 @media (max-aspect-ratio: 1/1) {
-  .lx-feather:nth-child(even) { display: none; }
   .lx-glow { animation-name: lx-pool-narrow; }
 }
 @keyframes lx-pool-narrow { from { transform: translate3d(12vw, 0, 0); } to { transform: translate3d(-12vw, 0, 0); } }
@@ -970,7 +860,4 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
     animation: none !important;
     transition: none !important;
   }
-  .lx-mote { opacity: 0.5; }
-  .lx-fly { opacity: 0.6; }
-  .lx-feathers { display: none; }
 }
