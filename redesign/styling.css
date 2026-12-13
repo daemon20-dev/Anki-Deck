@@ -927,25 +927,23 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
    lx-still on any Android, iPhone or iPad (a mouse on a tablet included),
    any touch screen, or a page Anki marks as mobile. A tablet's browser
    dropped the scene's many large moving layers for a frame at a time, so
-   the card, the light beams and the glow vanished and came back. Here only
-   two layers move, each cut to the screen: the light rays glow and fade in
-   place, and the low clouds drift gently back and forth. Everything else
-   in the scene is drawn once and stays still, and the card has no layer of
-   its own between animations (it still turns over and its text still
-   comes in). Computers keep the full motion. */
+   the card, the light beams and the glow vanished and came back. Here the
+   whole scene is drawn once and stays still, the text appears at once, and
+   the card has no layer of its own; its one motion is the turn to the back,
+   which leaves no layer behind. Computers keep the full motion. */
 html.lx-still #lx-scene { contain: strict; }
-html.lx-still #lx-scene *, html.lx-still #lx-scene *::before, html.lx-still #lx-scene *::after {
+html.lx-still #lx-scene *, html.lx-still #lx-scene *::before, html.lx-still #lx-scene *::after,
+html.lx-still #lx-stage *, html.lx-still #lx-stage *::before, html.lx-still #lx-stage *::after {
   animation: none !important;
   will-change: auto !important;
   transition: none !important;
 }
-html.lx-still #lx-scene .lx-rays { transform: none; animation: lx-ray-glow 9s ease-in-out infinite alternate !important; }
-html.lx-still #lx-scene .lx-bank { animation: lx-sway 36s ease-in-out infinite alternate !important; }
+html.lx-still #lx-scene .lx-strip { transform: none !important; }
 html.lx-still .lx-l, html.lx-still .lx-l > svg { overflow: hidden; }
 html.lx-still #lx-card { transform: none; isolation: auto; transition: none; }
-html.lx-still #lx-card.lx-ready { animation-fill-mode: backwards !important; }
-@keyframes lx-ray-glow { from { opacity: 1; } to { opacity: 0.45; } }
-@keyframes lx-sway { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+html.lx-still #lx-card.lx-ready { animation: none !important; }
+html.lx-still #lx-card.lx-ready.lx-back { animation: lx-flip 0.36s var(--ease) backwards !important; }
+html.lx-still #lx-stage #lx-card:not(.lx-ready) { animation: lx-failsafe 0s linear 1.2s forwards !important; }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,
