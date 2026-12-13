@@ -45,6 +45,9 @@
     store(t);
     var still = false;
     try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    /* On touch screens the mode switches at once: the circular reveal
+       snapshots the whole page, which is heavy for a phone */
+    try { still = still || window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
     if (!document.startViewTransition || still) { go(); return; }
     var x = window.innerWidth / 2, y = window.innerHeight / 2;
     if (from && from.getBoundingClientRect) {

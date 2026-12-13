@@ -346,7 +346,6 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-tree-ln    { stroke: var(--tree); }
 .lx-temple     { fill: var(--temple); }
 .lx-temple-sh  { fill: var(--hill-near); }
-:root:not([data-lx-theme="light"]) 
 /* Only the light and the clouds move. Whole layers turn (cheap for the
    GPU), pivoting on the sun: the rays turn slowly and the clouds swirl
    around it slower still. The rings and the glow hold still. */
@@ -461,6 +460,17 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   isolation: isolate;
   transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
 }
+/* Held hidden until the card is laid out. On a slow phone the page can
+   paint before the formatter has run, which flashed the raw field text
+   (** marks, | table rows, ## headings) for a moment. The card script
+   adds lx-ready once the text is formatted; if a script ever fails, the
+   card still shows after a moment. */
+#lx-card:not(.lx-ready) {
+  visibility: hidden;
+  animation: lx-failsafe 0s linear 1.2s forwards !important;
+}
+@keyframes lx-failsafe { to { visibility: visible; } }
+
 /* A thread of gold along the top edge */
 #lx-card::after {
   content: '';
@@ -853,6 +863,14 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-glow { animation-name: lx-pool-narrow; }
 }
 @keyframes lx-pool-narrow { from { transform: translate3d(12vw, 0, 0); } to { transform: translate3d(-12vw, 0, 0); } }
+/* Touch screens: fewer moving layers. Each moving full-screen layer is
+   held in the phone's graphics memory; with too many, some phones drop
+   tiles and draw stray pieces of the scene. The rays, the cloud swirl,
+   the light shafts and the cloud bank still move; the beams, the light
+   pool and the side shadows hold still. */
+@media (pointer: coarse) {
+  .lx-beams > svg, .lx-glow, .lx-side, .lx-side::after { animation: none; will-change: auto; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,

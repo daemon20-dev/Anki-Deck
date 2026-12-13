@@ -31,7 +31,11 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   from shared tiles. The background travels inside each template as inert
   text and is built only once: on Anki desktop a flip swaps just the card,
   and the live background keeps running untouched. The card itself appears
-  in about a third of a second, using only fades and small movements.
+  in about a third of a second, using only fades and small movements. It
+  stays hidden until its text is formatted, so a slow phone never flashes
+  the raw field text. On touch screens fewer layers move (the rays, the
+  cloud swirl, the light shafts and the cloud bank), and the mode switches
+  at once.
 - **Strict palette:** nine colours and their mixes: midnight `#050b16`,
   navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
   sepia `#5c4532`, vermilion `#a8452b` (small accents only), laurel

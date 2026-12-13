@@ -6,9 +6,8 @@ A painted sky seen through a triumphal arch in the classical style: fluted
 Corinthian columns on pedestals, an entablature with a Greek key frieze and
 a tablet reading SAPERE AVDE ("dare to know"), a voussoir archivolt with a
 keystone, and side bays with a niche and urn, a laurel relief and a
-garland panel. Through the arch: a sun vortex of brush rings and spiral
-streaks, swirling clouds, a drifting cloud bank, stars at night, beams of
-light and a few falling feathers.
+garland panel. Through the arch: a sun inside still brush rings, swirling
+clouds, a drifting cloud bank, stars at night and beams of light.
 
 Strict palette: every colour is one of seven CSS variables (midnight,
 navy, lapis, ochre, parchment, sepia, vermilion) at some opacity, given
@@ -95,8 +94,8 @@ def rings(radii, seed):
 core = (f'<defs><radialGradient id="lx-g-core" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY}" r="92">'
         + stop(0, "--sun-0") + stop(.45, "--sun-0", .92) + stop(.75, "--sun-1", .7) + stop(1, "--sun-1", 0) +
         f'</radialGradient></defs><circle cx="{SX}" cy="{SY}" r="92" fill="url(#lx-g-core)"/>')
-rings_a = rings([44, 66, 92, 122, 156, 194, 236], 3)
-rings_b = rings([55, 80, 108, 140, 176, 216, 260, 306], 8)
+# kept inside the window's upper sky: larger rings left stray dashes among the low clouds
+sun_rings = rings([44, 66, 92, 122, 156, 188], 3) + rings([55, 80, 108, 140, 172], 8)
 
 rays = []
 for i in range(22):
@@ -139,18 +138,8 @@ def cloud(cx, cy, size, rng, lx=None, ly=None, soft=False):
 
 
 crng = random.Random(41)
-streaks = []
-for arm in range(7):
-    a0 = arm * 2 * math.pi / 7 + crng.uniform(-.2, .2)
-    pts = []
-    for k in range(40):
-        t = k / 39
-        a = a0 + t * 2.4
-        rad = 500 - t * 390
-        pts.append((SX + math.cos(a) * rad * 1.2, SY + math.sin(a) * rad * .8))
-    streaks.append(f'<path d="{poly(pts)}" fill="none" class="lx-r-lit" stroke-width="{f(crng.uniform(1.4, 3.2))}" '
-                   f'stroke-linecap="round" stroke-dasharray="{f(crng.uniform(60, 140))} {f(crng.uniform(14, 40))}" '
-                   f'opacity="{f(crng.uniform(.16, .3))}"/>')
+for arm in range(7):            # (the old wind streaks; kept so the clouds keep their places)
+    crng.uniform(-.2, .2); crng.uniform(1.4, 3.2); crng.uniform(60, 140); crng.uniform(14, 40); crng.uniform(.16, .3)
 swirl = []
 for i in range(46):
     t = i / 46
@@ -158,7 +147,7 @@ for i in range(46):
     rad = 190 + t * 320 + crng.uniform(-25, 25)
     cx, cy = SX + math.cos(ang) * rad * 1.2, SY + math.sin(ang) * rad * .8
     swirl.append(cloud(cx, cy, crng.uniform(30, 62) * (0.75 + t * .6), crng))
-swirl = "".join(streaks) + "".join(swirl)
+swirl = "".join(swirl)  # clouds only: the spiral wind streaks read as stray lines across the sky
 
 # Cloud bank at the foot of the sky, periodic over 1440 so the strip loops seamlessly
 brng = random.Random(77)
@@ -300,11 +289,11 @@ def left_half():
              f'<path d="M{ncx - 26} {nbot - 30}h52" class="lx-gd" stroke-width="1"/>')
     o.append(urn(ncx, nbot - 30))
     # the pier and the impost the arch springs from
-    o.append(f'<rect x="{AX - A_OUT - 4}" y="{AY - 10}" width="{A_OUT - A_IN + 12}" height="16" class="lx-st"/>'
-             f'<path d="M{AX - A_OUT - 4} {AY - 10}h{A_OUT - A_IN + 12}M{AX - A_OUT - 4} {AY + 6}h{A_OUT - A_IN + 12}" class="lx-gd" stroke-width="1"/>'
-             f'<rect x="{AX - A_IN}" y="{AY + 6}" width="{REV}" height="{STEP - AY - 6}" class="lx-st"/>'
-             f'<rect x="{AX - A_IN}" y="{AY + 6}" width="{REV}" height="{STEP - AY - 6}" fill="url(#lx-g-jamb)"/>'
-             f'<path d="M{AX - A_IN + REV} {AY + 6}V{STEP}" class="lx-gd" stroke-width="1"/>')
+    o.append(f'<rect x="{AX - A_IN}" y="{AY - 10}" width="{REV}" height="{STEP - AY + 10}" class="lx-st"/>'
+             f'<rect x="{AX - A_IN}" y="{AY - 10}" width="{REV}" height="{STEP - AY + 10}" fill="url(#lx-g-jamb)"/>'
+             f'<path d="M{AX - A_IN + REV} {AY}V{STEP}" class="lx-gd" stroke-width="1"/>'
+             f'<rect x="{AX - A_OUT - 4}" y="{AY - 10}" width="{A_OUT - A_IN + 4}" height="16" class="lx-st"/>'
+             f'<path d="M{AX - A_OUT - 4} {AY - 10}h{A_OUT - A_IN + 4}M{AX - A_OUT - 4} {AY + 6}h{A_OUT - A_IN + 4}" class="lx-gd" stroke-width="1"/>')
     return "".join(o)
 
 
@@ -593,6 +582,10 @@ def wear(seed):
 walls, cols = left_half(), left_columns()
 USE_M = lambda ref: f'<use href="#{ref}" {MIRROR}/>'
 wear_l, wear_r = wear(5), wear(9)
+# the stone around the visible opening (inside the reveal); symmetric, so it also clips the mirrored half
+WEAR_CLIP = (f'<clipPath id="lx-c-wear" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="M-400 -200 H1840 V1000 H-400 Z '
+             f'M{AX - A_IN + REV} {STEP} V{AY} A{A_IN - REV} {A_IN - REV} 0 0 1 {AX + A_IN - REV} {AY} V{STEP} Z"/></clipPath>')
+WC = 'clip-path="url(#lx-c-wear)"'
 # everything but the opening of the arch, for light and texture laid over the stone
 OPEN = f"M{AX - A_IN} {STEP} V{AY} A{A_IN} {A_IN} 0 0 1 {AX + A_IN} {AY} V{STEP} Z"
 STONE = f"M-400 -200 H1840 V1000 H-400 Z {OPEN}"
@@ -601,8 +594,8 @@ shading = (f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-key)"/>'
            f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-stone)" class="lx-tex"/>'
            f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-pits)" class="lx-tex2"/>')
 dirs = directional()
-arch = (arch_defs + f'<g id="lx-wl">{walls}</g>' + USE_M("lx-wl") + wear_l[0] + f'<g {MIRROR}>{wear_r[0]}</g>' + archivolt()
-        + f'<g id="lx-cl">{cols}</g>' + USE_M("lx-cl") + entablature() + steps + wear_l[1] + f'<g {MIRROR}>{wear_r[1]}</g>'
+arch = (arch_defs + f'<g id="lx-wl">{walls}</g>' + USE_M("lx-wl") + WEAR_CLIP + f'<g {WC}>{wear_l[0]}</g>' + f'<g {MIRROR}><g {WC}>{wear_r[0]}</g></g>' + archivolt()
+        + f'<g id="lx-cl">{cols}</g>' + USE_M("lx-cl") + entablature() + steps + f'<g {WC}>{wear_l[1]}</g>' + f'<g {MIRROR}><g {WC}>{wear_r[1]}</g></g>'
         + f'<g id="lx-dl">{dirs}</g>' + USE_M("lx-dl") + shading)
 
 # Light pouring out through the arch. The sun stands inside the opening, so
@@ -930,7 +923,7 @@ land = ('<g transform="translate(0 -%d)">' % LIFT + LAND_DEFS + ridge(812, 22, 2
         + "".join(cypress(x, b, h, w) for x, b, h, w in
                   ((452, 846, 96, 17), (474, 848, 70, 13), (512, 850, 118, 19), (936, 846, 108, 18),
                    (962, 849, 78, 14), (990, 846, 124, 20)))
-        + pine(590, 846, 62) + pine(842, 848, 50) + '</g>')
+        + pine(590, 846, 62) + pine(800, 849, 50) + '</g>')
 
 # ════════════════ ASSEMBLE ════════════════
 html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" style="display:none">\n',
@@ -940,8 +933,7 @@ html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" st
         layer("lx-warm", warm),
         layer("lx-rays", rays),
         layer("lx-core", core),
-        layer("lx-rings lx-rings-a", rings_a),
-        layer("lx-rings lx-rings-b", rings_b),
+        layer("lx-rings", sun_rings),
         layer("lx-swirl", swirl),
         f'  <div class="lx-strip lx-bank"><svg viewBox="0 0 2880 900" preserveAspectRatio="none" aria-hidden="true">{bank}</svg></div>\n',
         layer("lx-land", land),
