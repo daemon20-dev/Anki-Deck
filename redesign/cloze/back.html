@@ -351,9 +351,10 @@
     });
   }
 
-  /* ── The back is the front, extended. The card is pinned where the front
-     stood (question in the same spot), then the answer opens downward. If the
-     grown card would run off the screen, it eases up just enough. ── */
+  /* ── The back is the front, extended. The card starts where the front
+     stood (question in the same spot), then the answer opens downward while
+     the whole card eases up, so it ends centred on the screen (or at the top,
+     if it is taller than the screen). ── */
   var reveal = back && card.querySelector('.lx-reveal');
   if (reveal) {
     var stage = card.parentNode;
@@ -361,7 +362,7 @@
     var room = stage.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
     var full = card.offsetHeight, opened = reveal.offsetHeight;
     var was = Math.max(0, (room - (full - opened)) / 2);            // where the front card's top sat
-    var land = Math.max(0, Math.min(was, room - full));             // where the whole back fits, if it can
+    var land = Math.max(0, (room - full) / 2);                      // the grown card, centred
     var cardStyle = card.style;
     cardStyle.marginBottom = 'auto';
     cardStyle.marginTop = was + 'px';
