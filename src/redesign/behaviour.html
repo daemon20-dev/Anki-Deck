@@ -1,4 +1,4 @@
-<!-- ANSWER REVEAL · FOCUS LINE · EXPLANATION (button, H, AnkiDroid User Action 1) · MODE BUTTON -->
+<!-- ANSWER REVEAL · FOCUS LINE · EXPLANATION FOLD (heading, H, AnkiDroid User Action 1) -->
 <script>
 (function () {
   'use strict';
@@ -66,7 +66,7 @@
     });
   }
 
-  /* ── Explanation drawer. Looks elements up on every call, so it never
+  /* ── Explanation, shown at the bottom of the card; folds away. Looks elements up on every call, so it never
      holds on to a stale card (Anki desktop reuses the page between cards). ── */
   window.lxToggleExplanation = function (force) {
     var wrap = document.getElementById('lx-expl');
@@ -86,9 +86,6 @@
   };
 
   if (window.lxSyncTheme) window.lxSyncTheme();
-
-  var btn = document.getElementById('lx-expl-btn');
-  if (btn) btn.disabled = !document.getElementById('lx-expl');
 
   /* AnkiDroid: bind a gesture to "User Action 1" */
   window.userJs1 = function () { window.lxToggleExplanation(); };

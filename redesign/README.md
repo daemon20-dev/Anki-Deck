@@ -1,35 +1,36 @@
 # Lumen — redesigned Anki cards
 
 A separate redesign of the bar-review card templates, with a philosophy
-theme painted like a Renaissance ceiling fresco, and a dark and a light mode. Your current Moonlit Hills files
+theme painted like a classical fresco, and a dark and a light mode. Your current Moonlit Hills files
 (`front.html`, `back.html`, `styling.css`, `cloze/`) are not touched.
 
 ## What it looks like
 
-- **Background:** you look up through a stone arch, with a Greek key band
-  and engraved coffers, into a painted sky. A sun vortex of brush rings
-  turns at the top, its rays and the clouds around it swirl slowly, a bank
-  of clouds drifts along the bottom, and a few feathers fall through the
-  light. Film grain and a fresco plaster texture over everything. The scene
-  keeps running when you flip a card.
-- **Strict palette:** six colours and nothing else: umber `#20160f`,
-  sepia `#5a3f2c`, ochre `#c6974a`, parchment `#ede2cc`, lapis `#3d5c84` and
-  vermilion `#a8452b` (small accents only). They are listed at the top of
-  `styling.css`.
-- **Dark mode:** a night fresco, with parchment text on umber. **Light
-  mode:** a day fresco, with umber text on parchment. Switch with the round
-  button on the back of the card, the **T** key, or User Action 2 on
-  AnkiDroid. Your choice is remembered. If your Anki client can't keep it,
-  the cards follow Anki's own night mode.
+- **Background:** you look through the opening of a Roman triumphal arch
+  into a painted sky. Four Corinthian columns, a Greek key frieze with the
+  motto *Sapere aude*, coffered attic, and side bays with niches, urns,
+  laurel wreaths and garlands. Behind the arch a sun turns inside rings of
+  light, clouds swirl around it, a cloud bank drifts along the bottom, and
+  a few feathers fall through the light. A paper and plaster texture lies
+  over everything. The scene keeps running when you flip a card.
+- **Strict palette:** seven colours and nothing else: midnight `#0a1322`,
+  navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
+  sepia `#5c4532` and vermilion `#a8452b` (small accents only). They are
+  listed at the top of `styling.css`.
+- **Dark mode:** a dark blue night, parchment text on midnight, gold
+  details. **Light mode:** a rich day sky with deep blue cloud shadows,
+  midnight text on parchment. Switch with the small sun or moon button in
+  the top right corner, the **T** key, or User Action 2 on AnkiDroid. Your
+  choice is remembered. If your Anki client can't keep it, the cards follow
+  Anki's own night mode.
 - **Front:** the question and nothing else.
 - **Back:** a line of light opens from a small star, then the answer comes
   into focus one paragraph, bullet or table at a time.
 - **Focus line:** tap any line of the answer to keep it bright and dim the
   rest. Tap it again to clear.
-- **Explanation:** the book icon under the answer opens it, and its page
-  turns while it is open. You can also press **H**, or use User Action 1
-  on AnkiDroid. The button is greyed out when a
-  note has no explanation.
+- **Explanation:** shown open at the bottom of the card, under a heading
+  with a book icon. Tap the heading to fold it away, or press **H**, or use
+  User Action 1 on AnkiDroid. Notes with no explanation show nothing there.
 - **Type:** a book serif for the question, a clean sans for the answer.
   Plain formal answers: one ink colour, structure by bold and bullets only.
 - Works offline (no web fonts or images) and turns animation off when your
@@ -54,7 +55,7 @@ The pasted files are generated. Edit these instead, then rebuild:
 - `src/redesign/front.html`, `back.html`, `cloze/*.html`: the templates
 - `src/redesign/theme.html`: dark and light mode, remembered between cards
 - `src/redesign/toggle.html`: the mode button
-- `src/redesign/behaviour.html`: reveal, focus line and explanation button
+- `src/redesign/behaviour.html`: reveal, focus line and explanation fold
 - `src/redesign/stage.html`: keeps one card on screen in every Anki client
 - `tools/gen_fresco.py`: draws the background into `src/redesign/scene.html`
 - `redesign/styling.css`: all colours (both modes) and animation, edited directly

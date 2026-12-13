@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumen Anki cards</title>
-<meta name="claude:search" content="An interactive preview of a philosophy-themed Anki flashcard template for bar review, painted like a Renaissance ceiling fresco in a strict six-colour palette (umber, sepia, ochre, parchment, lapis, vermilion). A card floats under a stone arch with a Greek key band, before a turning sun vortex, swirling clouds and drifting feathers. The front shows only the question; flipping opens a line of light and the answer comes into focus. A book icon opens the explanation, and a round button or the T key switches between a night fresco and a day fresco.">
+<meta name="claude:search" content="An interactive preview of a philosophy-themed Anki flashcard template for bar review, painted like a fresco in a strict seven-colour palette (midnight, navy, lapis, ochre, parchment, sepia, vermilion). A card floats in the opening of a Roman triumphal arch with Corinthian columns, a Greek key frieze, niches with urns and laurel wreaths, before a turning sun, swirling clouds and drifting feathers. The front shows only the question. On the back the explanation sits at the bottom of the card under a foldable heading, and a corner button or the T key switches between a dark blue night and a rich day sky.">
 <style id="card-css"></style>
 <style>
   /* Preview only: an Anki-like answer bar under the card (follows the mode) */
@@ -13,23 +13,23 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
     height: 68px; padding: 0 16px;
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    background: var(--card-bg, #20160f); border-top: 1px solid var(--rule, rgba(237, 226, 204, 0.1));
+    background: var(--card-bg, #0a1322); border-top: 1px solid var(--rule, rgba(240, 231, 211, 0.1));
     font: 500 15px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: var(--ink-soft, rgba(237, 226, 204, 0.68));
+    color: var(--ink-soft, rgba(240, 231, 211, 0.68));
     transition: background-color .5s ease, color .5s ease;
   }
   #bar button {
     min-height: 44px; padding: 0 18px; border-radius: 8px; cursor: pointer;
-    font: inherit; color: var(--ink, #ede2cc); background: transparent;
+    font: inherit; color: var(--ink, #f0e7d3); background: transparent;
     border: 1px solid var(--btn-edge, rgba(236, 222, 204, 0.2));
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     transition: background-color .2s ease, border-color .2s ease;
   }
-  #bar button:hover { background: var(--lit-bg, #5a3f2c); border-color: var(--gold-soft, rgba(198, 151, 74, 0.38)); }
-  #bar button:focus-visible { outline: 2px solid var(--gold, #c6974a); outline-offset: 2px; }
-  #bar #main { min-width: 10.5em; background: var(--gold, #c6974a); border-color: var(--gold, #c6974a); color: var(--bg, #20160f); font-weight: 600; }
+  #bar button:hover { background: var(--lit-bg, #172a4b); border-color: var(--gold-soft, rgba(201, 162, 79, 0.38)); }
+  #bar button:focus-visible { outline: 2px solid var(--gold, #c9a24f); outline-offset: 2px; }
+  #bar #main { min-width: 10.5em; background: var(--gold, #c9a24f); border-color: var(--gold, #c9a24f); color: var(--bg, #0a1322); font-weight: 600; }
   #bar #main:hover { filter: brightness(1.08); }
-  #count { position: absolute; left: 16px; font-size: 13px; color: var(--ink-mute, rgba(237, 226, 204, 0.45)); }
+  #count { position: absolute; left: 16px; font-size: 13px; color: var(--ink-mute, rgba(240, 231, 211, 0.45)); }
   #bar kbd { margin-left: 8px; font: 600 11px/1 inherit; opacity: .7; }
   @media (max-width: 560px) { #count { display: none; } #bar kbd { display: none; } }
 </style>

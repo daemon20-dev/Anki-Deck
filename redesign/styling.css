@@ -1,19 +1,22 @@
 /* ════════════════════════════════════════════════════════════════
    LUMEN — Anki card theme for bar review
    ────────────────────────────────────────────────────────────────
-   • A philosophy theme painted like a Renaissance ceiling fresco:
-     looking up through a stone arch with a Greek key band into a sky
-     with a turning sun vortex, swirling clouds, and feathers drifting
-     down through the light. The scene keeps running when the card flips.
-   • One strict palette of six colours (section 1). Every colour in the
+   • A philosophy theme: a painted sky seen through a classical
+     triumphal arch, with fluted Corinthian columns, a Greek key frieze
+     with the motto SAPERE AVDE ("dare to know"), niches and laurel
+     reliefs. Through the arch, a sun vortex turns, clouds swirl, stars
+     shine at night and feathers drift down through beams of light.
+     The scene keeps running when the card flips.
+   • One strict palette of seven colours (section 1). Every colour in the
      theme is one of them, at some opacity. Dark and light mode only
      swap their roles.
-   • Switch modes with the round button on the back, the T key, or
-     AnkiDroid User Action 2. The choice is remembered.
+   • Switch modes with the small round button in the top right corner on
+     the back, the T key, or AnkiDroid User Action 2. Remembered.
    • Front: the question and nothing else.
-   • Back: a line of light opens from a small star, then the answer
-     comes into focus piece by piece. Tap a line to focus it.
-     Explanation: the book button, H, or AnkiDroid User Action 1.
+   • Back: a line of light opens from a small star, the answer comes into
+     focus piece by piece, and the explanation follows at the bottom of
+     the card. Tap its heading (or press H, or AnkiDroid User Action 1)
+     to fold it away. Tap a line to focus it.
    • One stylesheet for the basic and cloze note types. No network
      fonts or images. Respects "reduce motion".
    ════════════════════════════════════════════════════════════════ */
@@ -21,19 +24,21 @@
 /* ════════════════════════════════════════════════
    1. PALETTE AND TOKENS — dark mode is the default
    ────────────────────────────────────────────────
-   umber      #20160f   32, 22, 15
-   sepia      #5a3f2c   90, 63, 44
-   ochre      #c6974a   198, 151, 74
-   parchment  #ede2cc   237, 226, 204
-   lapis      #3d5c84   61, 92, 132
-   vermilion  #a8452b   168, 69, 43   (accents only)
+   midnight   #0a1322   10, 19, 34
+   navy       #172a4b   23, 42, 75
+   lapis      #2f5a8f   47, 90, 143
+   ochre      #c9a24f   201, 162, 79
+   parchment  #f0e7d3   240, 231, 211
+   sepia      #5c4532   92, 69, 50
+   vermilion  #a8452b   168, 69, 43    (small accents in light mode)
    ════════════════════════════════════════════════ */
 :root {
-  --umber: #20160f;     --umber-rgb: 32, 22, 15;
-  --sepia: #5a3f2c;     --sepia-rgb: 90, 63, 44;
-  --ochre: #c6974a;     --ochre-rgb: 198, 151, 74;
-  --parchment: #ede2cc; --parchment-rgb: 237, 226, 204;
-  --lapis: #3d5c84;     --lapis-rgb: 61, 92, 132;
+  --midnight: #0a1322;  --midnight-rgb: 10, 19, 34;
+  --navy: #172a4b;      --navy-rgb: 23, 42, 75;
+  --lapis: #2f5a8f;     --lapis-rgb: 47, 90, 143;
+  --ochre: #c9a24f;     --ochre-rgb: 201, 162, 79;
+  --parchment: #f0e7d3; --parchment-rgb: 240, 231, 211;
+  --sepia: #5c4532;     --sepia-rgb: 92, 69, 50;
   --vermilion: #a8452b; --vermilion-rgb: 168, 69, 43;
 
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
@@ -42,101 +47,112 @@
   --ease:  cubic-bezier(0.22, 1, 0.36, 1);
   --swing: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Scene: a night fresco */
-  --bg:     var(--umber);
-  --wash:   var(--lapis);  --wash-0: 0.92; --wash-1: 0.6; --wash-2: 0.18;
+  /* Scene: night, in blues and gold */
+  --bg:     var(--midnight);
+  --wash:   var(--lapis);    --wash-0: 0.78; --wash-1: 0.6; --wash-2: 0.3;
+  --deep:   var(--midnight); --deep-0: 0.55;
   --warm:   var(--ochre);
   --sun-0:  var(--parchment);
   --sun-1:  var(--ochre);
   --ring-lit: var(--parchment);
   --ring-gold: var(--ochre);
-  --cl-shade: var(--umber);  --cl-shade-op: 0.8;
-  --cl-body:  var(--sepia);
-  --cl-lit:   var(--ochre);  --cl-lit-op: 0.62;
-  --wall:   var(--umber);
-  --hatch:  var(--sepia);
-  --coffer: rgba(var(--sepia-rgb), 0.38);
-  --coffer-edge: rgba(var(--ochre-rgb), 0.22);
-  --coffer-in: rgba(var(--umber-rgb), 0.55);
-  --band:   var(--sepia);
-  --key:    var(--ochre);
-  --a-line: rgba(var(--ochre-rgb), 0.6);
-  --a-shadow: rgba(var(--umber-rgb), 0.55);
-  --crack:  rgba(var(--umber-rgb), 0.4);
+  --cl-shade: var(--midnight); --cl-shade-op: 0.7;
+  --cl-body:  var(--navy);
+  --cl-lit:   var(--lapis);    --cl-lit-op: 0.95;
+  --cl-rim:   var(--ochre);    --cl-rim-op: 0.24;
+  --star-op:  0.85;
+  --stone:    var(--navy);
+  --st-shade: var(--midnight);
+  --st-lit:   var(--lapis);
+  --line:     rgba(var(--midnight-rgb), 0.75);
+  --gilt:     rgba(var(--ochre-rgb), 0.85);
+  --gilt-fill: var(--ochre);
+  --recess:   rgba(var(--midnight-rgb), 0.55);
+  --shadow:   rgba(var(--midnight-rgb), 0.6);
+  --light:    rgba(var(--lapis-rgb), 0.5);
+  --beam:     var(--ochre);    --beam-op: 0.4;
   --mote:   var(--parchment);
   --vane:   rgba(var(--parchment-rgb), 0.92);
   --quill:  var(--ochre);
-  --grain-op: 0.08;  --plaster-op: 0.22;
-  --vignette: rgba(var(--umber-rgb), 0.72);
-  --veil: rgba(var(--umber-rgb), 0.4);
+  --grain-op: 0.07;  --plaster-op: 0.4;
+  --plaster-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .039 0 0 0 0 .075 0 0 0 0 .133 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
+  --vignette: rgba(var(--midnight-rgb), 0.72);
+  --veil: rgba(var(--midnight-rgb), 0.35);
 
   /* Card */
-  --card-bg:   rgba(var(--umber-rgb), 0.86);
-  --card-edge: rgba(var(--ochre-rgb), 0.3);
-  --card-frame: rgba(var(--ochre-rgb), 0.16);
-  --card-shadow: 0 34px 70px -30px rgba(var(--umber-rgb), 0.95);
-  --card-tex-op: 0.06;
-  --ink:        rgba(var(--parchment-rgb), 0.92);
+  --card-bg:   rgba(var(--midnight-rgb), 0.9);
+  --card-edge: rgba(var(--ochre-rgb), 0.32);
+  --card-frame: rgba(var(--ochre-rgb), 0.18);
+  --card-shadow: 0 34px 70px -30px rgba(var(--midnight-rgb), 0.95);
+  --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .941 0 0 0 0 .906 0 0 0 0 .827 1.5 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  --card-tex-op: 0.09;
+  --ink:        var(--parchment);
   --ink-strong: var(--parchment);
-  --ink-soft:   rgba(var(--parchment-rgb), 0.68);
-  --ink-mute:   rgba(var(--parchment-rgb), 0.45);
+  --ink-soft:   rgba(var(--parchment-rgb), 0.8);
+  --ink-mute:   rgba(var(--parchment-rgb), 0.56);
   --gold:       var(--ochre);
-  --gold-soft:  rgba(var(--ochre-rgb), 0.38);
+  --gold-soft:  rgba(var(--ochre-rgb), 0.4);
   --accent:     var(--ochre);
-  --rule:       rgba(var(--parchment-rgb), 0.1);
-  --rule-2:     rgba(var(--parchment-rgb), 0.18);
-  --lit-bg:     rgba(var(--ochre-rgb), 0.12);
-  --expl-bg:    rgba(var(--sepia-rgb), 0.22);
-  --btn-bg:     rgba(var(--sepia-rgb), 0.25);
-  --btn-edge:   rgba(var(--ochre-rgb), 0.28);
+  --rule:       rgba(var(--parchment-rgb), 0.12);
+  --rule-2:     rgba(var(--parchment-rgb), 0.2);
+  --lit-bg:     rgba(var(--ochre-rgb), 0.13);
+  --expl-bg:    rgba(var(--navy-rgb), 0.55);
+  --btn-bg:     rgba(var(--midnight-rgb), 0.7);
+  --btn-edge:   rgba(var(--ochre-rgb), 0.35);
 
   color-scheme: dark;
 }
 
-/* Light mode: a day fresco */
+/* Light mode: day, with a deep blue sky over warm stone */
 :root[data-lx-theme="light"] {
   --bg:     var(--parchment);
-  --wash-0: 0.64; --wash-1: 0.3; --wash-2: 0.04;
+  --wash-0: 1; --wash-1: 0.78; --wash-2: 0.42;
+  --deep:   var(--navy); --deep-0: 0.58;
   --warm:   var(--parchment);
   --ring-lit: var(--ochre);
   --ring-gold: var(--sepia);
-  --cl-shade: var(--lapis);  --cl-shade-op: 0.42;
+  --cl-shade: var(--lapis);  --cl-shade-op: 0.82;
   --cl-body:  var(--parchment);
-  --cl-lit:   var(--ochre);  --cl-lit-op: 0.26;
-  --wall:   var(--parchment);
-  --coffer: rgba(var(--ochre-rgb), 0.2);
-  --coffer-edge: rgba(var(--sepia-rgb), 0.35);
-  --coffer-in: rgba(var(--sepia-rgb), 0.12);
-  --band:   var(--ochre);
-  --key:    var(--sepia);
-  --a-line: rgba(var(--sepia-rgb), 0.7);
-  --a-shadow: rgba(var(--sepia-rgb), 0.3);
-  --crack:  rgba(var(--sepia-rgb), 0.3);
+  --cl-lit:   var(--ochre);  --cl-lit-op: 0.14;
+  --cl-rim:   var(--ochre);  --cl-rim-op: 0.16;
+  --star-op:  0;
+  --stone:    var(--parchment);
+  --st-shade: var(--sepia);
+  --st-lit:   var(--ochre);
+  --line:     rgba(var(--sepia-rgb), 0.72);
+  --gilt:     rgba(var(--sepia-rgb), 0.85);
+  --gilt-fill: var(--ochre);
+  --recess:   rgba(var(--sepia-rgb), 0.28);
+  --shadow:   rgba(var(--sepia-rgb), 0.42);
+  --light:    rgba(var(--ochre-rgb), 0.22);
+  --beam:     var(--parchment); --beam-op: 0.6;
   --mote:   var(--ochre);
   --vane:   var(--parchment);
   --quill:  var(--sepia);
-  --grain-op: 0.1;  --plaster-op: 0.5;
+  --grain-op: 0.09;  --plaster-op: 0.6;
+  --plaster-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .361 0 0 0 0 .271 0 0 0 0 .196 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
   --vignette: rgba(var(--sepia-rgb), 0.3);
-  --veil: rgba(var(--parchment-rgb), 0.45);
+  --veil: rgba(var(--parchment-rgb), 0.4);
 
-  --card-bg:   rgba(var(--parchment-rgb), 0.92);
-  --card-edge: rgba(var(--sepia-rgb), 0.28);
-  --card-frame: rgba(var(--ochre-rgb), 0.3);
-  --card-shadow: 0 34px 64px -32px rgba(var(--sepia-rgb), 0.6);
-  --card-tex-op: 0.35;
-  --ink:        rgba(var(--umber-rgb), 0.92);
-  --ink-strong: var(--umber);
-  --ink-soft:   rgba(var(--umber-rgb), 0.68);
-  --ink-mute:   rgba(var(--umber-rgb), 0.48);
+  --card-bg:   rgba(var(--parchment-rgb), 0.95);
+  --card-edge: rgba(var(--sepia-rgb), 0.3);
+  --card-frame: rgba(var(--ochre-rgb), 0.38);
+  --card-shadow: 0 34px 64px -32px rgba(var(--midnight-rgb), 0.55);
+  --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .361 0 0 0 0 .271 0 0 0 0 .196 -1.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  --card-tex-op: 0.4;
+  --ink:        var(--midnight);
+  --ink-strong: var(--midnight);
+  --ink-soft:   rgba(var(--midnight-rgb), 0.8);
+  --ink-mute:   rgba(var(--midnight-rgb), 0.58);
   --gold:       var(--sepia);
-  --gold-soft:  rgba(var(--ochre-rgb), 0.55);
+  --gold-soft:  rgba(var(--ochre-rgb), 0.6);
   --accent:     var(--vermilion);
-  --rule:       rgba(var(--umber-rgb), 0.1);
-  --rule-2:     rgba(var(--umber-rgb), 0.18);
-  --lit-bg:     rgba(var(--ochre-rgb), 0.18);
-  --expl-bg:    rgba(var(--ochre-rgb), 0.08);
-  --btn-bg:     rgba(var(--parchment-rgb), 0.6);
-  --btn-edge:   rgba(var(--sepia-rgb), 0.3);
+  --rule:       rgba(var(--midnight-rgb), 0.12);
+  --rule-2:     rgba(var(--midnight-rgb), 0.2);
+  --lit-bg:     rgba(var(--ochre-rgb), 0.2);
+  --expl-bg:    rgba(var(--ochre-rgb), 0.1);
+  --btn-bg:     rgba(var(--parchment-rgb), 0.85);
+  --btn-edge:   rgba(var(--sepia-rgb), 0.32);
 
   color-scheme: light;
 }
@@ -222,20 +238,23 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 
 /* Colours come from the mode, always from the palette */
 .lx-sky        { fill: var(--bg); }
+.lx-star       { fill: var(--parchment); }
+.lx-stars      { opacity: var(--star-op); transition: opacity 0.6s ease; }
 .lx-r-lit      { stroke: var(--ring-lit); }
 .lx-r-gold     { stroke: var(--ring-gold); }
 .lx-c-shade    { fill: var(--cl-shade); opacity: var(--cl-shade-op); }
 .lx-c-body     { fill: var(--cl-body); }
 .lx-c-lit      { fill: var(--cl-lit); opacity: var(--cl-lit-op); }
-.lx-wall, .lx-pillar { fill: var(--wall); }
-.lx-hatch      { stroke: var(--hatch); }
-.lx-coffer     { fill: var(--coffer); stroke: var(--coffer-edge); stroke-width: 1; }
-.lx-coffer-in  { fill: var(--coffer-in); }
-.lx-a-band     { fill: var(--band); }
-.lx-a-key      { stroke: var(--key); }
-.lx-a-line     { stroke: var(--a-line); }
-.lx-a-shadow   { stroke: var(--a-shadow); }
-.lx-crack      { stroke: var(--crack); }
+.lx-c-rim      { fill: var(--cl-rim); opacity: var(--cl-rim-op); }
+.lx-st         { fill: var(--stone); }
+.lx-sh         { fill: var(--shadow); }
+.lx-lt         { fill: var(--light); }
+.lx-rc         { fill: var(--recess); }
+.lx-ln         { stroke: var(--line); }
+.lx-gd         { stroke: var(--gilt); }
+.lx-gf         { fill: var(--gilt-fill); }
+.lx-inscr      { fill: var(--gilt-fill); font: 600 21px var(--serif); letter-spacing: 0.32em; }
+.lx-beams      { opacity: var(--beam-op); }
 .lx-mote       { fill: var(--mote); }
 .lx-f-vane     { fill: var(--vane); }
 .lx-f-line     { stroke: var(--quill); fill: none; }
@@ -244,7 +263,7 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
    the sun: two sets of brush rings turn opposite ways, the rays turn
    slowly, and the clouds swirl around it slower still. */
 .lx-rays, .lx-rings, .lx-swirl {
-  transform-origin: 50% calc(100% - 638 * var(--u));
+  transform-origin: 50% calc(100% - 570 * var(--u));
   will-change: transform;
 }
 .lx-rays     { animation: lx-turn 420s linear infinite; }
@@ -253,6 +272,9 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-swirl    { animation: lx-turn 900s linear infinite; }
 .lx-warm     { animation: lx-breathe 11s ease-in-out infinite alternate; }
 .lx-core     { animation: lx-breathe 6s ease-in-out infinite alternate; --d: 2s; }
+.lx-beams > svg { animation: lx-breathe 9s ease-in-out infinite alternate; --d: 3s; }
+.lx-star     { animation: lx-twinkle var(--t, 5s) ease-in-out infinite alternate; }
+@keyframes lx-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
 @keyframes lx-breathe { from { opacity: 0.7; } to { opacity: 1; } }
 @keyframes lx-turn { to { transform: rotate(360deg); } }
 
@@ -302,10 +324,10 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   to   { transform: translateX(26px) rotate(22deg); }
 }
 
-/* Texture: plaster relief (light mode) and film grain (both) */
+/* Texture: fresco plaster over the whole scene, and film grain */
 .lx-plaster {
   opacity: var(--plaster-op);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .353 0 0 0 0 .247 0 0 0 0 .173 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-image: var(--plaster-tint);
   background-size: 320px 320px;
 }
 .lx-grain {
@@ -356,7 +378,8 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   /* a painted inner rule, like the frame of a fresco panel */
   outline: 1px solid var(--card-frame);
   outline-offset: -8px;
-  font: 400 16.5px/1.7 var(--sans);
+  font: 400 17.5px/1.72 var(--sans);
+  text-rendering: optimizeLegibility;
   color: var(--ink);
   /* Own GPU layer: text stays crisp while the scene moves behind it */
   transform: translateZ(0);
@@ -373,7 +396,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border-radius: inherit;
   opacity: var(--card-tex-op);
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .353 0 0 0 0 .247 0 0 0 0 .173 -1.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-image: var(--card-tex);
   background-size: 240px 240px;
   transition: opacity 0.5s ease;
 }
@@ -394,9 +417,9 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 /* ── Question ── */
 .lx-q {
   font-family: var(--serif);
-  font-size: 1.5em;
-  font-weight: 500;
-  line-height: 1.42;
+  font-size: 1.55em;
+  font-weight: 600;
+  line-height: 1.4;
   letter-spacing: -0.004em;
   color: var(--ink-strong);
   text-align: center;
@@ -479,7 +502,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 
 .lx-a { color: var(--ink); }
-.lx-x { font-size: 0.94em; color: var(--ink-soft); }
+.lx-x { font-size: 0.96em; color: var(--ink-soft); }
 
 /* If the reveal script never runs, the answer still appears */
 .lx-back .lx-a:not(.lx-inked) { animation: lx-show 0.4s ease 0.3s both; }
@@ -505,81 +528,96 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-spot .lx-q { opacity: 0.4; transition: opacity 0.3s ease; }
 
 /* ════════════════════════════════════════════════
-   7. EXPLANATION DRAWER · BUTTONS
+   7. EXPLANATION (bottom of the card) · MODE BUTTON (corner)
    ════════════════════════════════════════════════ */
+.lx-expl {
+  margin-top: 28px;
+  padding: 0 20px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--expl-bg);
+  animation: lx-btn-in 0.7s var(--ease) 0.5s backwards;
+  transition: padding-bottom 0.5s var(--ease);
+}
+.lx-expl:not(.is-open) { padding-bottom: 0; }
+.lx-expl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 0 12px;
+  border: 0;
+  background: none;
+  font: 700 11.5px/1 var(--serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lx-expl-head:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.lx-expl-label { flex: 1; text-align: left; }
+.lx-book { width: 18px; height: 18px; flex: none; overflow: visible; }
+.lx-book path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lx-chev {
+  width: 7px; height: 7px;
+  margin: -4px 4px 0 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.45s var(--ease), margin 0.45s var(--ease);
+}
+.lx-expl-head.is-open .lx-chev { transform: rotate(-135deg); margin-top: 4px; }
+
 .lx-drawer {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.5s var(--ease);
 }
 .lx-drawer-inner { min-height: 0; overflow: hidden; }
-.lx-drawer.is-open { grid-template-rows: 1fr; }
-.lx-drawer .lx-x {
-  margin-top: 22px;
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: var(--expl-bg);
-  border: 1px solid var(--rule);
+.lx-expl.is-open .lx-drawer { grid-template-rows: 1fr; }
+.lx-expl .lx-x {
   text-align: justify;
   text-align-last: left;
   -webkit-hyphens: auto;
           hyphens: auto;
 }
-.lx-drawer:not(.is-open) .lx-u { animation: none; }
-.lx-drawer.is-open .lx-inked .lx-u { animation-delay: calc(0.1s + var(--i, 0) * 55ms); }
-
-.lx-foot {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin-top: 26px;
-}
-.lx-cloze > .lx-foot { margin-top: 22px; }
+.lx-expl:not(.is-open) .lx-u { animation: none; }
+.lx-expl .lx-inked .lx-u { animation-delay: calc(0.7s + var(--i, 0) * 55ms); }
 
 .lx-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  padding: 0 14px 0 18px;
+  justify-content: center;
   border-radius: 999px;
   border: 1px solid var(--btn-edge);
   background: var(--btn-bg);
-  font: 600 11.5px/1 var(--serif);
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--gold);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.25s ease, border-color 0.25s ease, background-color 0.4s ease,
-              box-shadow 0.3s ease, transform 0.3s var(--ease);
-  animation: lx-btn-in 0.7s var(--ease) 0.55s backwards;
+              box-shadow 0.3s ease, transform 0.3s var(--ease), opacity 0.3s ease;
 }
 @keyframes lx-btn-in { from { opacity: 0; transform: translateY(6px); } }
-.lx-btn:not(:disabled):hover {
-  color: var(--ink);
-  border-color: var(--gold-soft);
-  box-shadow: 0 0 24px -8px var(--gold);
-}
-.lx-btn:not(:disabled):active { transform: scale(0.95); }
+.lx-btn:hover { border-color: var(--gold-soft); box-shadow: 0 0 24px -8px var(--gold); }
+.lx-btn:active { transform: scale(0.94); }
 .lx-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.lx-btn:disabled { opacity: 0.3; cursor: default; }
+.lx-icon-btn { width: 36px; height: 36px; padding: 0; }
 
-/* Explanation button: an open book that lights up while the drawer is open */
-.lx-icon-btn {
-  width: 38px;
-  padding: 0;
-  justify-content: center;
-  color: var(--gold);
+/* The mode button sits in the top right corner of the screen, off the card */
+.lx-corner {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 3;
+  pointer-events: auto;
+  opacity: 0.6;
+  animation: lx-corner-in 0.8s var(--ease) 0.6s backwards;
 }
-.lx-book { width: 19px; height: 19px; overflow: visible; }
-.lx-book path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.lx-book .lx-book-leaf { transform-origin: 12px 19px; transform: scaleX(0); opacity: 0; transition: transform 0.55s var(--ease), opacity 0.3s ease; }
-#lx-expl-btn.is-open { color: var(--accent); border-color: var(--gold-soft); background-color: var(--lit-bg); }
-#lx-expl-btn.is-open .lx-book-leaf { transform: scaleX(-1); opacity: 1; }
+.lx-corner:hover, .lx-corner:focus-visible { opacity: 1; }
+@keyframes lx-corner-in { from { opacity: 0; transform: scale(0.6); } }
 
 /* Mode button: a moon in dark mode, a sun in light mode */
 .lx-orb {
@@ -757,11 +795,11 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
    ════════════════════════════════════════════════ */
 @media (max-width: 560px) {
   #lx-stage { padding: 18px 12px; }
-  #lx-card { padding: 30px 22px; border-radius: 16px; font-size: 15.5px; }
-  .lx-q { font-size: 1.36em; }
+  #lx-card { padding: 30px 22px; border-radius: 14px; font-size: 16.5px; }
+  .lx-expl { margin-top: 22px; padding: 0 14px 16px; }
+  .lx-q { font-size: 1.4em; }
   .lx-back .lx-q { font-size: 1.22em; }
   .lx-sep { margin: 18px 0 16px; }
-  .lx-drawer .lx-x { padding: 14px; }
 }
 /* Phones: three feathers are enough on a narrow screen */
 @media (max-aspect-ratio: 1/1) { .lx-feather:nth-child(even) { display: none; } }
