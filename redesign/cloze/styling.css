@@ -905,28 +905,27 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-beams > svg, .lx-glow, .lx-side, .lx-side::after { animation: none; will-change: auto; }
 }
 
-/* Phones and tablets: a still background. On a touch screen the scene is
-   drawn once and never redrawn: nothing in it moves, no layer is held apart
-   in graphics memory, every layer is cut to the screen, and the two
-   full-screen stone textures and the film grain (too fine to see on a small
-   screen, and the costliest parts to draw) are left out. A phone that runs
-   short of graphics memory drops and redraws pieces of a moving picture,
-   which is what made parts of the scene vanish and come back. Anki on a
-   phone or tablet marks the page "mobile", so that counts too. */
-@media (pointer: coarse), (hover: none) {
-  #lx-scene { contain: strict; }
-  #lx-scene *, #lx-scene *::before, #lx-scene *::after { animation: none !important; will-change: auto !important; transition: none !important; }
-  #lx-scene .lx-strip { transform: none !important; }
-  .lx-l, .lx-l > svg { overflow: hidden; }
-  #lx-scene .lx-grain, #lx-scene .lx-tex, #lx-scene .lx-tex2 { display: none !important; }
-  .lx-inked .lx-u, .lx-expl .lx-inked .lx-u, .lx-back.lx-cloze .lx-q .lx-u { animation: none; }
+/* Still mode: phones and tablets. The theme script marks the page
+   lx-still on any Android, iPhone or iPad (a mouse on a tablet included),
+   any touch screen, or a page Anki marks as mobile. There the scene is
+   drawn once and nothing moves or is held apart from the page: no
+   animation anywhere in the scene or the card, no layer of its own for
+   the card, every layer cut to the screen. A tablet's browser dropped those
+   separate layers for a frame at a time, so the card, the light beams and
+   the glow vanished and came back. Computers keep the moving rays and
+   clouds. */
+html.lx-still #lx-scene { contain: strict; }
+html.lx-still #lx-scene *, html.lx-still #lx-scene *::before, html.lx-still #lx-scene *::after,
+html.lx-still #lx-stage *, html.lx-still #lx-stage *::before, html.lx-still #lx-stage *::after {
+  animation: none !important;
+  will-change: auto !important;
+  transition: none !important;
 }
-.mobile #lx-scene { contain: strict; }
-.mobile #lx-scene *, .mobile #lx-scene *::before, .mobile #lx-scene *::after { animation: none !important; will-change: auto !important; transition: none !important; }
-.mobile #lx-scene .lx-strip { transform: none !important; }
-.mobile .lx-l, .mobile .lx-l > svg { overflow: hidden; }
-.mobile #lx-scene .lx-grain, .mobile #lx-scene .lx-tex, .mobile #lx-scene .lx-tex2 { display: none !important; }
-.mobile .lx-inked .lx-u, .mobile .lx-expl .lx-inked .lx-u, .mobile .lx-back.lx-cloze .lx-q .lx-u { animation: none; }
+html.lx-still #lx-scene .lx-strip { transform: none !important; }
+html.lx-still .lx-l, html.lx-still .lx-l > svg { overflow: hidden; }
+html.lx-still #lx-card { transform: none; isolation: auto; transition: none; }
+html.lx-still #lx-card.lx-ready { animation: none !important; }
+html.lx-still #lx-stage #lx-card:not(.lx-ready) { animation: lx-failsafe 0s linear 1.2s forwards !important; }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,

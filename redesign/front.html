@@ -7,6 +7,16 @@
   'use strict';
   var KEY = 'lx-theme';
   var root = document.documentElement;
+  /* Phones and tablets get a still background (see the stylesheet, "Still
+     mode"): any Android, iPhone or iPad, any touch screen, or a page Anki
+     marks as mobile. A mouse on a tablet still counts as a tablet. */
+  try {
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+        (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ||
+        window.matchMedia('(pointer: coarse), (hover: none), (any-pointer: coarse)').matches ||
+        document.querySelector('.mobile, .android, .iphone, .ipad')) root.classList.add('lx-still');
+  } catch (e) {}
   function saved() {
     var t = null;
     try { t = window.localStorage.getItem(KEY); } catch (e) {}
@@ -48,7 +58,7 @@
     try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     /* On touch screens the mode switches at once: the circular reveal
        snapshots the whole page, which is heavy for a phone */
-    try { still = still || window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    still = still || root.classList.contains('lx-still');
     if (!document.startViewTransition || still) { go(); return; }
     var x = window.innerWidth / 2, y = window.innerHeight / 2;
     if (from && from.getBoundingClientRect) {
