@@ -1,0 +1,82 @@
+<!-- DARK / LIGHT MODE · runs first, so the card never flashes the wrong colours.
+     Your choice is remembered (localStorage, or for this session at least).
+     With no choice yet, it follows Anki's night mode, then your device. -->
+<script>
+(function () {
+  'use strict';
+  var KEY = 'lx-theme';
+  var root = document.documentElement;
+  function saved() {
+    var t = null;
+    try { t = window.localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') { try { t = window.sessionStorage.getItem(KEY); } catch (e) {} }
+    if (t !== 'dark' && t !== 'light') t = window.lxThemeChoice;
+    return t === 'dark' || t === 'light' ? t : null;
+  }
+  function fallback() {
+    var b = document.body;
+    if (b && /\b(nightMode|night_mode)\b/.test(b.className)) return 'dark';
+    if (root.classList.contains('night-mode')) return 'dark';
+    try { if (window.matchMedia('(prefers-color-scheme: light)').matches) return 'light'; } catch (e) {}
+    return 'dark';
+  }
+  function store(t) {
+    window.lxThemeChoice = t;
+    try { window.localStorage.setItem(KEY, t); } catch (e) {}
+    try { window.sessionStorage.setItem(KEY, t); } catch (e) {}
+  }
+  function paint(t) {
+    root.setAttribute('data-lx-theme', t);
+    var btn = document.getElementById('lx-theme-btn');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(t === 'light'));
+      btn.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+    }
+  }
+  paint(saved() || fallback());
+  window.lxSyncTheme = function () { paint(root.getAttribute('data-lx-theme') === 'light' ? 'light' : 'dark'); };
+
+  /* Switch modes. With a button to start from, the new mode spreads out
+     from it in a circle (where the browser supports it). */
+  window.lxSetTheme = function (t, from) {
+    var cur = root.getAttribute('data-lx-theme') === 'light' ? 'light' : 'dark';
+    if (t !== 'dark' && t !== 'light') t = cur === 'light' ? 'dark' : 'light';
+    var go = function () { paint(t); };
+    store(t);
+    var still = false;
+    try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (!document.startViewTransition || still) { go(); return; }
+    var x = window.innerWidth / 2, y = window.innerHeight / 2;
+    if (from && from.getBoundingClientRect) {
+      var r = from.getBoundingClientRect();
+      x = r.left + r.width / 2; y = r.top + r.height / 2;
+    }
+    var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.style.setProperty('--lx-vt-x', x + 'px');
+    root.style.setProperty('--lx-vt-y', y + 'px');
+    root.style.setProperty('--lx-vt-r', Math.ceil(far) + 'px');
+    root.classList.add('lx-vt');
+    try {
+      var vt = document.startViewTransition(go);
+      var done = function () { root.classList.remove('lx-vt'); };
+      vt.finished.then(done, done);
+    } catch (e) { root.classList.remove('lx-vt'); go(); }
+  };
+
+  /* AnkiDroid: bind a gesture to "User Action 2" */
+  window.userJs2 = function () { window.lxSetTheme(null, document.getElementById('lx-theme-btn')); };
+
+  /* Desktop: T switches modes (bound once per page) */
+  if (!window.lxThemeKeyBound) {
+    window.lxThemeKeyBound = true;
+    document.addEventListener('keydown', function (e) {
+      var tg = e.target;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+      if (e.code === 'KeyT' || e.key === 't' || e.key === 'T') {
+        window.lxSetTheme(null, document.getElementById('lx-theme-btn'));
+      }
+    });
+  }
+}());
+</script>

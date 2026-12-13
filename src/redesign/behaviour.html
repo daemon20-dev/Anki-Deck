@@ -1,4 +1,4 @@
-<!-- ANSWER REVEAL · FOCUS LINE · EXPLANATION (button, H, AnkiDroid User Action 1) -->
+<!-- ANSWER REVEAL · FOCUS LINE · EXPLANATION (button, H, AnkiDroid User Action 1) · MODE BUTTON -->
 <script>
 (function () {
   'use strict';
@@ -6,7 +6,7 @@
   if (!card) return;
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
-  /* ── Reveal units: the pieces of an answer that pop in one by one
+  /* ── Reveal units: the pieces of an answer that come into focus one by one
      (paragraphs, headings, list items, tables). Nested lists travel with
      their parent item; heading sections are opened up. ── */
   function units(el) {
@@ -42,8 +42,7 @@
   var back = card.classList.contains('lx-back');
   var answer = document.getElementById('gm-answer');
   var expl = document.getElementById('gm-expl-body');
-  var count = 0;
-  if (back && answer) count = ink(answer);
+  if (back && answer) ink(answer);
   if (back && expl && expl !== answer) ink(expl);
   if (back && card.classList.contains('lx-cloze')) {
     each(card.querySelectorAll('.lx-q .cloze'), function (c, i) {
@@ -85,6 +84,8 @@
       btn.setAttribute('aria-expanded', String(open));
     }
   };
+
+  if (window.lxSyncTheme) window.lxSyncTheme();
 
   var btn = document.getElementById('lx-expl-btn');
   if (btn) btn.disabled = !document.getElementById('lx-expl');

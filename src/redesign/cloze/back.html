@@ -1,7 +1,9 @@
+<!-- @include theme.html -->
+
 <!-- @include scene.html -->
 
-<!-- ░░ DUSK · CLOZE BACK ░░  fields: Text, Back Extra
-     The blank pops open in place; Back Extra opens below a line of light. -->
+<!-- ░░ LUMEN · CLOZE BACK ░░  fields: Text, Back Extra
+     The blank comes into focus in place; Back Extra opens below a line of light. -->
 <div id="lx-stage">
 <article id="lx-card" class="lx-back lx-cloze">
   <div id="gm-question" class="gm-block lx-q">{{cloze:Text}}</div>
@@ -14,6 +16,10 @@
     </div>
   </div>
   {{/Back Extra}}
+
+  <footer class="lx-foot">
+<!-- @include toggle.html -->
+  </footer>
 </article>
 </div>
 

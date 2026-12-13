@@ -1,4 +1,4 @@
-"""Assemble the Dusk redesign templates from src/redesign/.
+"""Assemble the Lumen redesign templates from src/redesign/.
 
     python3 tools/build_redesign.py
 
@@ -10,7 +10,7 @@ and the interactive preview, redesign/preview.html.
 
 `<!-- @include name -->` lines are replaced with src/redesign/name
 (`../format.html` is the shared reviewer formatter in src/).
-The scene (src/redesign/scene.html) is drawn by tools/gen_dusk.py; its
+The scene (src/redesign/scene.html) is drawn by tools/gen_lumen.py; its
 @SCENE_VERSION@ is stamped with a hash so the live background survives card flips.
 The current Moonlit Hills files are not touched.
 """

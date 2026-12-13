@@ -1,11 +1,13 @@
+<!-- @include theme.html -->
+
 <!-- @include scene.html -->
 
-<!-- ░░ DUSK · BACK ░░  fields: Front, Back, Explanation -->
+<!-- ░░ LUMEN · BACK ░░  fields: Front, Back, Explanation -->
 <div id="lx-stage">
 <article id="lx-card" class="lx-back">
   <div id="gm-question" class="gm-block lx-q">{{Front}}</div>
 
-  <!-- A line of light sweeps out from the centre, then the answer pops in piece by piece -->
+  <!-- A line of light opens from a small star, then the answer comes into focus piece by piece -->
   <div class="lx-reveal">
     <div class="lx-reveal-inner">
       <div class="lx-sep" aria-hidden="true"></div>
@@ -24,6 +26,7 @@
                 onclick="event.stopPropagation(); window.lxToggleExplanation && window.lxToggleExplanation();">
           Explanation <kbd class="lx-kbd">H</kbd>
         </button>
+<!-- @include toggle.html -->
       </footer>
     </div>
   </div>
