@@ -87,6 +87,8 @@
   --leaf-lo:  var(--midnight);
   --vine:     var(--sepia);
   --veg-filter: brightness(0.5) saturate(0.85);
+  --veg-shadow: rgba(var(--midnight-rgb), 0.8);
+  --haze:     var(--lapis);
   --hill-far: var(--navy);
   --hill-near: var(--midnight);
   --tree:     var(--midnight);
@@ -165,7 +167,9 @@
   --leaf-hi:  var(--ochre);
   --leaf-lo:  var(--midnight);
   --vine:     var(--sepia);
-  --veg-filter: none;
+  --veg-filter: saturate(1);
+  --veg-shadow: rgba(var(--sepia-rgb), 0.42);
+  --haze:     var(--parchment);
   --hill-far: rgba(var(--lapis-rgb), 0.55);
   --hill-near: rgba(var(--laurel-rgb), 0.8);
   --tree:     var(--laurel);
@@ -321,13 +325,17 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-lf0        { fill: var(--leaf); fill: color-mix(in srgb, var(--leaf) 58%, var(--leaf-lo)); }
 .lx-vn         { stroke: var(--vine); }
 .lx-lv         { stroke: var(--leaf-lo); opacity: 0.35; }
-.lx-veg        { filter: var(--veg-filter); }
+.lx-lvn        { stroke: var(--leaf-lo); stroke-width: 0.55; opacity: 0.45; }
+/* plants cast a soft shadow on the stone behind them */
+.lx-veg        { filter: var(--veg-filter)
+                   drop-shadow(calc(var(--u) * 5) calc(var(--u) * 8) calc(var(--u) * 4) var(--veg-shadow)); }
 .lx-hill-far   { fill: var(--hill-far); }
 .lx-hill-near  { fill: var(--hill-near); }
 .lx-tree       { fill: var(--tree); }
 .lx-tree-lit   { fill: var(--tree-lit); stroke: var(--tree-lit); }
 .lx-tree-ln    { stroke: var(--tree); }
 .lx-temple     { fill: var(--temple); }
+.lx-temple-sh  { fill: var(--hill-near); }
 .lx-flies      { opacity: var(--fly-op); }
 .lx-fall-leaf  { fill: var(--leaf); fill: color-mix(in srgb, var(--leaf) 70%, var(--leaf-hi)); }
 :root:not([data-lx-theme="light"]) .lx-fall-leaf { fill: color-mix(in srgb, var(--leaf) 45%, var(--midnight)); }

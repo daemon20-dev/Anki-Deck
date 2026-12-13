@@ -12,8 +12,10 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   laurel wreaths and garlands, all overgrown with ivy, with acanthus and
   grass at the foot of the wall. Beyond the arch, hills with cypresses,
   umbrella pines and a small temple. A sun turns inside rings of light,
-  clouds swirl around it, and feathers and leaves drift down.
-- **Depth and light:** the stone is shaded, with a fine grunge texture,
+  clouds swirl around it, and feathers and leaves drift down. Leaves are
+  shaded with a fold down the middle and cast soft shadows; the hills, trees
+  and temple are lit on the side facing the sun, with haze between the ridges.
+- **Depth and light:** the stone is shaded, with a very fine grunge texture,
   the arch opening has depth, and the columns cast soft shadows. The sun's
   light pours out through the arch in a fan of shafts that spreads down to
   the bottom corners; the shafts sway and flicker, a pool of light follows
