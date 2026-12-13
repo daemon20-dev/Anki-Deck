@@ -523,19 +523,11 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 /* ════════════════════════════════════════════════
    6. BACK: a line of light opens from a star, the answer comes into focus
    ════════════════════════════════════════════════ */
-.lx-back .lx-q { color: var(--ink-soft); font-size: 1.32em; }
-.lx-back.lx-cloze .lx-q { color: var(--ink); font-size: 1.22em; animation: none; }
-
-/* Turning the card over: the back swings in about its upright axis */
-.lx-back { animation: lx-flip 0.36s var(--ease) backwards; }
-@keyframes lx-flip {
-  from { opacity: 0; transform: perspective(1400px) rotateY(-82deg); }
-  55%  { opacity: 1; }
-  to   { opacity: 1; transform: perspective(1400px) rotateY(0deg); }
-}
-
-/* The answer appears at once, without resizing the card frame by frame */
-.lx-reveal { animation: lx-show 0.2s ease both; }
+/* The back is the front extended: the question keeps its size, colour and
+   place, and the card grows downward to show the answer (the card script
+   pins the card where the front stood and opens .lx-reveal from 0 height).
+   Without the script the answer simply fades in. */
+.lx-reveal { display: flow-root; animation: lx-show 0.2s ease both; }
 
 /* The line of light, the star at its centre, and one ring of light */
 .lx-sep {
@@ -624,7 +616,6 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border-radius: 10px;
   background: var(--expl-bg);
   animation: lx-btn-in 0.3s var(--ease) 0.1s backwards;
-  transition: padding-bottom 0.3s var(--ease);
 }
 .lx-expl:not(.is-open) { padding-bottom: 0; }
 .lx-expl-head {
@@ -669,11 +660,12 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 .lx-expl-head.is-open .lx-chev { transform: rotate(-135deg); margin-top: 4px; }
 
-/* The drawer is simply shown or hidden (nothing clips it, so no line is
-   ever cut off at its edges), and fades in as it opens. */
+/* The drawer slides open and shut: the card script grows the panel's height
+   for the moment it moves, then lets go (nothing clips it once it is open,
+   so no line is ever cut off at its edges). */
 .lx-drawer { display: none; }
-.lx-expl.is-open .lx-drawer { display: block; animation: lx-drawer-in 0.22s var(--ease) both; }
-@keyframes lx-drawer-in { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: none; } }
+.lx-expl.is-open .lx-drawer, .lx-expl.is-closing .lx-drawer { display: block; }
+.lx-expl.is-open .lx-drawer { animation: lx-show 0.24s ease both; }
 
 /* Explanation text: paragraphs justified from a common left edge; list
    items, labels and headings left-aligned so their lines start together. */
@@ -907,7 +899,6 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   #lx-card { padding: 30px 22px; border-radius: 14px; font-size: 16.5px; }
   .lx-expl { --xp: 14px; margin-top: 22px; padding-bottom: 16px; }
   .lx-q { font-size: 1.4em; }
-  .lx-back .lx-q { font-size: 1.22em; }
   .lx-sep { margin: 18px 0 16px; }
 }
 /* Phones: a narrower light pool */
