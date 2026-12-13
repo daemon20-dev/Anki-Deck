@@ -346,6 +346,12 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-tree-ln    { stroke: var(--tree); }
 .lx-temple     { fill: var(--temple); }
 .lx-temple-sh  { fill: var(--hill-near); }
+.lx-pt-mat     { fill: #2c2523; }
+.lx-pt-in      { stroke: rgba(5, 11, 22, 0.45); }
+.lx-pt-tone    { fill: var(--navy); opacity: 0.38; }
+:root[data-lx-theme="light"] .lx-pt-tone { fill: var(--sepia); opacity: 0.08; }
+.lx-pt-far     { opacity: 0.5; }
+:root[data-lx-theme="light"] .lx-pt-far { fill: #2c2523; opacity: 0.3; }
 .lx-barrel     { fill: var(--sepia); }
 .lx-barrel-dk  { fill: rgba(44, 37, 35, 0.5); }
 .lx-barrel-in  { fill: #2c2523; }
