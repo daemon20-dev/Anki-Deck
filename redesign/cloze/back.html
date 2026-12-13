@@ -253,57 +253,14 @@
     card.querySelector('.lx-q').classList.add('lx-inked');
   }
 
-  /* ── Height moves: a box eases from one height to another, then lets go
-     (back to auto height, nothing clipped). Only this small box reflows; no
-     layer is made, so nothing flickers on phones and tablets. ── */
-  var EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  var still = function () {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  };
-  function glide(el, from, to, ms, done) {
-    if (el.lxGlide) el.lxGlide(true);
-    var s = el.style, ended = false, timer;
-    function end(cancelled) {
-      if (ended) return;
-      ended = true;
-      clearTimeout(timer);
-      el.removeEventListener('transitionend', onEnd);
-      s.height = s.overflow = s.transition = '';
-      el.lxGlide = null;
-      if (done && cancelled !== true) done();
-    }
-    function onEnd(e) { if (e.target === el && e.propertyName === 'height') end(); }
-    function late() { end(); }
-    el.lxGlide = end;
-    if (still() || Math.abs(to - from) < 2) { end(); return; }
-    s.overflow = 'hidden';
-    s.transition = 'none';
-    s.height = from + 'px';
-    void el.offsetHeight;                                        // start from here
-    s.transition = 'height ' + ms + 'ms ' + EASE;
-    s.height = to + 'px';
-    el.addEventListener('transitionend', onEnd);
-    timer = setTimeout(late, ms + 150);                             // if transitionend never comes
-  }
-
   /* ── Explanation, shown at the bottom of the card; folds away. Looks elements up on every call, so it never
      holds on to a stale card (Anki desktop reuses the page between cards). ── */
-  window.lxToggleExplanation = function (force, after) {
+  window.lxToggleExplanation = function (force) {
     var wrap = document.getElementById('lx-expl');
     var btn = document.getElementById('lx-expl-btn');
     if (!wrap) return;
     var open = typeof force === 'boolean' ? force : !wrap.classList.contains('is-open');
-    if (open === wrap.classList.contains('is-open') && !wrap.classList.contains('is-closing')) return;
-    var from = wrap.offsetHeight;                                  // mid-move, this is where it is now
-    if (wrap.lxGlide) wrap.lxGlide(true);
-    wrap.classList.remove('is-closing');
     wrap.classList.toggle('is-open', open);
-    var to = wrap.offsetHeight;
-    if (!open) wrap.classList.add('is-closing');                  // keep the text in view while it folds
-    glide(wrap, from, to, open ? 260 : 220, function () {
-      wrap.classList.remove('is-closing');
-      if (open && after) after(wrap);
-    });
     if (btn) {
       btn.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));
@@ -316,10 +273,11 @@
   window.lxShowExplanation = function () {
     var wrap = document.getElementById('lx-expl');
     if (!wrap) return;
-    window.lxToggleExplanation(!wrap.classList.contains('is-open'), function (w) {
-      if (!w.scrollIntoView) return;
-      try { w.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { w.scrollIntoView(false); }
-    });
+    var open = !wrap.classList.contains('is-open');
+    window.lxToggleExplanation(open);
+    if (open && wrap.scrollIntoView) setTimeout(function () {     // once it has slid open
+      try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { wrap.scrollIntoView(false); }
+    }, 320);
   };
   window.lxSyncExplCorner = function () {
     var b = document.getElementById('lx-expl-corner');
@@ -349,33 +307,6 @@
         if (window.lxShowExplanation) window.lxShowExplanation();
       }
     });
-  }
-
-  /* ── The back is the front, extended. The card starts where the front
-     stood (question in the same spot), then the answer opens downward while
-     the whole card eases up, so it ends centred on the screen (or at the top,
-     if it is taller than the screen). ── */
-  var reveal = back && card.querySelector('.lx-reveal');
-  if (reveal) {
-    var stage = card.parentNode;
-    var cs = getComputedStyle(stage);
-    var room = stage.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-    var full = card.offsetHeight, opened = reveal.offsetHeight;
-    var was = Math.max(0, (room - (full - opened)) / 2);            // where the front card's top sat
-    var land = Math.max(0, (room - full) / 2);                      // the grown card, centred
-    var cardStyle = card.style;
-    cardStyle.marginBottom = 'auto';
-    cardStyle.marginTop = was + 'px';
-    if (!still() && land < was - 1) {
-      void card.offsetHeight;
-      var keep = getComputedStyle(card).transition;
-      cardStyle.transition = (keep && keep !== 'all 0s ease 0s' ? keep + ', ' : '') + 'margin-top 300ms ' + EASE;
-      cardStyle.marginTop = land + 'px';
-      setTimeout(function () { cardStyle.transition = ''; }, 450);
-    } else {
-      cardStyle.marginTop = land + 'px';
-    }
-    glide(reveal, 0, opened, 300);
   }
 
   /* Everything is formatted and in place: show the card */

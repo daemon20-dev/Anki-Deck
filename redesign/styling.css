@@ -523,13 +523,20 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 /* ════════════════════════════════════════════════
    6. BACK: a line of light opens from a star, the answer comes into focus
    ════════════════════════════════════════════════ */
-/* The back is the front extended: the question keeps its size, colour and
-   place, and the card grows downward to show the answer (the card script
-   pins the card where the front stood and opens .lx-reveal from 0 height).
-   Without the script the answer simply fades in. */
-.lx-reveal { display: flow-root; animation: lx-show 0.2s ease both; }
+/* The back is the front extended (as in Moonlit Hills): the question keeps
+   its size and colour, and the answer opens below it by growing its grid row
+   from 0 to full height. The card keeps margin:auto, so it stays centred on
+   the screen at every step while it grows. Pure CSS: nothing is measured. */
+.lx-reveal { display: grid; grid-template-rows: 1fr; animation: lx-reveal 0.34s var(--ease) backwards; }
+.lx-reveal-inner, .lx-drawer-inner {
+  min-height: 0;
+  overflow-y: hidden;                 /* older WebViews */
+  overflow-y: clip;                   /* clips the height only; lines are never cut at the sides */
+  overflow-x: visible;
+}
+@keyframes lx-reveal { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
 
-/* The line of light, the star at its centre, and one ring of light */
+/* The line of light and the star at its centre */
 .lx-sep {
   position: relative;
   height: 13px;
@@ -548,28 +555,12 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   animation: lx-star 0.4s var(--ease) both;
 }
-.lx-sep::after {
-  content: '';
-  position: absolute;
-  top: 50%; left: 50%;
-  width: 60px; height: 60px;
-  margin: -30px 0 0 -30px;
-  border-radius: 50%;
-  border: 1px solid var(--gold);
-  opacity: 0;
-  animation: lx-ring 0.6s var(--ease) 0.05s both;
-}
 @keyframes lx-line { from { background-size: 0% 1px; } to { background-size: 100% 1px; } }
 @keyframes lx-star {
   from { transform: scale(0) rotate(-135deg); opacity: 0; }
   60%  { opacity: 1; }
   to   { transform: none; opacity: 1; }
 }
-@keyframes lx-ring {
-  0%   { transform: scale(0.1); opacity: 0.8; }
-  100% { transform: scale(1.4); opacity: 0; }
-}
-
 .lx-a { color: var(--ink); }
 
 /* Answer text: a line that fits sits centred; text that wraps to a second
@@ -594,16 +585,11 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-x { font-size: 0.96em; color: var(--ink-soft); }
 
 /* If the reveal script never runs, the answer still appears */
-.lx-back .lx-a:not(.lx-inked) { animation: lx-show 0.2s ease 0.05s both; }
+.lx-back .lx-a { animation: lx-focus-in 0.32s var(--ease) 0.04s backwards; }
 @keyframes lx-show { from { opacity: 0; } to { opacity: 1; } }
 
-/* Reveal units: each paragraph, list item or table comes into focus in
-   turn. Only the start state is held (backwards), so once in place every
-   line is ordinary, crisp text again. */
-.lx-inked .lx-u {
-  animation: lx-focus-in 0.3s var(--ease) calc(0.06s + min(var(--i, 0), 8) * 30ms) backwards;
-}
-.lx-back.lx-cloze .lx-q .lx-u { animation: lx-focus-in 0.3s var(--ease) calc(0.02s + min(var(--i, 0), 8) * 30ms) backwards; }
+/* The revealed cloze words come into focus in place */
+.lx-back.lx-cloze .lx-q .lx-u { animation: lx-focus-in 0.3s var(--ease) 0.06s backwards; }
 
 /* ════════════════════════════════════════════════
    7. EXPLANATION (bottom of the card) · MODE BUTTON (corner)
@@ -616,6 +602,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border-radius: 10px;
   background: var(--expl-bg);
   animation: lx-btn-in 0.3s var(--ease) 0.1s backwards;
+  transition: padding-bottom 0.3s var(--ease);
 }
 .lx-expl:not(.is-open) { padding-bottom: 0; }
 .lx-expl-head {
@@ -635,6 +622,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   color: var(--gold);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: margin-bottom 0.3s var(--ease), border-radius 0.3s var(--ease), background-color 0.2s ease;
 }
 .lx-expl-head:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 .lx-expl-label { flex: 1; text-align: left; }
@@ -660,12 +648,13 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 .lx-expl-head.is-open .lx-chev { transform: rotate(-135deg); margin-top: 4px; }
 
-/* The drawer slides open and shut: the card script grows the panel's height
-   for the moment it moves, then lets go (nothing clips it once it is open,
-   so no line is ever cut off at its edges). */
-.lx-drawer { display: none; }
-.lx-expl.is-open .lx-drawer, .lx-expl.is-closing .lx-drawer { display: block; }
-.lx-expl.is-open .lx-drawer { animation: lx-show 0.24s ease both; }
+/* The drawer slides open and shut the same way: its grid row eases between
+   0 and full height while the text fades in, and the card stays centred. */
+.lx-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s var(--ease); }
+.lx-expl.is-open .lx-drawer { grid-template-rows: 1fr; }
+.lx-drawer-inner > * { opacity: 0; transform: translate3d(0, -4px, 0); transition: opacity 0.22s ease, transform 0.3s var(--ease); }
+.lx-expl.is-open .lx-drawer-inner > * { opacity: 1; transform: none; }
+.lx-expl:not(.is-open) .lx-drawer { visibility: hidden; transition: grid-template-rows 0.3s var(--ease), visibility 0s 0.3s; }
 
 /* Explanation text: paragraphs justified from a common left edge; list
    items, labels and headings left-aligned so their lines start together. */
@@ -678,8 +667,6 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 .lx-expl .lx-x li, .lx-expl .lx-x h1, .lx-expl .lx-x h2, .lx-expl .lx-x h3, .lx-expl .lx-x h4,
 .lx-expl .lx-x .gm-term, .lx-expl .lx-x .gm-caps-label, .lx-expl .lx-x .gm-sublabel { text-align: left; }
-.lx-expl:not(.is-open) .lx-u { animation: none; }
-.lx-expl .lx-inked .lx-u { animation-delay: calc(0.05s + min(var(--i, 0), 8) * 25ms); }
 
 .lx-btn {
   display: inline-flex;
