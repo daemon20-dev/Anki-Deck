@@ -965,6 +965,26 @@ land = ('<g transform="translate(0 -%d)">' % LIFT + LAND_DEFS + ridge(812, 22, 2
                    (962, 849, 78, 14), (990, 846, 124, 20)))
         + pine(590, 846, 62) + pine(755, 849, 50) + '</g>')
 
+
+# Small moving pieces for phones and tablets, where the big layers stay still
+# (a moving full-screen layer flickers there). Each piece is a tiny element
+# with its own transform and opacity, so nothing large ever moves.
+PR = random.Random(77)
+
+
+def dot(cls, x, y, r, d, t):
+    return f'<i class="{cls}" style="--x:{round(x)};--y:{round(y)};--r:{f(r)};--d:{f(d)}s;--t:{f(t)}s"></i>'
+
+
+parts = "".join(dot("lx-mote", PR.uniform(470, 970), PR.uniform(400, 860), PR.uniform(.9, 2), PR.uniform(0, 14), PR.uniform(9, 16))
+                for _ in range(16))
+parts += "".join(dot(f"lx-fly lx-fly-{PR.choice('abc')}", PR.choice([PR.uniform(-40, 420), PR.uniform(1020, 1480)]),
+                     PR.uniform(320, 860), PR.uniform(5, 8), PR.uniform(0, 18), PR.uniform(10, 17)) for _ in range(10))
+leaf_svg = ('<svg viewBox="-10 -18 20 20" aria-hidden="true">'
+            f'<path class="lx-fall-leaf" d="{shape(IVY, 0, 0, 0, 1)}"/></svg>')
+parts += "".join(f'<span class="lx-leaf" style="left:{l}%;--d:{d}s;--t:{t}s;--s:{sc}"><span class="lx-rock">{leaf_svg}</span></span>'
+                 for l, d, t, sc in ((8, 4, 29, .9), (26, 21, 33, .7), (73, 11, 31, .85), (93, 27, 35, .75)))
+
 # ════════════════ ASSEMBLE ════════════════
 html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" style="display:none">\n',
         layer("lx-base", sky),
@@ -980,6 +1000,7 @@ html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" st
         layer("lx-arch", arch + veg),
         layer("lx-beams", beams),
         layer("lx-shafts", shafts),
+        f'  <div class="lx-parts">{parts}</div>\n',
         '  <div class="lx-l lx-glow"></div>\n',
         '  <div class="lx-l lx-side"></div>\n',
         '  <div class="lx-grain"></div>\n',

@@ -43,6 +43,7 @@
    clay       #7d5a45   125, 90, 69    (warm stone by night)
    ════════════════════════════════════════════════ */
 :root {
+  --lx-device-particles: block;   /* phones and tablets: none switches off the motes, glints and falling leaves */
   --midnight: #050b16;  --midnight-rgb: 5, 11, 22;
   --navy: #172a4b;      --navy-rgb: 23, 42, 75;
   --lapis: #2f5a8f;     --lapis-rgb: 47, 90, 143;
@@ -926,24 +927,98 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 /* Device mode: phones and tablets. The theme script marks the page
    lx-still on any Android, iPhone or iPad (a mouse on a tablet included),
    any touch screen, or a page Anki marks as mobile. A tablet's browser
-   dropped the scene's many large moving layers for a frame at a time, so
-   the card, the light beams and the glow vanished and came back. Here the
-   whole scene is drawn once and stays still, the text appears at once, and
-   the card has no layer of its own; its one motion is the turn to the back,
-   which leaves no layer behind. Computers keep the full motion. */
+   dropped large moving layers for a frame at a time, so the card, the light
+   beams and the glow vanished and came back. Here the big scene layers are
+   drawn once and never move. What moves is small: the card's own
+   animations (each leaves no layer behind once it ends) and a few motes,
+   glints and falling leaves, each a tiny element of its own. */
 html.lx-still #lx-scene { contain: strict; }
-html.lx-still #lx-scene *, html.lx-still #lx-scene *::before, html.lx-still #lx-scene *::after,
-html.lx-still #lx-stage *, html.lx-still #lx-stage *::before, html.lx-still #lx-stage *::after {
+html.lx-still #lx-scene *, html.lx-still #lx-scene *::before, html.lx-still #lx-scene *::after {
   animation: none !important;
   will-change: auto !important;
   transition: none !important;
 }
 html.lx-still #lx-scene .lx-strip { transform: none !important; }
 html.lx-still .lx-l, html.lx-still .lx-l > svg { overflow: hidden; }
-html.lx-still #lx-card { transform: none; isolation: auto; transition: none; }
-html.lx-still #lx-card.lx-ready { animation: none !important; }
-html.lx-still #lx-card.lx-ready.lx-back { animation: lx-flip 0.36s var(--ease) backwards !important; }
+html.lx-still #lx-card { transform: none; isolation: auto; }
+html.lx-still #lx-stage *, html.lx-still #lx-stage *::before, html.lx-still #lx-stage *::after {
+  animation-fill-mode: backwards !important;
+  will-change: auto !important;
+}
 html.lx-still #lx-stage #lx-card:not(.lx-ready) { animation: lx-failsafe 0s linear 1.2s forwards !important; }
+
+/* The small moving pieces (devices only). To switch them off, set
+   --lx-device-particles in the PALETTE block at the top to none. */
+.lx-parts { display: none; }
+html.lx-still .lx-parts {
+  display: var(--lx-device-particles, block);
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  --mote: var(--parchment); --fly: var(--ochre);
+}
+:root[data-lx-theme="light"] .lx-parts { --mote: var(--ochre); --fly: var(--parchment); }
+.lx-parts > i {
+  position: absolute;
+  left: calc(50% + (var(--x) - 720 - var(--r)) * var(--u));
+  top: calc(100% - (900 - var(--y) + var(--r)) * var(--u));
+  width: calc(var(--r) * 2 * var(--u));
+  height: calc(var(--r) * 2 * var(--u));
+  border-radius: 50%;
+  opacity: 0;
+}
+html.lx-still #lx-scene .lx-parts > .lx-mote {
+  background: var(--mote);
+  animation: lx-mote var(--t) linear calc(-1 * var(--d)) infinite !important;
+}
+html.lx-still #lx-scene .lx-parts > .lx-fly {
+  background: radial-gradient(closest-side, var(--fly) 0%, var(--fly) 18%, transparent 100%);
+  animation: var(--fly-path, lx-fly-a) var(--t) ease-in-out calc(-1 * var(--d)) infinite !important;
+}
+.lx-fly-b { --fly-path: lx-fly-b; }
+.lx-fly-c { --fly-path: lx-fly-c; }
+.lx-leaf { position: absolute; top: -40px; width: calc(20px * var(--s, 1)); opacity: 0; }
+.lx-leaf svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lx-rock { display: block; }
+.lx-fall-leaf { fill: color-mix(in srgb, var(--leaf) 70%, var(--leaf-hi)); }
+html.lx-still #lx-scene .lx-parts > .lx-leaf { animation: lx-fall var(--t) linear calc(-1 * var(--d)) infinite !important; }
+html.lx-still #lx-scene .lx-leaf .lx-rock { animation: lx-rock 6s ease-in-out infinite alternate !important; }
+@keyframes lx-mote {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  20%  { opacity: 0.9; }
+  80%  { opacity: 0.7; }
+  100% { transform: translate3d(0, calc(-140 * var(--u)), 0); opacity: 0; }
+}
+@keyframes lx-fly-a {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: 1; }
+  40%  { transform: translate3d(calc(28 * var(--u)), calc(-30 * var(--u)), 0); opacity: 0.35; }
+  60%  { opacity: 1; }
+  100% { transform: translate3d(calc(-14 * var(--u)), calc(-64 * var(--u)), 0); opacity: 0; }
+}
+@keyframes lx-fly-b {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  20%  { opacity: 0.9; }
+  50%  { transform: translate3d(calc(-34 * var(--u)), calc(-18 * var(--u)), 0); opacity: 0.2; }
+  75%  { opacity: 1; }
+  100% { transform: translate3d(calc(-8 * var(--u)), calc(-52 * var(--u)), 0); opacity: 0; }
+}
+@keyframes lx-fly-c {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  25%  { opacity: 1; }
+  45%  { transform: translate3d(calc(18 * var(--u)), calc(14 * var(--u)), 0); opacity: 0.4; }
+  70%  { opacity: 0.95; }
+  100% { transform: translate3d(calc(40 * var(--u)), calc(-36 * var(--u)), 0); opacity: 0; }
+}
+@keyframes lx-fall {
+  0%   { transform: translate3d(0, 0, 0) rotate(-20deg); opacity: 0; }
+  8%   { opacity: 0.9; }
+  85%  { opacity: 0.8; }
+  100% { transform: translate3d(-60px, calc(100vh + 80px), 0) rotate(40deg); opacity: 0; }
+}
+@keyframes lx-rock {
+  from { transform: translateX(-22px) rotate(-26deg); }
+  to   { transform: translateX(22px) rotate(20deg); }
+}
+@media (prefers-reduced-motion: reduce) { .lx-parts { display: none !important; } }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,
