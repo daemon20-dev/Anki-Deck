@@ -14,6 +14,8 @@
      light mode only swap their roles. By night the blues are a little
      greyer, with warm orange (ochre mixed with vermilion) on the clouds,
      leaves and trees.
+     By day the deepest shadows are near-black umber (sepia mixed into
+     midnight).
    • Switch modes with the small round button in the top right corner on
      every card, the T key, or AnkiDroid User Action 2. Remembered.
    • Front: the question and nothing else.
@@ -47,6 +49,7 @@
   --vermilion: #a8452b; --vermilion-rgb: 168, 69, 43;
   --laurel: #4d5f3a;    --laurel-rgb: 77, 95, 58;
   /* ember: ochre and vermilion mixed half and half, for warm highlights */
+  --ink: #2c2523;  --ink-rgb: 44,37,35;
   --ember: #b9743d;     --ember-rgb: 185, 116, 61;
 
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
@@ -75,13 +78,15 @@
   --line:     rgba(var(--midnight-rgb), 0.85);
   --gilt:     rgba(var(--ochre-rgb), 0.85);
   --gilt-fill: var(--ochre);
-  --recess:   rgba(var(--midnight-rgb), 0.82);
-  --shadow:   rgba(var(--midnight-rgb), 0.88);
+  --recess:   rgba(var(--midnight-rgb), 0.9);
+  --shadow:   rgba(var(--midnight-rgb), 0.94);
+  --edge-hi:  rgba(var(--lapis-rgb), 0.55);
+  --crack:    rgba(var(--midnight-rgb), 0.95);
   --light:    rgba(var(--lapis-rgb), 0.5);
   --beam:     var(--ochre);    --beam-op: 0.6;  --spill-blend: screen;
   /* light sweeping over the stone, and the side it leaves in shadow */
   --glow-rgb: var(--ember-rgb); --glow-op: 0.28; --glow-blend: screen;
-  --side:     rgba(var(--midnight-rgb), 0.92);
+  --side:     rgba(var(--midnight-rgb), 0.96);
   /* stone texture */
   --fl-shade: var(--midnight); --tex-op: 0.34;
   --fl-lit:   var(--lapis);    --tex2-op: 0.28;
@@ -103,7 +108,7 @@
   --vane:   rgba(var(--parchment-rgb), 0.92);
   --quill:  var(--ochre);
   --grain-op: 0.08;
-  --vignette: rgba(var(--midnight-rgb), 0.92);
+  --vignette: rgba(var(--midnight-rgb), 0.95);
   --veil: rgba(var(--midnight-rgb), 0.35);
 
   /* Card */
@@ -159,25 +164,27 @@
   --cl-rim:   var(--ochre);  --cl-rim-op: 0.16;
   --star-op:  0;
   --stone:    var(--parchment);
-  --st-shade: var(--sepia);
+  --st-shade: var(--ink);
   --st-lit:   var(--ochre);
-  --line:     rgba(var(--sepia-rgb), 0.9);
+  --line:     rgba(var(--ink-rgb), 0.85);
   --gilt:     rgba(var(--sepia-rgb), 0.85);
   --gilt-fill: var(--ochre);
-  --recess:   rgba(var(--sepia-rgb), 0.55);
+  --recess:   rgba(var(--ink-rgb), 0.66);
   --inscr:    var(--parchment);
-  --shadow:   rgba(var(--sepia-rgb), 0.75);
+  --shadow:   rgba(var(--ink-rgb), 0.84);
+  --edge-hi:  rgba(var(--ochre-rgb), 0.6);
+  --crack:    rgba(var(--ink-rgb), 0.9);
   --light:    rgba(var(--ochre-rgb), 0.22);
   --beam:     var(--ochre);     --beam-op: 0.72; --spill-blend: normal;
   --glow-rgb: var(--parchment-rgb); --glow-op: 0.55; --glow-blend: soft-light;
-  --side:     rgba(var(--sepia-rgb), 0.58);
-  --fl-shade: var(--sepia);    --tex-op: 0.2;
+  --side:     rgba(var(--ink-rgb), 0.7);
+  --fl-shade: var(--ink);      --tex-op: 0.22;
   --fl-lit:   var(--parchment); --tex2-op: 0.38;
   --leaf-hi:  var(--ochre);
   --leaf-lo:  var(--midnight);
   --vine:     var(--sepia);
   --veg-filter: saturate(1);
-  --veg-shadow: rgba(var(--sepia-rgb), 0.42);
+  --veg-shadow: rgba(var(--ink-rgb), 0.55);
   --haze:     var(--parchment);
   --hill-far: rgba(var(--lapis-rgb), 0.55);
   --hill-near: rgba(var(--laurel-rgb), 0.8);
@@ -189,7 +196,7 @@
   --vane:   var(--parchment);
   --quill:  var(--sepia);
   --grain-op: 0.09;
-  --vignette: rgba(var(--sepia-rgb), 0.6);
+  --vignette: rgba(var(--ink-rgb), 0.68);
   --veil: rgba(var(--parchment-rgb), 0.4);
 
   --card-bg:   rgba(var(--parchment-rgb), 0.95);
@@ -317,6 +324,9 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-rc         { fill: var(--recess); }
 .lx-ln         { stroke: var(--line); }
 .lx-gd         { stroke: var(--gilt); }
+.lx-hl         { stroke: var(--edge-hi); fill: none; }
+.lx-crk        { stroke: var(--crack); }
+.lx-crk-fill   { fill: var(--crack); }
 .lx-gf         { fill: var(--gilt-fill); }
 .lx-inscr      { fill: var(--inscr, var(--gilt-fill)); font: 600 21px var(--serif); letter-spacing: 0.32em; }
 .lx-beams      { opacity: var(--beam-op); }
@@ -333,7 +343,9 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-lvn        { stroke: var(--leaf-lo); stroke-width: 0.55; opacity: 0.45; }
 /* plants cast a soft shadow on the stone behind them */
 .lx-veg        { filter: var(--veg-filter)
-                   drop-shadow(calc(var(--u) * 5) calc(var(--u) * 8) calc(var(--u) * 4) var(--veg-shadow)); }
+                   drop-shadow(calc(var(--u) * 6 * var(--veg-sx)) calc(var(--u) * 8) calc(var(--u) * 4) var(--veg-shadow)); }
+.lx-veg-l      { --veg-sx: -1; }
+.lx-veg-r      { --veg-sx: 1; }
 .lx-hill-far   { fill: var(--hill-far); }
 .lx-hill-near  { fill: var(--hill-near); }
 .lx-tree       { fill: var(--tree); }

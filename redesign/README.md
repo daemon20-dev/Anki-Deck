@@ -27,6 +27,10 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   `#4d5f3a` (leaves and trees). They are listed at the top of `styling.css`.
   By night the blues are slightly greyer, and a warm orange (ochre and
   vermilion mixed) lights cloud edges, leaves and trees.
+  The deepest shadows by day are a near-black umber (sepia mixed into
+  midnight).
+- **Weathered stone:** brick courses on the spandrels, bevelled joints,
+  cracks, chipped edges and broken patches, different on each side.
 - **Dark mode:** a deep blue night, parchment text on midnight, gold
   details. **Light mode:** a rich day sky with deep blue cloud shadows,
   midnight text on parchment. Switch with the round sun or moon button in

@@ -171,7 +171,7 @@ bank = []
 for off in (-1440, 0, 1440, 2880):
     for x, y, size, seed in spec:
         if -size * 1.6 < x + off < 2880 + size * 1.6:
-            bank.append(cloud(x + off, y, size, random.Random(seed), .25, -.97, soft=True))
+            bank.append(cloud(x + off, y, size, random.Random(seed), 0, -1, soft=True))
 bank = ('<defs><radialGradient id="lx-g-softlit">' + stop(0, "--cl-lit", 1) + stop(.55, "--cl-lit", .7) + stop(1, "--cl-lit", 0)
         + '</radialGradient><radialGradient id="lx-g-softrim">' + stop(0, "--cl-rim", 1) + stop(.4, "--cl-rim", .5) + stop(1, "--cl-rim", 0)
         + '</radialGradient></defs>'
@@ -277,9 +277,13 @@ def left_half():
     o.append(f'<rect x="-400" y="{ARC_B}" width="{400 + AX - A_IN}" height="{STEP - ARC_B}" class="lx-st"/>')
     # rusticated courses on the outer wall
     for i, y in enumerate(range(ARC_B + 40, STEP, 46)):
-        o.append(f'<path d="M-400 {y}H{AX - A_IN}" class="lx-ln" stroke-width=".8" opacity=".55"/>')
+        o.append(f'<path d="M-400 {y}H{AX - A_IN}" class="lx-ln" stroke-width="1.1" opacity=".8"/>'
+                 f'<path d="M-400 {y + 1.6}H{AX - A_IN}" class="lx-hl" stroke-width=".8"/>')
         for x in range(-400 + (i % 2) * 48, AX - A_IN, 96):     # staggered block joints
-            o.append(f'<path d="M{x} {y}v46" class="lx-ln" stroke-width=".7" opacity=".4"/>')
+            o.append(f'<path d="M{x} {y}v46" class="lx-ln" stroke-width=".9" opacity=".7"/>'
+                     f'<path d="M{x + 1.5} {y + 2}v44" class="lx-hl" stroke-width=".7"/>'
+                     # each block a touch darker toward its foot, so it reads as a cut stone
+                     f'<rect x="{x}" y="{y + 30}" width="96" height="16" fill="url(#lx-g-block)"/>')
     # far bay (x < 132): tall panel with a garland swag
     o.append(f'<rect x="-6" y="{ARC_B + 36}" width="110" height="560" class="lx-rc"/>'
              f'<rect x="-6" y="{ARC_B + 36}" width="110" height="560" fill="none" class="lx-gd" stroke-width="1.1"/>'
@@ -325,12 +329,40 @@ def left_columns():
     return cast(160) + cast(340, dx=-26) + column(160) + column(340)
 
 
+def spandrel_bricks():
+    """Thin brick courses filling the spandrels, cut off where the arch band begins."""
+    wx, wy, wr = AX - 286, ARC_B + 58, 31             # leave the wreath clear
+    left = []
+    for i, y in enumerate(range(ARC_B + 22, AY - 6, 22)):
+        h = A_OUT + 4
+        x1 = AX - math.sqrt(max(0, h * h - (AY - y) ** 2)) - 2 if AY - y < h else AX - 26
+        x0 = AX - A_OUT - 4
+        if x1 - x0 < 8:
+            continue
+        segs = [(x0, x1)]
+        if abs(y - wy) < wr:
+            dx = math.sqrt(wr * wr - (y - wy) ** 2)
+            segs = [(x0, min(x1, wx - dx)), (max(x0, wx + dx), x1)]
+        for a, b in segs:
+            if b - a > 4:
+                left.append(f'<path d="M{f(a)} {y}H{f(b)}" class="lx-ln" stroke-width=".9" opacity=".75"/>'
+                            f'<path d="M{f(a)} {y + 1.4}H{f(b)}" class="lx-hl" stroke-width=".7"/>')
+        for x in range(int(x0) + (i % 2) * 22, int(x1) - 6, 44):
+            if math.hypot(x - wx, y + 11 - wy) < wr + 4 or x + 2 > x1:
+                continue
+            ye = y + 22 if y + 22 < AY - 6 else AY - 6
+            left.append(f'<path d="M{x} {y}V{ye}" class="lx-ln" stroke-width=".8" opacity=".6"/>')
+    left = "".join(left)
+    return left + f'<g {MIRROR}>{left}</g>'
+
+
 def archivolt():
     o = []
     # spandrels: fill between the arch and the entablature
     sp = (f"M{AX - A_OUT - 4} {ARC_B} L{AX + A_OUT + 4} {ARC_B} L{AX + A_OUT + 4} {AY - 10} "
           f"L{AX + A_OUT} {AY} A{A_OUT} {A_OUT} 0 0 0 {AX - A_OUT} {AY} L{AX - A_OUT - 4} {AY - 10} Z")
     o.append(f'<path d="{sp}" class="lx-st"/>')
+    o.append(spandrel_bricks())
     for side in (-1, 1):
         o.append(wreath(AX + side * 286, ARC_B + 58, 24, 18))
     # the arch band
@@ -412,7 +444,12 @@ def entablature():
 steps = (f'<rect x="-400" y="{STEP}" width="2240" height="100" class="lx-st"/>'
          + "".join(f'<path d="M-400 {y}H1840" class="{c}" stroke-width="{w}"/>'
                    for y, c, w in ((STEP, "lx-gd", 1.3), (STEP + 13, "lx-ln", 1), (STEP + 26, "lx-ln", 1)))
-         + f'<rect x="-400" y="{STEP}" width="2240" height="5" class="lx-lt"/>')
+         + f'<rect x="-400" y="{STEP}" width="2240" height="5" class="lx-lt"/>'
+         + "".join(f'<path d="M-400 {y + 1.6}H1840" class="lx-hl" stroke-width=".8"/>' for y in (STEP + 13, STEP + 26))
+         + "".join(f'<path d="M{x} {y0}V{y1}" class="lx-ln" stroke-width=".9" opacity=".75"/>'
+                   f'<path d="M{x + 1.4} {y0 + 2}V{y1}" class="lx-hl" stroke-width=".6"/>'
+                   for y0, y1, st, off in ((STEP, STEP + 13, 132, 20), (STEP + 13, STEP + 26, 132, 86), (STEP + 26, STEP + 60, 150, 44))
+                   for x in range(-400 + off, 1840, st)))
 
 arch_defs = ('<defs>'
              '<linearGradient id="lx-g-col" x1="0" y1="0" x2="1" y2="0">'
@@ -432,6 +469,9 @@ arch_defs = ('<defs>'
              + stop((A_IN - REV) / A_IN, "--st-lit", .6) + stop((A_IN - REV / 2) / A_IN, "--st-shade", 0.54)
              + stop(1, "--st-shade", 0.96) +
              '</radialGradient>'
+             '<linearGradient id="lx-g-block" x1="0" y1="0" x2="0" y2="1">'
+             + stop(0, "--st-shade", 0) + stop(1, "--st-shade", .32) +
+             '</linearGradient>'
              '<linearGradient id="lx-g-cast" x1="0" y1="0" x2="0" y2="1">'
              + stop(0, "--st-shade", 0.96) + stop(.5, "--st-shade", 0.68) + stop(1, "--st-shade", 0.33) +
              '</linearGradient>'
@@ -484,7 +524,85 @@ def directional():
     return "".join(o)
 
 
+def crack(x, y, ang, length, rng, w=1.7, branch=True):
+    """A jagged crack: a dark fissure with a sliver of light along its lower lip."""
+    pts, out = [(x, y)], []
+    t = 0
+    while t < length:
+        step = rng.uniform(5, 10)
+        ang += rng.uniform(-.55, .55)
+        x, y = x + math.cos(ang) * step, y + math.sin(ang) * step
+        pts.append((x, y))
+        t += step
+        if branch and rng.random() < .14 and t < length * .7:
+            out.append(crack(x, y, ang + rng.choice((-1, 1)) * rng.uniform(.5, 1.1), length * rng.uniform(.25, .45), rng, w * .7, False))
+    d = poly(pts)
+    lip = poly([(px + .9, py + 1.1) for px, py in pts])
+    return (f'<path d="{lip}" fill="none" class="lx-hl" stroke-width="{f(w * .6)}" stroke-linecap="round"/>'
+            f'<path d="{d}" fill="none" class="lx-crk" stroke-width="{f(w)}" stroke-linecap="round" stroke-linejoin="round"/>'
+            + "".join(out))
+
+
+def chip(x, y, rng, s=1.0, down=True):
+    """A corner knocked off a block edge: a shadowed notch with a lit broken face."""
+    a, b, d = rng.uniform(4, 9) * s, rng.uniform(4, 9) * s, rng.uniform(4, 8) * s
+    sg = 1 if down else -1
+    pts = [(x - a, y), (x - a * .3, y + sg * d * .6), (x + b * .2, y + sg * d), (x + b, y)]
+    return (f'<path d="{poly(pts)}Z" class="lx-crk-fill"/>'
+            f'<path d="{poly(pts[1:3])}" fill="none" class="lx-hl" stroke-width=".9"/>')
+
+
+def spall(x, y, rx, ry, rng):
+    """A patch where the face of the stone has broken away, showing rougher stone beneath."""
+    n = 11
+    pts = [(x + math.cos(k * 2 * math.pi / n) * rx * rng.uniform(.7, 1.15),
+            y + math.sin(k * 2 * math.pi / n) * ry * rng.uniform(.7, 1.15)) for k in range(n)]
+    inner = [(x + (px - x) * .6 + 2, y + (py - y) * .6 + 2) for px, py in pts]
+    return (f'<path d="{poly(pts)}Z" class="lx-rc"/>'
+            f'<path d="{poly(inner)}Z" class="lx-sh" opacity=".55"/>'
+            f'<path d="{poly(pts[1:6])}" fill="none" class="lx-hl" stroke-width="1"/>'
+            f'<path d="{poly(pts[5:] + pts[:2])}" fill="none" class="lx-crk" stroke-width="1.2"/>')
+
+
+def wear(seed):
+    """Age on one half, in left-half coordinates. Returns (on the walls, on the arch and cornice)."""
+    rng = random.Random(seed)
+    lo, hi = [], []
+    # cracks running down the wall from the architrave and up from the steps
+    for x0, y0, ang, L in ((rng.uniform(20, 110), ARC_B + 8, 1.75, 150), (rng.uniform(200, 290), STEP - 2, -1.45, 90),
+                           (rng.uniform(380, 418), AY + 20, 1.6, 110), (rng.uniform(-60, 0), ARC_B + 200, 1.3, 120)):
+        lo.append(crack(x0, y0, ang + rng.uniform(-.2, .2), L * rng.uniform(.8, 1.2), rng))
+    # spalled patches on the outer wall and the pier
+    for x0, y0, r in ((rng.uniform(120, 150), rng.uniform(ARC_B + 120, 640), 16), (rng.uniform(385, 415), rng.uniform(600, 780), 12),
+                      (rng.uniform(-40, 10), rng.uniform(560, 760), 20)):
+        lo.append(spall(x0, y0, r * 1.4, r, rng))
+    # chipped arrises along the bed joints of the wall
+    for i, y in enumerate(range(ARC_B + 40, STEP, 46)):
+        for x in range(-400 + (i % 2) * 48, AX - A_IN, 96):
+            if rng.random() < .16 and not (130 < x < 190 or 310 < x < 370):
+                lo.append(chip(x + rng.choice((-1, 1)) * 2, y, rng, 1.3))
+    # a crack across the arch band, from its outer edge in toward the opening
+    a = math.radians(rng.uniform(138, 156))
+    hi.append(crack(AX + (A_OUT - 2) * math.cos(a), AY - (A_OUT - 2) * math.sin(a), math.pi - a + math.pi / 2 + .5, 44, rng, 1.5, False))
+    # a crack in the reveal and the jamb, seen on phones too
+    hi.append(crack(AX - A_IN + rng.uniform(6, 14), AY + rng.uniform(40, 120), 1.57, 70, rng, 1.4, False))
+    # a crack in the spandrel
+    hi.append(crack(AX - A_OUT + rng.uniform(4, 12), AY - rng.uniform(60, 110), -1.1, 60, rng, 1.4))
+    # chips along the underside of the architrave and the edge of the top step
+    for x in range(-380, int(AX) - 40, 37):
+        if rng.random() < .22 and not (120 < x < 200 or 300 < x < 380):
+            hi.append(chip(x + rng.uniform(0, 30), ARC_B + 1, rng, .9))
+        if rng.random() < .2:
+            hi.append(chip(x + rng.uniform(0, 30), STEP + 1, rng, 1.1))
+    # a corner broken off the cornice
+    cx = rng.uniform(-200, 100)
+    hi.append(f'<path d="M{f(cx)} {FRZ - 1} l6 -9 l11 3 l8 -6 l10 12 Z" class="lx-crk-fill"/>'
+              f'<path d="M{f(cx + 6)} {FRZ - 10} l11 3 l8 -6" fill="none" class="lx-hl" stroke-width=".9"/>')
+    return "".join(lo), "".join(hi)
+
+
 walls, cols = left_half(), left_columns()
+wear_l, wear_r = wear(5), wear(9)
 # everything but the opening of the arch, for light and texture laid over the stone
 OPEN = f"M{AX - A_IN} {STEP} V{AY} A{A_IN} {A_IN} 0 0 1 {AX + A_IN} {AY} V{STEP} Z"
 STONE = f"M-400 -200 H1840 V1000 H-400 Z {OPEN}"
@@ -493,8 +611,8 @@ shading = (f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-key)"/>'
            f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-stone)" class="lx-tex"/>'
            f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-pits)" class="lx-tex2"/>')
 dirs = directional()
-arch = (arch_defs + walls + f'<g {MIRROR}>{walls}</g>' + archivolt()
-        + cols + f'<g {MIRROR}>{cols}</g>' + entablature() + steps
+arch = (arch_defs + walls + f'<g {MIRROR}>{walls}</g>' + wear_l[0] + f'<g {MIRROR}>{wear_r[0]}</g>' + archivolt()
+        + cols + f'<g {MIRROR}>{cols}</g>' + entablature() + steps + wear_l[1] + f'<g {MIRROR}>{wear_r[1]}</g>'
         + dirs + f'<g {MIRROR}>{dirs}</g>' + shading)
 
 # Light pouring out through the arch. The sun stands inside the opening, so
@@ -727,13 +845,16 @@ def greenery(seed):
     return "".join(o)
 
 
-grass = "".join(tuft(x, STEP + 2, R, R.uniform(10, 20)) for x in range(-60, 1500, 23) if R.random() < .7)
+grass_all = [(x, tuft(x, STEP + 2, R, R.uniform(10, 20))) for x in range(-60, 1500, 23) if R.random() < .7]
+grass_l = "".join(t for x, t in grass_all if x < SX)
+grass_r = "".join(t for x, t in grass_all if x >= SX)
 veg = (f'<defs>{LEAF_DEFS}'
        f'<g id="lx-ivy"><path d="{shape(IVY, 0, 0, 0, 1)}"/><path d="{shape(IVY, 0, 0, 0, 1)}" fill="url(#lx-g-fold)"/>'
        f'<path d="{IVY_VEIN}" fill="none" class="lx-lvn"/></g>'
        f'<g id="lx-blade"><path d="{shape(BLADE, 0, 0, 0, 1)}"/><path d="{shape(BLADE, 0, 0, 0, 1)}" fill="url(#lx-g-fold)"/>'
        f'<path d="M0 -1L0 -14" fill="none" class="lx-lvn"/></g></defs>'
-       + greenery(11) + f'<g {MIRROR}>{greenery(29)}</g>' + grass)
+       + greenery(11) + grass_l)
+veg_r = f'<g {MIRROR}>{greenery(29)}</g>' + grass_r
 
 # The land beyond the arch: two ridges, cypresses, an umbrella pine and a small temple
 lrng = random.Random(5)
@@ -763,7 +884,7 @@ def cypress(x, base, h, w):
         strokes.append(f'<path d="{poly(pts)}" fill="none" class="lx-tree-lit" stroke-width="{f(w * .11)}" '
                        f'stroke-linecap="round" opacity=".7"/>')
     return (f'<path d="{body}" class="lx-tree"/><path d="{body}" fill="url(#{lit})"/>' + "".join(strokes)
-            + f'<ellipse cx="{f(x + side * w * .5)}" cy="{f(base + 1)}" rx="{f(w * 1.1)}" ry="2.5" fill="url(#lx-g-pool2)"/>')
+            + f'<ellipse cx="{f(x - side * w * .5)}" cy="{f(base + 1)}" rx="{f(w * 1.1)}" ry="2.5" fill="url(#lx-g-pool2)"/>')
 
 
 def pine(x, base, h):
@@ -854,7 +975,8 @@ html = ['<!-- ░░ LUMEN ░░ animated background, generated by tools/gen_fr
         f'  <div class="lx-strip lx-bank"><svg viewBox="0 0 2880 900" preserveAspectRatio="none" aria-hidden="true">{bank}</svg></div>\n',
         layer("lx-land", land),
         layer("lx-arch", arch),
-        layer("lx-veg", veg),
+        layer("lx-veg lx-veg-l", veg),
+        layer("lx-veg lx-veg-r", veg_r),
         layer("lx-beams", beams),
         '  <div class="lx-l lx-glow"></div>\n',
         '  <div class="lx-l lx-side"></div>\n',
