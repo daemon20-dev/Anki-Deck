@@ -905,22 +905,28 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-beams > svg, .lx-glow, .lx-side, .lx-side::after { animation: none; will-change: auto; }
 }
 
-/* Phones: keep the background steady. A layer that turns or slides across
-   the screen makes the phone draw new parts of it, and every layer above it
-   must be held separately in graphics memory; on a phone that runs out,
-   pieces of the scene vanish and come back. So on touch screens every layer
-   is cut to the screen, nothing turns, the light rays glow and fade in
-   place, and the low cloud bank drifts gently back and forth within what
-   is already drawn. The card's text appears in one piece. */
-@media (pointer: coarse) {
+/* Phones and tablets: a still background. On a touch screen the scene is
+   drawn once and never redrawn: nothing in it moves, no layer is held apart
+   in graphics memory, every layer is cut to the screen, and the two
+   full-screen stone textures and the film grain (too fine to see on a small
+   screen, and the costliest parts to draw) are left out. A phone that runs
+   short of graphics memory drops and redraws pieces of a moving picture,
+   which is what made parts of the scene vanish and come back. Anki on a
+   phone or tablet marks the page "mobile", so that counts too. */
+@media (pointer: coarse), (hover: none) {
+  #lx-scene { contain: strict; }
+  #lx-scene *, #lx-scene *::before, #lx-scene *::after { animation: none !important; will-change: auto !important; transition: none !important; }
+  #lx-scene .lx-strip { transform: none !important; }
   .lx-l, .lx-l > svg { overflow: hidden; }
-  .lx-rays { animation: lx-ray-glow 12s ease-in-out infinite alternate; will-change: opacity; }
-  .lx-swirl, .lx-shafts { animation: none; will-change: auto; }
-  .lx-bank { animation: lx-sway 50s ease-in-out infinite alternate; }
+  #lx-scene .lx-grain, #lx-scene .lx-tex, #lx-scene .lx-tex2 { display: none !important; }
   .lx-inked .lx-u, .lx-expl .lx-inked .lx-u, .lx-back.lx-cloze .lx-q .lx-u { animation: none; }
 }
-@keyframes lx-ray-glow { from { opacity: 1; } to { opacity: 0.5; } }
-@keyframes lx-sway { from { transform: translate3d(-2.5%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+.mobile #lx-scene { contain: strict; }
+.mobile #lx-scene *, .mobile #lx-scene *::before, .mobile #lx-scene *::after { animation: none !important; will-change: auto !important; transition: none !important; }
+.mobile #lx-scene .lx-strip { transform: none !important; }
+.mobile .lx-l, .mobile .lx-l > svg { overflow: hidden; }
+.mobile #lx-scene .lx-grain, .mobile #lx-scene .lx-tex, .mobile #lx-scene .lx-tex2 { display: none !important; }
+.mobile .lx-inked .lx-u, .mobile .lx-expl .lx-inked .lx-u, .mobile .lx-back.lx-cloze .lx-q .lx-u { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,
