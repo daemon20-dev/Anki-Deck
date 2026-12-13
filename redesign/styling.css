@@ -1,104 +1,142 @@
 /* ════════════════════════════════════════════════════════════════
    LUMEN — Anki card theme for bar review
    ────────────────────────────────────────────────────────────────
-   • A philosophy theme in a layered paper-cut style: a golden sunburst
-     halo with a thin orbit ring, a shaft of light with drifting motes,
-     paper-cut clouds, and Sisyphus pushing his boulder up the hill.
-     The scene keeps running when the card flips.
-   • Dark mode (night navy and gold) and light mode (cream plaster and
-     gold). Switch with the round button on the back, the T key, or
+   • A philosophy theme painted like a Renaissance ceiling fresco:
+     looking up through a stone arch with a Greek key band into a sky
+     with a turning sun vortex, swirling clouds, and feathers drifting
+     down through the light. The scene keeps running when the card flips.
+   • One strict palette of six colours (section 1). Every colour in the
+     theme is one of them, at some opacity. Dark and light mode only
+     swap their roles.
+   • Switch modes with the round button on the back, the T key, or
      AnkiDroid User Action 2. The choice is remembered.
    • Front: the question and nothing else.
    • Back: a line of light opens from a small star, then the answer
      comes into focus piece by piece. Tap a line to focus it.
-     Explanation: button, H, or AnkiDroid User Action 1.
+     Explanation: the book button, H, or AnkiDroid User Action 1.
    • One stylesheet for the basic and cloze note types. No network
      fonts or images. Respects "reduce motion".
    ════════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════
-   1. TOKENS — dark mode is the default
+   1. PALETTE AND TOKENS — dark mode is the default
+   ────────────────────────────────────────────────
+   umber      #20160f   32, 22, 15
+   sepia      #5a3f2c   90, 63, 44
+   ochre      #c6974a   198, 151, 74
+   parchment  #ede2cc   237, 226, 204
+   lapis      #3d5c84   61, 92, 132
+   vermilion  #a8452b   168, 69, 43   (accents only)
    ════════════════════════════════════════════════ */
 :root {
+  --umber: #20160f;     --umber-rgb: 32, 22, 15;
+  --sepia: #5a3f2c;     --sepia-rgb: 90, 63, 44;
+  --ochre: #c6974a;     --ochre-rgb: 198, 151, 74;
+  --parchment: #ede2cc; --parchment-rgb: 237, 226, 204;
+  --lapis: #3d5c84;     --lapis-rgb: 61, 92, 132;
+  --vermilion: #a8452b; --vermilion-rgb: 168, 69, 43;
+
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
   --sans:  Inter, 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text',
            'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --ease:  cubic-bezier(0.22, 1, 0.36, 1);
   --swing: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Scene */
-  --bg:    #05070e;
-  --sky-0: #04060d;  --sky-1: #0a1029;  --sky-2: #142049;  --sky-3: #1f2b57;
-  --glow:  #d9a245;
-  --halo-0: #fff3cf; --halo-1: #f2c467; --halo-2: #d99a37;
-  --ray:   #e0aa4c;
-  --shaft: #ffd98a;
-  --mote:  #ffe3a3;
-  --p1: #0b1430;  --p2: #12204a;  --p3: #1b2e63;  --p4: #283f7c;
-  --psh: #03060f; --psh-op: 0.6;  --prim: #e3ad4c;
-  --hill: #06070d; --hill-far: #0b0f1e; --hill-rim: #e3ad4c;
-  --mark: #151a29; --mark-2: #0c0f19;
-  --stone: #262b3b; --crack: #3d4459; --stone-rim: #f0c36a;
-  --figure: #05060b;
-  --grain-op: 0.08;  --plaster-op: 0;
-  --vignette: rgba(2, 3, 9, 0.7);
-  --veil: rgba(3, 5, 12, 0.42);
+  /* Scene: a night fresco */
+  --bg:     var(--umber);
+  --wash:   var(--lapis);  --wash-0: 0.92; --wash-1: 0.6; --wash-2: 0.18;
+  --warm:   var(--ochre);
+  --sun-0:  var(--parchment);
+  --sun-1:  var(--ochre);
+  --ring-lit: var(--parchment);
+  --ring-gold: var(--ochre);
+  --cl-shade: var(--umber);  --cl-shade-op: 0.8;
+  --cl-body:  var(--sepia);
+  --cl-lit:   var(--ochre);  --cl-lit-op: 0.62;
+  --wall:   var(--umber);
+  --hatch:  var(--sepia);
+  --coffer: rgba(var(--sepia-rgb), 0.38);
+  --coffer-edge: rgba(var(--ochre-rgb), 0.22);
+  --coffer-in: rgba(var(--umber-rgb), 0.55);
+  --band:   var(--sepia);
+  --key:    var(--ochre);
+  --a-line: rgba(var(--ochre-rgb), 0.6);
+  --a-shadow: rgba(var(--umber-rgb), 0.55);
+  --crack:  rgba(var(--umber-rgb), 0.4);
+  --mote:   var(--parchment);
+  --vane:   rgba(var(--parchment-rgb), 0.92);
+  --quill:  var(--ochre);
+  --grain-op: 0.08;  --plaster-op: 0.22;
+  --vignette: rgba(var(--umber-rgb), 0.72);
+  --veil: rgba(var(--umber-rgb), 0.4);
 
   /* Card */
-  --card-bg:   rgba(7, 9, 19, 0.84);
-  --card-edge: rgba(227, 173, 76, 0.2);
-  --card-shadow: 0 34px 70px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.3);
-  --card-tex-op: 0.05;
-  --ink:        #efe8db;
-  --ink-strong: #fbf6ec;
-  --ink-soft:   #b9b1a2;
-  --ink-mute:   #7f786c;
-  --gold:       #e3ad4c;
-  --gold-soft:  rgba(227, 173, 76, 0.35);
-  --rule:       rgba(239, 232, 219, 0.1);
-  --rule-2:     rgba(239, 232, 219, 0.18);
-  --lit-bg:     rgba(227, 173, 76, 0.1);
-  --expl-bg:    rgba(255, 255, 255, 0.03);
-  --btn-bg:     rgba(255, 255, 255, 0.035);
-  --btn-edge:   rgba(239, 232, 219, 0.16);
+  --card-bg:   rgba(var(--umber-rgb), 0.86);
+  --card-edge: rgba(var(--ochre-rgb), 0.3);
+  --card-frame: rgba(var(--ochre-rgb), 0.16);
+  --card-shadow: 0 34px 70px -30px rgba(var(--umber-rgb), 0.95);
+  --card-tex-op: 0.06;
+  --ink:        rgba(var(--parchment-rgb), 0.92);
+  --ink-strong: var(--parchment);
+  --ink-soft:   rgba(var(--parchment-rgb), 0.68);
+  --ink-mute:   rgba(var(--parchment-rgb), 0.45);
+  --gold:       var(--ochre);
+  --gold-soft:  rgba(var(--ochre-rgb), 0.38);
+  --accent:     var(--ochre);
+  --rule:       rgba(var(--parchment-rgb), 0.1);
+  --rule-2:     rgba(var(--parchment-rgb), 0.18);
+  --lit-bg:     rgba(var(--ochre-rgb), 0.12);
+  --expl-bg:    rgba(var(--sepia-rgb), 0.22);
+  --btn-bg:     rgba(var(--sepia-rgb), 0.25);
+  --btn-edge:   rgba(var(--ochre-rgb), 0.28);
 
   color-scheme: dark;
 }
 
+/* Light mode: a day fresco */
 :root[data-lx-theme="light"] {
-  --bg:    #efe7d8;
-  --sky-0: #f4eee3;  --sky-1: #efe5d3;  --sky-2: #e7d8bd;  --sky-3: #dfcca9;
-  --glow:  #e7b456;
-  --halo-0: #fbe3a2; --halo-1: #e7ac3f; --halo-2: #c98a26;
-  --ray:   #c48a2a;
-  --shaft: #f3c66b;
-  --mote:  #b9832a;
-  --p1: #a9b0c0;  --p2: #cdc6b6;  --p3: #e6ddca;  --p4: #f8f4eb;
-  --psh: #9b8665; --psh-op: 0.45; --prim: #c48a2a;
-  --hill: #3f3a33; --hill-far: #8a7d68; --hill-rim: #d29a35;
-  --mark: #5e5648; --mark-2: #2c2924;
-  --stone: #cbc1ab; --crack: #8c8270; --stone-rim: #fff4dc;
-  --figure: #22201c;
-  --grain-op: 0.1;  --plaster-op: 0.55;
-  --vignette: rgba(120, 96, 60, 0.28);
-  --veil: rgba(244, 238, 227, 0.4);
+  --bg:     var(--parchment);
+  --wash-0: 0.64; --wash-1: 0.3; --wash-2: 0.04;
+  --warm:   var(--parchment);
+  --ring-lit: var(--ochre);
+  --ring-gold: var(--sepia);
+  --cl-shade: var(--lapis);  --cl-shade-op: 0.42;
+  --cl-body:  var(--parchment);
+  --cl-lit:   var(--ochre);  --cl-lit-op: 0.26;
+  --wall:   var(--parchment);
+  --coffer: rgba(var(--ochre-rgb), 0.2);
+  --coffer-edge: rgba(var(--sepia-rgb), 0.35);
+  --coffer-in: rgba(var(--sepia-rgb), 0.12);
+  --band:   var(--ochre);
+  --key:    var(--sepia);
+  --a-line: rgba(var(--sepia-rgb), 0.7);
+  --a-shadow: rgba(var(--sepia-rgb), 0.3);
+  --crack:  rgba(var(--sepia-rgb), 0.3);
+  --mote:   var(--ochre);
+  --vane:   var(--parchment);
+  --quill:  var(--sepia);
+  --grain-op: 0.1;  --plaster-op: 0.5;
+  --vignette: rgba(var(--sepia-rgb), 0.3);
+  --veil: rgba(var(--parchment-rgb), 0.45);
 
-  --card-bg:   rgba(250, 246, 238, 0.9);
-  --card-edge: rgba(26, 33, 64, 0.13);
-  --card-shadow: 0 34px 64px -32px rgba(84, 62, 28, 0.5), 0 0 0 1px rgba(84, 62, 28, 0.05);
+  --card-bg:   rgba(var(--parchment-rgb), 0.92);
+  --card-edge: rgba(var(--sepia-rgb), 0.28);
+  --card-frame: rgba(var(--ochre-rgb), 0.3);
+  --card-shadow: 0 34px 64px -32px rgba(var(--sepia-rgb), 0.6);
   --card-tex-op: 0.35;
-  --ink:        #1d2340;
-  --ink-strong: #121731;
-  --ink-soft:   #4d5268;
-  --ink-mute:   #80818c;
-  --gold:       #a8741c;
-  --gold-soft:  rgba(168, 116, 28, 0.35);
-  --rule:       rgba(29, 35, 64, 0.1);
-  --rule-2:     rgba(29, 35, 64, 0.18);
-  --lit-bg:     rgba(196, 138, 42, 0.12);
-  --expl-bg:    rgba(29, 35, 64, 0.035);
-  --btn-bg:     rgba(255, 255, 255, 0.5);
-  --btn-edge:   rgba(29, 35, 64, 0.16);
+  --ink:        rgba(var(--umber-rgb), 0.92);
+  --ink-strong: var(--umber);
+  --ink-soft:   rgba(var(--umber-rgb), 0.68);
+  --ink-mute:   rgba(var(--umber-rgb), 0.48);
+  --gold:       var(--sepia);
+  --gold-soft:  rgba(var(--ochre-rgb), 0.55);
+  --accent:     var(--vermilion);
+  --rule:       rgba(var(--umber-rgb), 0.1);
+  --rule-2:     rgba(var(--umber-rgb), 0.18);
+  --lit-bg:     rgba(var(--ochre-rgb), 0.18);
+  --expl-bg:    rgba(var(--ochre-rgb), 0.08);
+  --btn-bg:     rgba(var(--parchment-rgb), 0.6);
+  --btn-edge:   rgba(var(--sepia-rgb), 0.3);
 
   color-scheme: light;
 }
@@ -182,47 +220,43 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-l { position: absolute; inset: 0; }
 .lx-l > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-/* Colours come from the mode */
-.lx-ink-ray          { stroke: var(--ray); }
-.lx-fill-core        { fill: var(--halo-0); }
-.lx-mote             { fill: var(--mote); }
-.lx-paper.lx-p1      { fill: var(--p1); }
-.lx-paper.lx-p2      { fill: var(--p2); }
-.lx-paper.lx-p3      { fill: var(--p3); }
-.lx-paper.lx-p4      { fill: var(--p4); stroke: var(--prim); stroke-opacity: 0.4; stroke-width: 1.1; }
-.lx-paper-sh         { fill: var(--psh); opacity: var(--psh-op); }
-.lx-hill             { fill: var(--hill); }
-.lx-hill-far         { fill: var(--hill-far); }
-.lx-hill-rim         { stroke: var(--hill-rim); stroke-opacity: 0.5; }
-.lx-mark             { stroke: var(--mark); }
-.lx-mark.lx-mark-2   { stroke: var(--mark-2); }
-.lx-stone            { fill: var(--stone); }
-.lx-cracks           { stroke: var(--crack); }
-.lx-stone-rim        { stroke: var(--stone-rim); opacity: 0.8; }
-.lx-figure           { stroke: var(--figure); }
-.lx-figure-head      { fill: var(--figure); }
+/* Colours come from the mode, always from the palette */
+.lx-sky        { fill: var(--bg); }
+.lx-r-lit      { stroke: var(--ring-lit); }
+.lx-r-gold     { stroke: var(--ring-gold); }
+.lx-c-shade    { fill: var(--cl-shade); opacity: var(--cl-shade-op); }
+.lx-c-body     { fill: var(--cl-body); }
+.lx-c-lit      { fill: var(--cl-lit); opacity: var(--cl-lit-op); }
+.lx-wall, .lx-pillar { fill: var(--wall); }
+.lx-hatch      { stroke: var(--hatch); }
+.lx-coffer     { fill: var(--coffer); stroke: var(--coffer-edge); stroke-width: 1; }
+.lx-coffer-in  { fill: var(--coffer-in); }
+.lx-a-band     { fill: var(--band); }
+.lx-a-key      { stroke: var(--key); }
+.lx-a-line     { stroke: var(--a-line); }
+.lx-a-shadow   { stroke: var(--a-shadow); }
+.lx-crack      { stroke: var(--crack); }
+.lx-mote       { fill: var(--mote); }
+.lx-f-vane     { fill: var(--vane); }
+.lx-f-line     { stroke: var(--quill); fill: none; }
 
-/* The halo breathes; the sunburst and the orbit turn slowly around it.
-   Whole layers turn (cheap for the GPU), pivoting on the halo's spot. */
-.lx-glow  { animation: lx-breathe 9s ease-in-out infinite alternate; }
-.lx-halo  { animation: lx-breathe 6s ease-in-out infinite alternate; --d: 2s; }
-.lx-burst {
-  transform-origin: 50% calc(100% - 650 * var(--u));
-  animation: lx-turn 300s linear infinite;
+/* The sun vortex. Whole layers turn (cheap for the GPU), pivoting on
+   the sun: two sets of brush rings turn opposite ways, the rays turn
+   slowly, and the clouds swirl around it slower still. */
+.lx-rays, .lx-rings, .lx-swirl {
+  transform-origin: 50% calc(100% - 638 * var(--u));
+  will-change: transform;
 }
-.lx-orbit {
-  transform-origin: calc(50% - 18 * var(--u)) calc(100% - 640 * var(--u));
-  animation: lx-turn 70s linear infinite reverse;
-}
-@keyframes lx-breathe { from { opacity: 0.72; } to { opacity: 1; } }
+.lx-rays     { animation: lx-turn 420s linear infinite; }
+.lx-rings-a  { animation: lx-turn 150s linear infinite; }
+.lx-rings-b  { animation: lx-turn 210s linear infinite reverse, lx-breathe 8s ease-in-out infinite alternate; }
+.lx-swirl    { animation: lx-turn 900s linear infinite; }
+.lx-warm     { animation: lx-breathe 11s ease-in-out infinite alternate; }
+.lx-core     { animation: lx-breathe 6s ease-in-out infinite alternate; --d: 2s; }
+@keyframes lx-breathe { from { opacity: 0.7; } to { opacity: 1; } }
 @keyframes lx-turn { to { transform: rotate(360deg); } }
 
-/* The shaft of light flickers softly; motes drift up through it */
-.lx-shaft { animation: lx-breathe 7s ease-in-out infinite alternate; --d: 1s; }
-.lx-streaks-a { animation: lx-flicker 3.1s ease-in-out infinite alternate; }
-.lx-streaks-b { animation: lx-flicker 4.3s ease-in-out infinite alternate; --d: 1.7s; }
-@keyframes lx-flicker { from { opacity: 0.25; } to { opacity: 1; } }
-
+/* Motes drift up through the sunlight */
 .lx-mote { animation: lx-mote var(--t, 12s) linear infinite; }
 @keyframes lx-mote {
   0%   { transform: translateY(0);      opacity: 0; }
@@ -231,8 +265,8 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   100% { transform: translateY(-140px); opacity: 0; }
 }
 
-/* Paper-cut cloud banks: strips two periods wide, scaled like the other
-   layers, sliding one period and looping without a seam. */
+/* The cloud bank at the foot of the sky: a strip two periods wide,
+   scaled like the other layers, sliding one period and looping. */
 .lx-strip {
   position: absolute;
   bottom: 0;
@@ -243,40 +277,35 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   will-change: transform;
 }
 .lx-strip > svg { display: block; width: 100%; height: 100%; }
-.lx-high { animation: lx-drift 320s linear infinite; }
-.lx-low  { animation: lx-drift 240s linear infinite reverse; }
+.lx-bank { animation: lx-drift 260s linear infinite; }
 @keyframes lx-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 
-.lx-sides { animation: lx-sway 16s ease-in-out infinite alternate; }
-@keyframes lx-sway {
-  from { transform: translate3d(calc(-10 * var(--u)), 0, 0); }
-  to   { transform: translate3d(calc(10 * var(--u)), calc(-6 * var(--u)), 0); }
+/* Feathers drift down through the light, rocking as they fall */
+.lx-feathers { position: absolute; inset: 0; overflow: hidden; }
+.lx-feather {
+  position: absolute;
+  top: -90px;
+  width: calc(20px * var(--s, 1));
+  animation: lx-fall var(--t, 40s) linear infinite;
+  will-change: transform;
 }
-
-/* Sisyphus inches the boulder up the slope, again and again */
-.lx-climb { animation: lx-climb 120s linear infinite; }
-.lx-boulder {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: lx-roll 120s linear infinite;
+.lx-feather .lx-sway { display: block; animation: lx-rock 6s ease-in-out infinite alternate; }
+.lx-feather svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes lx-fall {
+  0%   { transform: translate3d(0, 0, 0) rotate(-20deg); opacity: 0; }
+  8%   { opacity: 0.9; }
+  85%  { opacity: 0.8; }
+  100% { transform: translate3d(-60px, calc(100vh + 160px), 0) rotate(40deg); opacity: 0; }
 }
-@keyframes lx-climb {
-  0%   { transform: translateX(0);    opacity: 0; }
-  4%   { opacity: 1; }
-  88%  { transform: translateX(62px); opacity: 1; }
-  94%  { transform: translateX(62px); opacity: 0; }
-  100% { transform: translateX(0);    opacity: 0; }
-}
-@keyframes lx-roll {
-  0%   { transform: rotate(0deg); }
-  88%  { transform: rotate(118deg); }
-  100% { transform: rotate(118deg); }
+@keyframes lx-rock {
+  from { transform: translateX(-26px) rotate(-28deg); }
+  to   { transform: translateX(26px) rotate(22deg); }
 }
 
 /* Texture: plaster relief (light mode) and film grain (both) */
 .lx-plaster {
   opacity: var(--plaster-op);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .17 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .353 0 0 0 0 .247 0 0 0 0 .173 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
   background-size: 320px 320px;
 }
 .lx-grain {
@@ -320,10 +349,13 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   max-width: 680px;
   margin: auto;
   padding: 40px 42px;
-  border-radius: 18px;
+  border-radius: 14px;
   border: 1px solid var(--card-edge);
   background-color: var(--card-bg);
   box-shadow: var(--card-shadow);
+  /* a painted inner rule, like the frame of a fresco panel */
+  outline: 1px solid var(--card-frame);
+  outline-offset: -8px;
   font: 400 16.5px/1.7 var(--sans);
   color: var(--ink);
   /* Own GPU layer: text stays crisp while the scene moves behind it */
@@ -341,7 +373,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border-radius: inherit;
   opacity: var(--card-tex-op);
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .22 -1.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .353 0 0 0 0 .247 0 0 0 0 .173 -1.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
   background-size: 240px 240px;
   transition: opacity 0.5s ease;
 }
@@ -420,7 +452,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   top: 50%; left: 50%;
   width: 13px; height: 13px;
   margin: -6.5px 0 0 -6.5px;
-  background: var(--gold);
+  background: var(--accent);
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
   animation: lx-star 0.8s var(--ease) both;
 }
@@ -536,38 +568,20 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .lx-btn:disabled { opacity: 0.3; cursor: default; }
 
-/* Explanation chevron */
-#lx-expl-btn::after {
-  content: '';
-  width: 5px; height: 5px;
-  margin: -3px 2px 0 -2px;
-  border-right: 1.4px solid currentColor;
-  border-bottom: 1.4px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.45s var(--ease), margin 0.45s var(--ease);
-}
-#lx-expl-btn.is-open::after { transform: rotate(-135deg); margin-top: 3px; }
-#lx-expl-btn.is-open { color: var(--ink); border-color: var(--gold-soft); background-color: var(--lit-bg); }
-
-.lx-kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 19px; height: 19px;
-  padding: 0 5px;
-  border-radius: 5px;
-  background: var(--lit-bg);
-  font: 700 10.5px/1 var(--sans);
-  letter-spacing: 0;
-  color: var(--gold);
-}
-
-/* Mode button: a moon in dark mode, a sun in light mode */
+/* Explanation button: an open book that lights up while the drawer is open */
 .lx-icon-btn {
   width: 38px;
   padding: 0;
   justify-content: center;
   color: var(--gold);
 }
+.lx-book { width: 19px; height: 19px; overflow: visible; }
+.lx-book path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.lx-book .lx-book-leaf { transform-origin: 12px 19px; transform: scaleX(0); opacity: 0; transition: transform 0.55s var(--ease), opacity 0.3s ease; }
+#lx-expl-btn.is-open { color: var(--accent); border-color: var(--gold-soft); background-color: var(--lit-bg); }
+#lx-expl-btn.is-open .lx-book-leaf { transform: scaleX(-1); opacity: 1; }
+
+/* Mode button: a moon in dark mode, a sun in light mode */
 .lx-orb {
   position: relative;
   width: 14px; height: 14px;
@@ -644,7 +658,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .gm-block ol ol { list-style-type: lower-alpha; }
 .gm-block ol ol ol { list-style-type: lower-roman; }
 .gm-block li { margin: 0.25em 0; padding-left: 0.25em; }
-.gm-block li::marker { color: var(--gold); }
+.gm-block li::marker { color: var(--accent); }
 .gm-block li > ul, .gm-block li > ol { margin: 0.2em 0; }
 .gm-block li p { margin: 0; }
 @counter-style gm-paren-decimal { system: extends decimal; prefix: "("; suffix: ") "; }
@@ -710,8 +724,8 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   display: inline-block;
   padding: 0 0.3em;
   font-weight: 600;
-  color: var(--gold);
-  border-bottom: 1.5px solid var(--gold);
+  color: var(--accent);
+  border-bottom: 1.5px solid var(--accent);
   border-radius: 0;
 }
 .lx-front.lx-cloze .cloze {
@@ -722,7 +736,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 @keyframes lx-glint {
   0%, 100% { border-bottom-color: var(--gold-soft); }
-  50%      { border-bottom-color: var(--gold); }
+  50%      { border-bottom-color: var(--accent); }
 }
 .lx-back.lx-cloze .cloze { color: var(--ink-strong); font-style: italic; }
 .lx-cloze .cloze-inactive { color: inherit; }
@@ -748,10 +762,9 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-back .lx-q { font-size: 1.22em; }
   .lx-sep { margin: 18px 0 16px; }
   .lx-drawer .lx-x { padding: 14px; }
-  .lx-kbd { display: none; }
 }
-/* Phones: the side clouds are off-screen, so stop moving them */
-@media (max-aspect-ratio: 1/1) { .lx-sides { display: none; } }
+/* Phones: three feathers are enough on a narrow screen */
+@media (max-aspect-ratio: 1/1) { .lx-feather:nth-child(even) { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,
@@ -760,5 +773,5 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
     transition: none !important;
   }
   .lx-mote { opacity: 0.5; }
-  .lx-climb { opacity: 1; }
+  .lx-feathers { display: none; }
 }
