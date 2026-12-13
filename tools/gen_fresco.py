@@ -31,6 +31,7 @@ AX, AY = 720, 530                 # arch centre on the springline
 A_IN, A_OUT = 295, 345            # archivolt radii
 CORN, FRZ, ARC, ARC_B = 70, 100, 138, 168   # cornice top, frieze top, architrave top, architrave bottom
 STEP = 862                        # top of the steps
+REV = 22                          # depth of the arch opening's reveal
 MIRROR = 'transform="matrix(-1 0 0 1 1440 0)"'
 
 
@@ -268,8 +269,10 @@ def left_half():
     # wall from the far edge to the pier, under the entablature
     o.append(f'<rect x="-400" y="{ARC_B}" width="{400 + AX - A_IN}" height="{STEP - ARC_B}" class="lx-st"/>')
     # rusticated courses on the outer wall
-    for y in range(ARC_B + 40, STEP, 46):
+    for i, y in enumerate(range(ARC_B + 40, STEP, 46)):
         o.append(f'<path d="M-400 {y}H{AX - A_IN}" class="lx-ln" stroke-width=".8" opacity=".55"/>')
+        for x in range(-400 + (i % 2) * 48, AX - A_IN, 96):     # staggered block joints
+            o.append(f'<path d="M{x} {y}v46" class="lx-ln" stroke-width=".7" opacity=".4"/>')
     # far bay (x < 132): tall panel with a garland swag
     o.append(f'<rect x="-6" y="{ARC_B + 36}" width="110" height="560" class="lx-rc"/>'
              f'<rect x="-6" y="{ARC_B + 36}" width="110" height="560" fill="none" class="lx-gd" stroke-width="1.1"/>'
@@ -298,12 +301,21 @@ def left_half():
     # the pier and the impost the arch springs from
     o.append(f'<rect x="{AX - A_OUT - 4}" y="{AY - 10}" width="{A_OUT - A_IN + 12}" height="16" class="lx-st"/>'
              f'<path d="M{AX - A_OUT - 4} {AY - 10}h{A_OUT - A_IN + 12}M{AX - A_OUT - 4} {AY + 6}h{A_OUT - A_IN + 12}" class="lx-gd" stroke-width="1"/>'
-             f'<rect x="{AX - A_IN}" y="{AY + 6}" width="7" height="{STEP - AY - 6}" class="lx-sh"/>')
+             f'<rect x="{AX - A_IN}" y="{AY + 6}" width="{REV}" height="{STEP - AY - 6}" class="lx-st"/>'
+             f'<rect x="{AX - A_IN}" y="{AY + 6}" width="{REV}" height="{STEP - AY - 6}" fill="url(#lx-g-jamb)"/>'
+             f'<path d="M{AX - A_IN + REV} {AY + 6}V{STEP}" class="lx-gd" stroke-width="1"/>')
     return "".join(o)
 
 
+def cast(cx, r=28, top=ARC_B, base=800, dx=-26):
+    """The soft shadow a column throws on the wall behind it, away from the light."""
+    return (f'<path d="M{f(cx - r - 20 + dx)} {top + 6} H{f(cx + r + 20 + dx)} L{f(cx + r + dx)} {top + 60} '
+            f'L{f(cx + r + dx + 8)} {base + 30} H{f(cx - r + dx + 8)} L{f(cx - r + dx)} {top + 60} Z" '
+            f'fill="url(#lx-g-cast)" filter="url(#lx-f-soft)"/>')
+
+
 def left_columns():
-    return column(160) + column(340)
+    return cast(160) + cast(340, dx=-14) + column(160) + column(340)
 
 
 def archivolt():
@@ -335,6 +347,11 @@ def archivolt():
             rx_, ry_ = AX + (A_IN + 31) * math.cos(am), AY - (A_IN + 31) * math.sin(am)
             o.append(f'<circle cx="{f(rx_)}" cy="{f(ry_)}" r="5.5" fill="none" class="lx-gd" stroke-width="1"/>'
                      f'<circle cx="{f(rx_)}" cy="{f(ry_)}" r="1.8" class="lx-gf"/>')
+    # the reveal: the thickness of the arch seen from below, shaded into the opening
+    rv = (f"M{AX - A_IN} {AY} A{A_IN} {A_IN} 0 0 1 {AX + A_IN} {AY} L{AX + A_IN - REV} {AY} "
+          f"A{A_IN - REV} {A_IN - REV} 0 0 0 {AX - A_IN + REV} {AY} Z")
+    o.append(f'<path d="{rv}" class="lx-st"/><path d="{rv}" fill="url(#lx-g-reveal)"/>'
+             f'<path d="M{AX - A_IN + REV} {AY} A{A_IN - REV} {A_IN - REV} 0 0 1 {AX + A_IN - REV} {AY}" fill="none" class="lx-gd" stroke-width="1"/>')
     # keystone with a scroll
     kt = f"M{AX - 22} {ARC_B} L{AX + 22} {ARC_B} L{AX + 17} {AY - A_IN + 10} L{AX - 17} {AY - A_IN + 10} Z"
     o.append(f'<path d="{kt}" class="lx-st"/><path d="{kt}" fill="url(#lx-g-col)"/><path d="{kt}" fill="none" class="lx-gd" stroke-width="1.2"/>'
@@ -401,10 +418,53 @@ arch_defs = ('<defs>'
              f'<radialGradient id="lx-g-arch" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY}" r="420">'
              + stop(0, "--st-lit", .7) + stop(.75, "--st-lit", .25) + stop(1, "--st-shade", .35) +
              '</radialGradient>'
+             '<linearGradient id="lx-g-jamb" x1="0" y1="0" x2="1" y2="0">'
+             + stop(0, "--st-shade", .7) + stop(.7, "--st-shade", .2) + stop(1, "--st-lit", .55) +
+             '</linearGradient>'
+             f'<radialGradient id="lx-g-reveal" gradientUnits="userSpaceOnUse" cx="{AX}" cy="{AY}" r="{A_IN}">'
+             + stop((A_IN - REV) / A_IN, "--st-lit", .6) + stop((A_IN - REV / 2) / A_IN, "--st-shade", .35)
+             + stop(1, "--st-shade", .8) +
+             '</radialGradient>'
+             '<linearGradient id="lx-g-cast" x1="0" y1="0" x2="0" y2="1">'
+             + stop(0, "--st-shade", .75) + stop(.5, "--st-shade", .45) + stop(1, "--st-shade", .2) +
+             '</linearGradient>'
+             # key light: from the sun through the arch, falling off to the edges
+             f'<radialGradient id="lx-g-key" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY + 120}" r="980">'
+             + stop(0, "--st-lit", .42) + stop(.3, "--st-lit", .14) + stop(.55, "--st-shade", .08)
+             + stop(.8, "--st-shade", .5) + stop(1, "--st-shade", .82) +
+             '</radialGradient>'
+             # ambient occlusion: dark under the ceiling and along the ground
+             '<linearGradient id="lx-g-ao" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="1000">'
+             + stop(0, "--st-shade", .7) + stop(.33, "--st-shade", .15) + stop(.42, "--st-shade", .3)
+             + stop(.48, "--st-shade", 0) + stop(.8, "--st-shade", 0) + stop(.88, "--st-shade", .35)
+             + stop(1, "--st-shade", .7) +
+             '</linearGradient>'
+             '<filter id="lx-f-soft" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>'
+             # stone texture: large mottling in shade, fine pitting in light
+             # (each is drawn once into a small seamless tile, then repeated: cheap to paint)
+             '<filter id="lx-f-stone" x="0" y="0" width="1" height="1">'
+             '<feTurbulence type="fractalNoise" baseFrequency=".008 .015" numOctaves="4" seed="7" stitchTiles="stitch" result="n"/>'
+             '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -1.05" result="a"/>'
+             '<feFlood class="lx-fl-shade" result="c"/><feComposite in="c" in2="a" operator="in"/></filter>'
+             '<filter id="lx-f-pits" x="0" y="0" width="1" height="1">'
+             '<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" stitchTiles="stitch" result="n"/>'
+             '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.4 0 0 0 -1.75" result="a"/>'
+             '<feFlood class="lx-fl-lit" result="c"/><feComposite in="c" in2="a" operator="in"/></filter>'
+             '<pattern id="lx-p-stone" patternUnits="userSpaceOnUse" width="500" height="500">'
+             '<rect width="500" height="500" filter="url(#lx-f-stone)"/></pattern>'
+             '<pattern id="lx-p-pits" patternUnits="userSpaceOnUse" width="200" height="200">'
+             '<rect width="200" height="200" filter="url(#lx-f-pits)"/></pattern>'
              '</defs>')
 walls, cols = left_half(), left_columns()
+# everything but the opening of the arch, for light and texture laid over the stone
+OPEN = f"M{AX - A_IN} {STEP} V{AY} A{A_IN} {A_IN} 0 0 1 {AX + A_IN} {AY} V{STEP} Z"
+STONE = f"M-400 -200 H1840 V1000 H-400 Z {OPEN}"
+shading = (f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-key)"/>'
+           f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-ao)"/>'
+           f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-stone)" class="lx-tex"/>'
+           f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-pits)" class="lx-tex2"/>')
 arch = (arch_defs + walls + f'<g {MIRROR}>{walls}</g>' + archivolt()
-        + cols + f'<g {MIRROR}>{cols}</g>' + entablature() + steps)
+        + cols + f'<g {MIRROR}>{cols}</g>' + entablature() + steps + shading)
 
 # Beams of light falling from the sun across the stone, and the sun's glow on it
 beams = []
@@ -421,7 +481,7 @@ beams = (f'<defs><radialGradient id="lx-g-beam" gradientUnits="userSpaceOnUse" c
 motes = "".join(
     f'<circle class="lx-mote" cx="{f(SX + math.cos(a) * d * 1.2)}" cy="{f(SY + 80 + math.sin(a) * d * .8)}" '
     f'r="{f(R.uniform(.8, 2))}" style="--d:{f(R.uniform(0, 14))}s;--t:{f(R.uniform(9, 17))}s"/>'
-    for a, d in ((R.uniform(0, 2 * math.pi), R.uniform(60, 330)) for _ in range(26)))
+    for a, d in ((R.uniform(0, 2 * math.pi), R.uniform(40, 520)) for _ in range(72)))
 
 # Feathers drifting down (HTML, so each one can fall the full height)
 feather = ('<svg viewBox="0 0 24 64" aria-hidden="true">'
@@ -434,6 +494,227 @@ feather = ('<svg viewBox="0 0 24 64" aria-hidden="true">'
 feathers = "".join(
     f'<span class="lx-feather" style="left:{l}%;--d:{d}s;--t:{t}s;--s:{s}"><span class="lx-sway">{feather}</span></span>'
     for l, d, t, s in ((14, 0, 34, 1), (31, 13, 41, .8), (47, 26, 37, 1.1), (63, 6, 44, .75), (78, 19, 39, .95), (90, 31, 46, .85)))
+
+# ════════════════ LANDSCAPE AND VEGETATION ════════════════
+# Leaves are written as plain paths (no transforms), so every renderer draws
+# them the same. Classes: lx-lf leaf, lx-lf2 sunlit leaf, lx-lf0 leaf in
+# shade, lx-vn vine or stem, lx-lv leaf vein.
+IVY = [(0, 0), (-3, -1), (-7, -3), (-8, -7), (-8, -9), (-6, -10), (-4, -10), (-3, -13), (-1, -16), (0, -17),
+       (1, -16), (3, -13), (4, -10), (6, -10), (8, -9), (8, -7), (7, -3), (3, -1), (0, 0)]
+BLADE = [(0, 0), (-3, -4), (-3, -10), (0, -16), (3, -10), (3, -4), (0, 0)]
+
+
+def shape(pts, x, y, ang, sc):
+    """Place a leaf outline (cubic Béziers in threes) at x, y, turned by ang degrees."""
+    c, s_ = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    q = [(x + (px * c - py * s_) * sc, y + (px * s_ + py * c) * sc) for px, py in pts]
+    d = f"M{f(q[0][0])} {f(q[0][1])}" + "".join(
+        f"C{f(q[i][0])} {f(q[i][1])} {f(q[i + 1][0])} {f(q[i + 1][1])} {f(q[i + 2][0])} {f(q[i + 2][1])}"
+        for i in range(1, len(q) - 2, 3))
+    return d + "Z"
+
+
+def put(sym, x, y, ang, sc, cls):
+    """One leaf: a reference to a shared outline, placed and turned."""
+    return (f'<use href="#{sym}" transform="translate({f(x)} {f(y)}) rotate({round(ang)}) scale({round(sc, 2)})" '
+            f'class="{cls}"/>')
+
+
+def tone(rng, lit_bias=0.0):
+    r = rng.random() + lit_bias
+    return "lx-lf2" if r > .72 else "lx-lf0" if r < .22 else "lx-lf"
+
+
+def strand(x, y, length, rng, lean=0.0, size=1.0, lit=0.0):
+    """A strand of ivy hanging from (x, y), drifting as it falls."""
+    pts = [(x, y)]
+    ang = math.pi / 2 + lean
+    for _ in range(int(length / 7)):
+        ang += rng.uniform(-.28, .28)
+        ang = ang * .86 + (math.pi / 2) * .14
+        x += math.cos(ang) * 7
+        y += math.sin(ang) * 7
+        pts.append((x, y))
+    o = [f'<path d="{poly(pts)}" fill="none" class="lx-vn" stroke-width="{f(1.6 * size)}" stroke-linecap="round"/>']
+    n = len(pts)
+    for i in range(1, n):
+        if rng.random() < .25:
+            continue
+        px, py = pts[i]
+        side = 1 if i % 2 else -1
+        a = 180 + side * rng.uniform(25, 70) + rng.uniform(-15, 15)
+        sc = size * (1.25 - .55 * i / n) * rng.uniform(.75, 1.15)
+        o.append(put("lx-ivy", px + side * 2, py, a, sc, tone(rng, lit)))
+    return "".join(o)
+
+
+def creeper(points, rng, size=1.0, lit=0.0, density=1.0):
+    """Ivy growing along a line of points (along stone or up a column)."""
+    o = [f'<path d="{poly(points)}" fill="none" class="lx-vn" stroke-width="{f(1.8 * size)}" stroke-linecap="round"/>']
+    for i in range(1, len(points)):
+        if rng.random() > density:
+            continue
+        px, py = points[i]
+        for side in (-1, 1):
+            if rng.random() < .35:
+                continue
+            a = rng.uniform(-60, 60) + side * 50
+            o.append(put("lx-ivy", px, py, a, size * rng.uniform(.8, 1.25), tone(rng, lit)))
+    return "".join(o)
+
+
+def acanthus(x, y, h, rng, lit=0.0):
+    """A clump of long, curling leaves growing from the ground."""
+    o = []
+    n = rng.randint(7, 10)
+    for k in range(n):
+        t = k / (n - 1) - .5
+        a = math.radians(-90 + t * 150 + rng.uniform(-8, 8))
+        L = h * (1 - abs(t) * .7) * rng.uniform(.8, 1.1)
+        tip = (x + math.cos(a) * L, y + math.sin(a) * L + abs(t) * L * .5)
+        mid = (x + math.cos(a) * L * .55, y + math.sin(a) * L * .55 - L * .12)
+        w = 4.5 + L * .08
+        nx_, ny_ = -math.sin(a), math.cos(a)
+        d = (f"M{f(x - nx_ * 2)} {f(y)} Q{f(mid[0] - nx_ * w)} {f(mid[1] - ny_ * w)} {f(tip[0])} {f(tip[1])} "
+             f"Q{f(mid[0] + nx_ * w)} {f(mid[1] + ny_ * w)} {f(x + nx_ * 2)} {f(y)} Z")
+        cls = "lx-lf0" if abs(t) > .38 else tone(rng, lit)
+        o.append(f'<path d="{d}" class="{cls}"/>'
+                 f'<path d="M{f(x)} {f(y)} Q{f(mid[0])} {f(mid[1])} {f(tip[0])} {f(tip[1])}" fill="none" class="lx-lv" stroke-width=".8"/>')
+    return "".join(o)
+
+
+def tuft(x, y, rng, h=16):
+    blades = []
+    for _ in range(rng.randint(4, 7)):
+        a = math.radians(-90 + rng.uniform(-38, 38))
+        L = h * rng.uniform(.5, 1.1)
+        tx, ty = x + math.cos(a) * L, y + math.sin(a) * L
+        bx = x + rng.uniform(-3, 3)
+        blades.append(f"M{f(bx - 1.4)} {y} Q{f((bx + tx) / 2)} {f((y + ty) / 2 - 2)} {f(tx)} {f(ty)} "
+                      f"Q{f((bx + tx) / 2 + 1)} {f((y + ty) / 2)} {f(bx + 1.4)} {y}Z")
+    return f'<path d="{"".join(blades)}" class="{"lx-lf0" if rng.random() < .5 else "lx-lf"}"/>'
+
+
+def fern(x, y, rng, n=7, L=46, droop=1):
+    """A trailing spray spilling over the lip of an urn."""
+    o = []
+    for k in range(n):
+        a0 = math.radians(-100 + k * (200 / (n - 1)) + rng.uniform(-10, 10))
+        pts = []
+        for j in range(9):
+            t = j / 8
+            a = a0 + droop * t * (1.2 if math.cos(a0) > 0 else -1.2)
+            pts.append((x + math.cos(a) * L * t * 1.1, y + math.sin(a) * L * t + t * t * L * .5))
+        o.append(f'<path d="{poly(pts)}" fill="none" class="lx-vn" stroke-width="1.1"/>')
+        for j in range(2, 9):
+            px, py = pts[j]
+            sc = .55 * (1 - j / 12)
+            for side in (-1, 1):
+                o.append(put("lx-blade", px, py, math.degrees(a0) + 90 + side * 60, sc, tone(rng)))
+    return "".join(o)
+
+
+def sway(body, x, y, d):
+    """Wrap a hanging plant so it can swing gently from where it hangs."""
+    return f'<g class="lx-sway-v" style="transform-origin:{f(x)}px {f(y)}px;--d:{f(d)}s">{body}</g>'
+
+
+def greenery(seed):
+    """Plants for the left half (the right half is a mirrored copy grown from another seed)."""
+    rng = random.Random(seed)
+    o = []
+    # ivy along the top of the archivolt, from the corner of the spandrel toward the crown
+    arc = [(AX + (A_OUT + 3) * math.cos(math.radians(a)), AY - (A_OUT + 3) * math.sin(math.radians(a)))
+           for a in [168 - k * 2.6 + rng.uniform(-.6, .6) for k in range(22)]]
+    o.append(creeper(arc, rng, size=1.05, lit=.15))
+    for a, L in ((160, 120), (148, 70), (136, 95)):
+        x, y = AX + (A_OUT + 3) * math.cos(math.radians(a)), AY - (A_OUT + 3) * math.sin(math.radians(a))
+        o.append(sway(strand(x, y, L, rng, lean=.12, size=.9, lit=.1), x, y, rng.uniform(0, 7)))
+    # strands hanging inside the opening, from the soffit of the arch (seen on phones too)
+    for a, L in ((112, 118), (122, 74), (101, 54)):
+        x, y = AX + (A_IN - REV) * math.cos(math.radians(a)), AY - (A_IN - REV) * math.sin(math.radians(a))
+        o.append(sway(strand(x, y, L, rng, size=.8, lit=.3), x, y, rng.uniform(0, 7)))
+    # curtains of ivy from the architrave over the outer bays
+    for x, L in ((16, 250), (52, 150), (92, 330), (128, 110), (218, 90), (282, 170)):
+        y = ARC_B + 4
+        o.append(f'<path d="M{x - 18} {y} q18 10 36 0" fill="none" class="lx-vn" stroke-width="2"/>')
+        o.append(sway(strand(x, y, L, rng, lean=rng.uniform(-.2, .2), size=1.05), x, y, rng.uniform(0, 7)))
+    # ivy climbing the outer column
+    cx, r = 160, 28
+    pts = [(cx + (r - 2) * math.sin(t * 1.7 + .6), 800 - t * 26) for t in [k * .5 for k in range(26)]]
+    o.append(creeper(pts, rng, size=.95, density=.85))
+    # plants at the foot of the wall
+    o.append(acanthus(250, STEP + 1, 64, rng, lit=.1))
+    o.append(acanthus(40, STEP + 1, 58, rng))
+    o.append(acanthus(AX - A_IN - 6, STEP + 1, 50, rng, lit=.2))
+    # a fern spilling from the urn in the niche
+    o.append(fern(250, 720 - 30 - 104, rng))
+    return "".join(o)
+
+
+grass = "".join(tuft(x, STEP + 2, R, R.uniform(10, 20)) for x in range(-60, 1500, 23) if R.random() < .7)
+veg = (f'<defs><path id="lx-ivy" d="{shape(IVY, 0, 0, 0, 1)}"/><path id="lx-blade" d="{shape(BLADE, 0, 0, 0, 1)}"/></defs>'
+       + greenery(11) + f'<g {MIRROR}>{greenery(29)}</g>' + grass)
+
+# The land beyond the arch: two ridges, cypresses, an umbrella pine and a small temple
+lrng = random.Random(5)
+
+
+def ridge(y0, amp, seed, cls):
+    rr = random.Random(seed)
+    pts = [(x, y0 - amp * (math.sin(x / 90 + seed) * .6 + math.sin(x / 37 + seed * 2) * .25) - rr.uniform(0, 3))
+           for x in range(360, 1100, 20)]
+    return f'<path d="M360 900 {poly(pts)[1:]} L1100 900 Z" class="{cls}"/>'
+
+
+def cypress(x, base, h, w):
+    return (f'<path d="M{f(x)} {f(base - h)} C{f(x + w * .45)} {f(base - h * .7)} {f(x + w * .6)} {f(base - h * .25)} {f(x + w * .2)} {f(base)} '
+            f'L{f(x - w * .2)} {f(base)} C{f(x - w * .6)} {f(base - h * .25)} {f(x - w * .45)} {f(base - h * .7)} {f(x)} {f(base - h)} Z" class="lx-tree"/>'
+            f'<path d="M{f(x + 1)} {f(base - h * .9)} C{f(x + w * .35)} {f(base - h * .6)} {f(x + w * .45)} {f(base - h * .3)} {f(x + w * .15)} {f(base - 2)}" '
+            f'fill="none" class="lx-tree-lit" stroke-width="{f(w * .18)}" stroke-linecap="round"/>')
+
+
+def pine(x, base, h):
+    canopy = "".join(f'<ellipse cx="{f(x + dx)}" cy="{f(base - h + dy)}" rx="{rx}" ry="{ry}" class="lx-tree"/>'
+                     for dx, dy, rx, ry in ((0, 0, 34, 11), (-20, 5, 22, 8), (22, 4, 24, 8), (-4, -6, 22, 8)))
+    return (f'<path d="M{f(x)} {base} Q{f(x - 4)} {f(base - h * .5)} {f(x + 2)} {f(base - h + 4)}" fill="none" class="lx-tree-ln" stroke-width="3"/>'
+            + canopy + f'<ellipse cx="{f(x + 6)}" cy="{f(base - h - 6)}" rx="16" ry="4" class="lx-tree-lit"/>')
+
+
+def temple(x, base, s=1.0):
+    o = [f'<path d="M{f(x - 30 * s)} {f(base - 26 * s)} L{f(x)} {f(base - 38 * s)} L{f(x + 30 * s)} {f(base - 26 * s)} Z" class="lx-temple"/>',
+         f'<rect x="{f(x - 30 * s)}" y="{f(base - 26 * s)}" width="{f(60 * s)}" height="{f(3 * s)}" class="lx-temple"/>',
+         f'<rect x="{f(x - 31 * s)}" y="{f(base - 3 * s)}" width="{f(62 * s)}" height="{f(3 * s)}" class="lx-temple"/>']
+    for k in range(6):
+        o.append(f'<rect x="{f(x - 26 * s + k * 10 * s)}" y="{f(base - 23 * s)}" width="{f(3 * s)}" height="{f(20 * s)}" class="lx-temple"/>')
+    return "".join(o)
+
+
+land = (ridge(812, 22, 2, "lx-hill-far") + temple(880, 806, 1.0)
+        + ridge(842, 16, 5, "lx-hill-near")
+        + "".join(cypress(x, b, h, w) for x, b, h, w in
+                  ((452, 846, 96, 17), (474, 848, 70, 13), (512, 850, 118, 19), (936, 846, 108, 18),
+                   (962, 849, 78, 14), (990, 846, 124, 20)))
+        + pine(590, 846, 62) + pine(842, 848, 50))
+
+# Fireflies by night, glints of pollen by day
+flies = []
+for _ in range(44):
+    if R.random() < .55:
+        x = R.choice([R.uniform(-60, 420), R.uniform(1020, 1500)])
+        y = R.uniform(260, 860)
+    else:
+        x, y = R.uniform(440, 1000), R.uniform(560, 850)
+    flies.append(f'<circle class="lx-fly lx-fly-{R.choice("abc")}" cx="{f(x)}" cy="{f(y)}" r="{f(R.uniform(5, 9))}" '
+                 f'fill="url(#lx-g-fly)" style="--d:{f(R.uniform(0, 20))}s;--t:{f(R.uniform(9, 18))}s"/>')
+flies = ('<defs><radialGradient id="lx-g-fly">' + stop(0, "--fly", 1) + stop(.18, "--fly", .95)
+         + stop(.4, "--fly", .3) + stop(1, "--fly", 0) + '</radialGradient></defs>' + "".join(flies))
+
+leaf_svg = ('<svg viewBox="-10 -18 20 20" aria-hidden="true">'
+            f'<path class="lx-fall-leaf" d="{shape(IVY, 0, 0, 0, 1)}"/></svg>')
+feathers += "".join(
+    f'<span class="lx-feather lx-leaf" style="left:{l}%;--d:{d}s;--t:{t}s;--s:{s}"><span class="lx-sway">{leaf_svg}</span></span>'
+    for l, d, t, s in ((8, 4, 29, .9), (24, 21, 33, .7), (71, 11, 31, .85), (94, 27, 35, .75)))
 
 # ════════════════ ASSEMBLE ════════════════
 html = ['<!-- ░░ LUMEN ░░ animated background, generated by tools/gen_fresco.py -->\n',
@@ -448,8 +729,13 @@ html = ['<!-- ░░ LUMEN ░░ animated background, generated by tools/gen_fr
         layer("lx-swirl", swirl),
         layer("lx-motes", motes),
         f'  <div class="lx-strip lx-bank"><svg viewBox="0 0 2880 900" preserveAspectRatio="none" aria-hidden="true">{bank}</svg></div>\n',
+        layer("lx-land", land),
         layer("lx-arch", arch),
+        layer("lx-veg", veg),
         layer("lx-beams", beams),
+        '  <div class="lx-l lx-glow"></div>\n',
+        '  <div class="lx-l lx-side"></div>\n',
+        layer("lx-flies", flies),
         f'  <div class="lx-feathers">{feathers}</div>\n',
         '  <div class="lx-l lx-plaster"></div>\n',
         '  <div class="lx-grain"></div>\n',

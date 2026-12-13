@@ -9,17 +9,22 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
 - **Background:** you look through the opening of a Roman triumphal arch
   into a painted sky. Four Corinthian columns, a Greek key frieze with the
   motto *Sapere aude*, coffered attic, and side bays with niches, urns,
-  laurel wreaths and garlands. Behind the arch a sun turns inside rings of
-  light, clouds swirl around it, a cloud bank drifts along the bottom, and
-  a few feathers fall through the light. A paper and plaster texture lies
-  over everything. The scene keeps running when you flip a card.
-- **Strict palette:** seven colours and nothing else: midnight `#0a1322`,
+  laurel wreaths and garlands, all overgrown with ivy, with acanthus and
+  grass at the foot of the wall. Beyond the arch, hills with cypresses,
+  umbrella pines and a small temple. A sun turns inside rings of light,
+  clouds swirl around it, and feathers and leaves drift down.
+- **Depth and light:** the stone is shaded and textured, the arch opening
+  has depth, and the columns cast soft shadows. Beams of light swing
+  slowly about the sun, a pool of light follows them across the stone and
+  the far side falls into shadow. Dust, and fireflies at night, drift
+  through it. A paper and plaster texture lies over everything.
+- **Strict palette:** eight colours and their mixes: midnight `#050b16`,
   navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
-  sepia `#5c4532` and vermilion `#a8452b` (small accents only). They are
-  listed at the top of `styling.css`.
-- **Dark mode:** a dark blue night, parchment text on midnight, gold
+  sepia `#5c4532`, vermilion `#a8452b` (small accents only) and laurel
+  `#4d5f3a` (leaves and trees). They are listed at the top of `styling.css`.
+- **Dark mode:** a deep blue night, parchment text on midnight, gold
   details. **Light mode:** a rich day sky with deep blue cloud shadows,
-  midnight text on parchment. Switch with the small sun or moon button in
+  midnight text on parchment. Switch with the round sun or moon button in
   the top right corner, the **T** key, or User Action 2 on AnkiDroid. Your
   choice is remembered. If your Anki client can't keep it, the cards follow
   Anki's own night mode.

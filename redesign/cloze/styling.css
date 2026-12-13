@@ -4,12 +4,14 @@
    • A philosophy theme: a painted sky seen through a classical
      triumphal arch, with fluted Corinthian columns, a Greek key frieze
      with the motto SAPERE AVDE ("dare to know"), niches and laurel
-     reliefs. Through the arch, a sun vortex turns, clouds swirl, stars
-     shine at night and feathers drift down through beams of light.
-     The scene keeps running when the card flips.
-   • One strict palette of seven colours (section 1). Every colour in the
-     theme is one of them, at some opacity. Dark and light mode only
-     swap their roles.
+     reliefs, overgrown with ivy and acanthus. Through the arch, a sun
+     vortex turns over hills with cypresses and a small temple, clouds
+     swirl, stars and fireflies shine at night, and feathers and leaves
+     drift down through beams of light that slowly sweep across the
+     stone. The scene keeps running when the card flips.
+   • One strict palette of eight colours (section 1). Every colour in the
+     theme is one of them, at some opacity, or a mix of two. Dark and
+     light mode only swap their roles.
    • Switch modes with the small round button in the top right corner on
      the back, the T key, or AnkiDroid User Action 2. Remembered.
    • Front: the question and nothing else.
@@ -24,22 +26,24 @@
 /* ════════════════════════════════════════════════
    1. PALETTE AND TOKENS — dark mode is the default
    ────────────────────────────────────────────────
-   midnight   #0a1322   10, 19, 34
+   midnight   #050b16   5, 11, 22
    navy       #172a4b   23, 42, 75
    lapis      #2f5a8f   47, 90, 143
    ochre      #c9a24f   201, 162, 79
    parchment  #f0e7d3   240, 231, 211
    sepia      #5c4532   92, 69, 50
    vermilion  #a8452b   168, 69, 43    (small accents in light mode)
+   laurel     #4d5f3a   77, 95, 58     (leaves and trees)
    ════════════════════════════════════════════════ */
 :root {
-  --midnight: #0a1322;  --midnight-rgb: 10, 19, 34;
+  --midnight: #050b16;  --midnight-rgb: 5, 11, 22;
   --navy: #172a4b;      --navy-rgb: 23, 42, 75;
   --lapis: #2f5a8f;     --lapis-rgb: 47, 90, 143;
   --ochre: #c9a24f;     --ochre-rgb: 201, 162, 79;
   --parchment: #f0e7d3; --parchment-rgb: 240, 231, 211;
   --sepia: #5c4532;     --sepia-rgb: 92, 69, 50;
   --vermilion: #a8452b; --vermilion-rgb: 168, 69, 43;
+  --laurel: #4d5f3a;    --laurel-rgb: 77, 95, 58;
 
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
   --sans:  Inter, 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text',
@@ -49,8 +53,8 @@
 
   /* Scene: night, in blues and gold */
   --bg:     var(--midnight);
-  --wash:   var(--lapis);    --wash-0: 0.78; --wash-1: 0.6; --wash-2: 0.3;
-  --deep:   var(--midnight); --deep-0: 0.55;
+  --wash:   var(--lapis);    --wash-0: 0.6; --wash-1: 0.4; --wash-2: 0.14;
+  --deep:   var(--midnight); --deep-0: 0.85;
   --warm:   var(--ochre);
   --sun-0:  var(--parchment);
   --sun-1:  var(--ochre);
@@ -58,32 +62,54 @@
   --ring-gold: var(--ochre);
   --cl-shade: var(--midnight); --cl-shade-op: 0.7;
   --cl-body:  var(--navy);
-  --cl-lit:   var(--lapis);    --cl-lit-op: 0.95;
+  --cl-lit:   var(--lapis);    --cl-lit-op: 0.8;
   --cl-rim:   var(--ochre);    --cl-rim-op: 0.24;
   --star-op:  0.85;
   --stone:    var(--navy);
   --st-shade: var(--midnight);
   --st-lit:   var(--lapis);
-  --line:     rgba(var(--midnight-rgb), 0.75);
+  --line:     rgba(var(--midnight-rgb), 0.85);
   --gilt:     rgba(var(--ochre-rgb), 0.85);
   --gilt-fill: var(--ochre);
   --recess:   rgba(var(--midnight-rgb), 0.55);
   --shadow:   rgba(var(--midnight-rgb), 0.6);
   --light:    rgba(var(--lapis-rgb), 0.5);
-  --beam:     var(--ochre);    --beam-op: 0.4;
+  --beam:     var(--ochre);    --beam-op: 0.42;
+  /* light sweeping over the stone, and the side it leaves in shadow */
+  --glow-rgb: var(--ochre-rgb); --glow-op: 0.2; --glow-blend: screen;
+  --side:     rgba(var(--midnight-rgb), 0.75);
+  /* stone texture */
+  --fl-shade: var(--midnight); --tex-op: 0.55;
+  --fl-lit:   var(--lapis);    --tex2-op: 0.35;
+  /* plants and land */
+  --leaf:     var(--laurel);
+  --leaf-hi:  var(--ochre);
+  --leaf-lo:  var(--midnight);
+  --vine:     var(--sepia);
+  --veg-filter: brightness(0.5) saturate(0.85);
+  --hill-far: var(--navy);
+  --hill-near: var(--midnight);
+  --tree:     var(--midnight);
+  --tree-lit: rgba(var(--ochre-rgb), 0.3);
+  --temple:   rgba(var(--lapis-rgb), 0.85);
+  --fly:      var(--ochre);    --fly-op: 1;
   --mote:   var(--parchment);
   --vane:   rgba(var(--parchment-rgb), 0.92);
   --quill:  var(--ochre);
-  --grain-op: 0.07;  --plaster-op: 0.4;
+  --grain-op: 0.08;  --plaster-op: 0.5;
   --plaster-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .039 0 0 0 0 .075 0 0 0 0 .133 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
-  --vignette: rgba(var(--midnight-rgb), 0.72);
+  --vignette: rgba(var(--midnight-rgb), 0.92);
   --veil: rgba(var(--midnight-rgb), 0.35);
 
   /* Card */
   --card-bg:   rgba(var(--midnight-rgb), 0.9);
+  --card-sheen: rgba(var(--lapis-rgb), 0.16);
   --card-edge: rgba(var(--ochre-rgb), 0.32);
   --card-frame: rgba(var(--ochre-rgb), 0.18);
-  --card-shadow: 0 34px 70px -30px rgba(var(--midnight-rgb), 0.95);
+  --card-shadow: inset 0 1px 0 rgba(var(--parchment-rgb), 0.09),
+                 0 2px 6px rgba(var(--midnight-rgb), 0.6),
+                 0 26px 50px -18px rgba(var(--midnight-rgb), 0.95),
+                 0 70px 130px -40px rgba(var(--midnight-rgb), 1);
   --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .941 0 0 0 0 .906 0 0 0 0 .827 1.5 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
   --card-tex-op: 0.09;
   --ink:        var(--parchment);
@@ -99,6 +125,12 @@
   --expl-bg:    rgba(var(--navy-rgb), 0.55);
   --btn-bg:     rgba(var(--midnight-rgb), 0.7);
   --btn-edge:   rgba(var(--ochre-rgb), 0.35);
+  --btn-solid:  rgba(var(--navy-rgb), 0.94);
+  --btn-ring:   var(--ochre);
+  --btn-ink:    var(--ochre);
+  --btn-halo:   rgba(var(--ochre-rgb), 0.16);
+  --btn-drop:   rgba(var(--midnight-rgb), 0.9);
+  --expl-head-bg: rgba(var(--ochre-rgb), 0.12);
 
   color-scheme: dark;
 }
@@ -126,6 +158,20 @@
   --shadow:   rgba(var(--sepia-rgb), 0.42);
   --light:    rgba(var(--ochre-rgb), 0.22);
   --beam:     var(--parchment); --beam-op: 0.6;
+  --glow-rgb: var(--parchment-rgb); --glow-op: 0.55; --glow-blend: soft-light;
+  --side:     rgba(var(--sepia-rgb), 0.3);
+  --fl-shade: var(--sepia);    --tex-op: 0.32;
+  --fl-lit:   var(--parchment); --tex2-op: 0.5;
+  --leaf-hi:  var(--ochre);
+  --leaf-lo:  var(--midnight);
+  --vine:     var(--sepia);
+  --veg-filter: none;
+  --hill-far: rgba(var(--lapis-rgb), 0.55);
+  --hill-near: rgba(var(--laurel-rgb), 0.8);
+  --tree:     var(--laurel);
+  --tree-lit: rgba(var(--ochre-rgb), 0.45);
+  --temple:   var(--parchment);
+  --fly:      var(--parchment); --fly-op: 0.75;
   --mote:   var(--ochre);
   --vane:   var(--parchment);
   --quill:  var(--sepia);
@@ -135,9 +181,13 @@
   --veil: rgba(var(--parchment-rgb), 0.4);
 
   --card-bg:   rgba(var(--parchment-rgb), 0.95);
+  --card-sheen: rgba(var(--ochre-rgb), 0.1);
   --card-edge: rgba(var(--sepia-rgb), 0.3);
   --card-frame: rgba(var(--ochre-rgb), 0.38);
-  --card-shadow: 0 34px 64px -32px rgba(var(--midnight-rgb), 0.55);
+  --card-shadow: inset 0 1px 0 rgba(var(--parchment-rgb), 0.9),
+                 0 2px 6px rgba(var(--sepia-rgb), 0.2),
+                 0 24px 48px -20px rgba(var(--sepia-rgb), 0.5),
+                 0 64px 120px -40px rgba(var(--midnight-rgb), 0.5);
   --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .361 0 0 0 0 .271 0 0 0 0 .196 -1.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
   --card-tex-op: 0.4;
   --ink:        var(--midnight);
@@ -153,6 +203,12 @@
   --expl-bg:    rgba(var(--ochre-rgb), 0.1);
   --btn-bg:     rgba(var(--parchment-rgb), 0.85);
   --btn-edge:   rgba(var(--sepia-rgb), 0.32);
+  --btn-solid:  var(--parchment);
+  --btn-ring:   rgba(var(--sepia-rgb), 0.75);
+  --btn-ink:    var(--vermilion);
+  --btn-halo:   rgba(var(--parchment-rgb), 0.5);
+  --btn-drop:   rgba(var(--sepia-rgb), 0.45);
+  --expl-head-bg: rgba(var(--ochre-rgb), 0.2);
 
   color-scheme: light;
 }
@@ -256,6 +312,25 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-inscr      { fill: var(--gilt-fill); font: 600 21px var(--serif); letter-spacing: 0.32em; }
 .lx-beams      { opacity: var(--beam-op); }
 .lx-mote       { fill: var(--mote); }
+.lx-fl-shade   { flood-color: var(--fl-shade); }
+.lx-fl-lit     { flood-color: var(--fl-lit); }
+.lx-tex        { opacity: var(--tex-op); }
+.lx-tex2       { opacity: var(--tex2-op); }
+.lx-lf         { fill: var(--leaf); }
+.lx-lf2        { fill: var(--leaf); fill: color-mix(in srgb, var(--leaf) 62%, var(--leaf-hi)); }
+.lx-lf0        { fill: var(--leaf); fill: color-mix(in srgb, var(--leaf) 58%, var(--leaf-lo)); }
+.lx-vn         { stroke: var(--vine); }
+.lx-lv         { stroke: var(--leaf-lo); opacity: 0.35; }
+.lx-veg        { filter: var(--veg-filter); }
+.lx-hill-far   { fill: var(--hill-far); }
+.lx-hill-near  { fill: var(--hill-near); }
+.lx-tree       { fill: var(--tree); }
+.lx-tree-lit   { fill: var(--tree-lit); stroke: var(--tree-lit); }
+.lx-tree-ln    { stroke: var(--tree); }
+.lx-temple     { fill: var(--temple); }
+.lx-flies      { opacity: var(--fly-op); }
+.lx-fall-leaf  { fill: var(--leaf); fill: color-mix(in srgb, var(--leaf) 70%, var(--leaf-hi)); }
+:root:not([data-lx-theme="light"]) .lx-fall-leaf { fill: color-mix(in srgb, var(--leaf) 45%, var(--midnight)); }
 .lx-f-vane     { fill: var(--vane); }
 .lx-f-line     { stroke: var(--quill); fill: none; }
 
@@ -273,6 +348,61 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-warm     { animation: lx-breathe 11s ease-in-out infinite alternate; }
 .lx-core     { animation: lx-breathe 6s ease-in-out infinite alternate; --d: 2s; }
 .lx-beams > svg { animation: lx-breathe 9s ease-in-out infinite alternate; --d: 3s; }
+/* Directional light: the beams swing slowly about the sun, a pool of light
+   follows them across the stone, and the far side falls into shadow. */
+.lx-beams {
+  transform-origin: 50% calc(100% - 570 * var(--u));
+  animation: lx-sweep 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes lx-sweep { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.lx-glow {
+  background: radial-gradient(34% 44% at 50% 60%, rgba(var(--glow-rgb), var(--glow-op)) 0%, rgba(var(--glow-rgb), 0) 72%);
+  mix-blend-mode: var(--glow-blend);
+  animation: lx-pool 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes lx-pool { from { transform: translate3d(16vw, 0, 0); } to { transform: translate3d(-16vw, 0, 0); } }
+.lx-side, .lx-side::after { background: linear-gradient(90deg, var(--side) 0%, transparent 42%); }
+.lx-side { animation: lx-side 26s ease-in-out infinite alternate; }
+.lx-side::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+  animation: lx-side 26s ease-in-out infinite alternate-reverse;
+}
+@keyframes lx-side { from { opacity: 1; } to { opacity: 0.25; } }
+
+/* Ivy sways where it hangs */
+.lx-sway-v { animation: lx-vine 7s ease-in-out infinite alternate; }
+@keyframes lx-vine { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+
+/* Fireflies wander and blink */
+.lx-fly { animation: var(--fly-path, lx-fly-a) var(--t, 12s) ease-in-out infinite; }
+.lx-fly-b { --fly-path: lx-fly-b; }
+.lx-fly-c { --fly-path: lx-fly-c; }
+@keyframes lx-fly-a {
+  0%   { transform: translate(0, 0);       opacity: 0; }
+  15%  { opacity: 1; }
+  40%  { transform: translate(28px, -30px); opacity: 0.35; }
+  60%  { opacity: 1; }
+  100% { transform: translate(-14px, -64px); opacity: 0; }
+}
+@keyframes lx-fly-b {
+  0%   { transform: translate(0, 0);       opacity: 0; }
+  20%  { opacity: 0.9; }
+  50%  { transform: translate(-34px, -18px); opacity: 0.2; }
+  75%  { opacity: 1; }
+  100% { transform: translate(-8px, -52px); opacity: 0; }
+}
+@keyframes lx-fly-c {
+  0%   { transform: translate(0, 0);       opacity: 0; }
+  25%  { opacity: 1; }
+  45%  { transform: translate(18px, 14px); opacity: 0.4; }
+  70%  { opacity: 0.95; }
+  100% { transform: translate(40px, -36px); opacity: 0; }
+}
 .lx-star     { animation: lx-twinkle var(--t, 5s) ease-in-out infinite alternate; }
 @keyframes lx-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
 @keyframes lx-breathe { from { opacity: 0.7; } to { opacity: 1; } }
@@ -374,6 +504,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border-radius: 14px;
   border: 1px solid var(--card-edge);
   background-color: var(--card-bg);
+  background-image: linear-gradient(180deg, var(--card-sheen) 0%, transparent 42%);
   box-shadow: var(--card-shadow);
   /* a painted inner rule, like the frame of a fresco panel */
   outline: 1px solid var(--card-frame);
@@ -533,7 +664,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-expl {
   margin-top: 28px;
   padding: 0 20px 20px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--gold-soft);
   border-radius: 10px;
   background: var(--expl-bg);
   animation: lx-btn-in 0.7s var(--ease) 0.5s backwards;
@@ -544,11 +675,13 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  padding: 14px 0 12px;
+  width: calc(100% + 40px);
+  margin: 0 -20px 14px;
+  padding: 10px 18px 10px 12px;
   border: 0;
-  background: none;
-  font: 700 11.5px/1 var(--serif);
+  border-radius: 9px 9px 0 0;
+  background: var(--expl-head-bg);
+  font: 700 12.5px/1 var(--serif);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--gold);
@@ -557,7 +690,17 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 .lx-expl-head:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 .lx-expl-label { flex: 1; text-align: left; }
-.lx-book { width: 18px; height: 18px; flex: none; overflow: visible; }
+.lx-expl:not(.is-open) .lx-expl-head { margin-bottom: 0; border-radius: 9px; }
+.lx-expl-head:hover { background: var(--lit-bg); }
+.lx-book {
+  width: 32px; height: 32px;
+  padding: 6px;
+  flex: none;
+  overflow: visible;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--btn-solid);
+}
 .lx-book path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .lx-chev {
   width: 7px; height: 7px;
@@ -604,7 +747,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-btn:hover { border-color: var(--gold-soft); box-shadow: 0 0 24px -8px var(--gold); }
 .lx-btn:active { transform: scale(0.94); }
 .lx-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.lx-icon-btn { width: 36px; height: 36px; padding: 0; }
+.lx-icon-btn { width: 46px; height: 46px; padding: 0; }
 
 /* The mode button sits in the top right corner of the screen, off the card */
 .lx-corner {
@@ -613,19 +756,23 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   right: max(14px, env(safe-area-inset-right));
   z-index: 3;
   pointer-events: auto;
-  opacity: 0.6;
+  color: var(--btn-ink);
+  background: var(--btn-solid);
+  border: 1.5px solid var(--btn-ring);
+  box-shadow: 0 0 0 5px var(--btn-halo), 0 10px 22px -8px var(--btn-drop),
+              inset 0 1px 0 rgba(var(--parchment-rgb), 0.18);
   animation: lx-corner-in 0.8s var(--ease) 0.6s backwards;
 }
-.lx-corner:hover, .lx-corner:focus-visible { opacity: 1; }
+.lx-corner:hover, .lx-corner:focus-visible { box-shadow: 0 0 0 7px var(--btn-halo), 0 0 26px -4px var(--btn-ring); }
 @keyframes lx-corner-in { from { opacity: 0; transform: scale(0.6); } }
 
 /* Mode button: a moon in dark mode, a sun in light mode */
 .lx-orb {
   position: relative;
-  width: 14px; height: 14px;
+  width: 19px; height: 19px;
   border-radius: 50%;
   background: transparent;
-  box-shadow: inset 4px -3px 0 0 currentColor;          /* crescent */
+  box-shadow: inset 6px -4px 0 0 currentColor;          /* crescent */
   transform: rotate(-20deg);
   transition: box-shadow 0.5s var(--ease), background-color 0.5s var(--ease), transform 0.6s var(--ease);
 }
@@ -642,12 +789,12 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   transition: transform 0.6s var(--ease), opacity 0.4s ease;
 }
 :root[data-lx-theme="light"] .lx-orb {
-  width: 10px; height: 10px;
+  width: 13px; height: 13px;
   background-color: currentColor;
   box-shadow: inset 0 0 0 0 currentColor;
   transform: rotate(0deg);
 }
-:root[data-lx-theme="light"] .lx-orb::before { transform: none; opacity: 1; inset: -5px; }
+:root[data-lx-theme="light"] .lx-orb::before { transform: none; opacity: 1; inset: -7px; }
 
 /* ════════════════════════════════════════════════
    8. CONTENT — your fields, formatted by the reviewer script
@@ -802,7 +949,11 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-sep { margin: 18px 0 16px; }
 }
 /* Phones: three feathers are enough on a narrow screen */
-@media (max-aspect-ratio: 1/1) { .lx-feather:nth-child(even) { display: none; } }
+@media (max-aspect-ratio: 1/1) {
+  .lx-feather:nth-child(even) { display: none; }
+  .lx-glow { animation-name: lx-pool-narrow; }
+}
+@keyframes lx-pool-narrow { from { transform: translate3d(22vw, 0, 0); } to { transform: translate3d(-22vw, 0, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,
@@ -811,5 +962,6 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
     transition: none !important;
   }
   .lx-mote { opacity: 0.5; }
+  .lx-fly { opacity: 0.6; }
   .lx-feathers { display: none; }
 }
