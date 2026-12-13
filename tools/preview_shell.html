@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Casebook Anki cards</title>
-<meta name="claude:search" content="An interactive preview of a dark, law-book styled Anki flashcard template for bar review. Flip sample cards from the question to the answer, watch the answer being inked in, tap a line to focus it and open the explanation drawer. Resembles an Anki reviewer with a casebook page, oxblood spine and serif text.">
+<title>Dusk Anki cards</title>
+<meta name="claude:search" content="An interactive preview of a sleek, animated Anki flashcard template for bar review. A dark glass card floats over an animated bay at dusk with a striped setting sun, a city skyline, a sailboat, birds and baywalk lamps. The front shows only the question; flipping sweeps a line of light and pops the answer in. Tap a line to focus it and open the explanation drawer.">
 <style id="card-css"></style>
 <style>
   /* Preview only: an Anki-like answer bar under the card */
@@ -13,22 +13,22 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
     height: 68px; padding: 0 16px;
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    background: #170f11; border-top: 1px solid rgba(236, 222, 204, 0.1);
+    background: #0a0b1a; border-top: 1px solid rgba(255, 255, 255, 0.08);
     font: 500 15px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #c2b4a2;
+    color: #c9c4d6;
   }
   #bar button {
     min-height: 44px; padding: 0 18px; border-radius: 8px; cursor: pointer;
-    font: inherit; color: #efe5d6; background: transparent;
+    font: inherit; color: #f5f2ee; background: transparent;
     border: 1px solid rgba(236, 222, 204, 0.2);
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     transition: background-color .2s ease, border-color .2s ease;
   }
-  #bar button:hover { background: #2a2023; border-color: rgba(201, 163, 90, 0.4); }
-  #bar button:focus-visible { outline: 2px solid #c9a35a; outline-offset: 2px; }
-  #bar #main { min-width: 10.5em; background: #7d1a26; border-color: #9a2633; color: #fff; }
-  #bar #main:hover { background: #8e1f2c; }
-  #count { position: absolute; left: 16px; font-size: 13px; color: #8a7d70; }
+  #bar button:hover { background: #1a1b33; border-color: rgba(255, 180, 107, 0.4); }
+  #bar button:focus-visible { outline: 2px solid #ffb46b; outline-offset: 2px; }
+  #bar #main { min-width: 10.5em; background: #e8834f; border-color: #ff9d66; color: #1a0e08; }
+  #bar #main:hover { background: #f29159; }
+  #count { position: absolute; left: 16px; font-size: 13px; color: #8f89a6; }
   #bar kbd { margin-left: 8px; font: 600 11px/1 inherit; opacity: .7; }
   @media (max-width: 560px) { #count { display: none; } #bar kbd { display: none; } }
 </style>

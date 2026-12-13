@@ -1,33 +1,32 @@
-<!-- ░░ CASEBOOK · BACK ░░  fields: Front, Back, Explanation -->
+<!-- @include scene.html -->
+
+<!-- ░░ DUSK · BACK ░░  fields: Front, Back, Explanation -->
 <div id="lx-stage">
 <article id="lx-card" class="lx-back">
-<!-- @include head.html -->
   <div id="gm-question" class="gm-block lx-q">{{Front}}</div>
 
-  <!-- The faint rule turns red, the ruled lines fade, and the answer is inked in -->
-  <div class="lx-sep" aria-hidden="true"></div>
+  <!-- A line of light sweeps out from the centre, then the answer pops in piece by piece -->
   <div class="lx-reveal">
-    <div class="lx-slot" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="lx-reveal-inner">
+      <div class="lx-sep" aria-hidden="true"></div>
       <div id="gm-answer" class="gm-block lx-a">{{Back}}</div>
+
+      {{#Explanation}}
+      <div id="lx-expl" class="lx-drawer">
+        <div class="lx-drawer-inner">
+          <div id="gm-expl-body" class="gm-block lx-x">{{Explanation}}</div>
+        </div>
+      </div>
+      {{/Explanation}}
+
+      <footer class="lx-foot">
+        <button id="lx-expl-btn" class="lx-btn" type="button" aria-controls="lx-expl" aria-expanded="false" disabled
+                onclick="event.stopPropagation(); window.lxToggleExplanation && window.lxToggleExplanation();">
+          Explanation <kbd class="lx-kbd">H</kbd>
+        </button>
+      </footer>
     </div>
   </div>
-
-  {{#Explanation}}
-  <div id="lx-expl" class="lx-drawer">
-    <div class="lx-drawer-inner">
-      <div id="gm-expl-body" class="gm-block lx-x">{{Explanation}}</div>
-    </div>
-  </div>
-  {{/Explanation}}
-
-  <footer class="lx-foot">
-    <button id="lx-expl-btn" class="lx-btn" type="button" aria-controls="lx-expl" aria-expanded="false" disabled
-            onclick="event.stopPropagation(); window.lxToggleExplanation && window.lxToggleExplanation();">
-      Explanation <kbd class="lx-kbd">H</kbd>
-    </button>
-    <span class="lx-tip">Tap a line to focus it</span>
-  </footer>
 </article>
 </div>
 

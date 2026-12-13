@@ -1,4 +1,4 @@
-"""Assemble the Casebook redesign templates from src/redesign/.
+"""Assemble the Dusk redesign templates from src/redesign/.
 
     python3 tools/build_redesign.py
 
@@ -10,8 +10,11 @@ and the interactive preview, redesign/preview.html.
 
 `<!-- @include name -->` lines are replaced with src/redesign/name
 (`../format.html` is the shared reviewer formatter in src/).
+The scene (src/redesign/scene.html) is drawn by tools/gen_dusk.py; its
+@SCENE_VERSION@ is stamped with a hash so the live background survives card flips.
 The current Moonlit Hills files are not touched.
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -24,8 +27,15 @@ INCLUDE = re.compile(r"^<!-- @include ([\w./-]+) -->\n", re.M)
 HEADER = "<!-- Generated from src/redesign/ by tools/build_redesign.py — edit src/redesign/, then rebuild. -->\n"
 
 
+def include(name: str) -> str:
+    text = (SRC / name).read_text(encoding="utf-8")
+    if "@SCENE_VERSION@" in text:
+        text = text.replace("@SCENE_VERSION@", hashlib.sha1(text.encode("utf-8")).hexdigest()[:10])
+    return expand(text)
+
+
 def expand(text: str) -> str:
-    return INCLUDE.sub(lambda m: expand((SRC / m.group(1)).read_text(encoding="utf-8")), text)
+    return INCLUDE.sub(lambda m: include(m.group(1)), text)
 
 
 TEMPLATES = ["front.html", "back.html", "cloze/front.html", "cloze/back.html"]

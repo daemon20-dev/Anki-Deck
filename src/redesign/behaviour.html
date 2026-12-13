@@ -1,4 +1,4 @@
-<!-- RUNNING HEAD · INK REVEAL · FOCUS LINE · EXPLANATION (button, H, AnkiDroid User Action 1) -->
+<!-- ANSWER REVEAL · FOCUS LINE · EXPLANATION (button, H, AnkiDroid User Action 1) -->
 <script>
 (function () {
   'use strict';
@@ -6,15 +6,7 @@
   if (!card) return;
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
-  /* ── Running head: "Bar Review::Civil Law::Obligations" → "Civil Law / Obligations" ── */
-  var deck = card.querySelector('.lx-deck');
-  if (deck) {
-    var parts = deck.textContent.split('::').map(function (s) { return s.trim(); }).filter(Boolean);
-    if (parts.length) deck.textContent = parts.slice(-2).join(' / ');
-    else deck.parentNode.removeChild(deck);
-  }
-
-  /* ── Ink units: the pieces of an answer that are written in one by one
+  /* ── Reveal units: the pieces of an answer that pop in one by one
      (paragraphs, headings, list items, tables). Nested lists travel with
      their parent item; heading sections are opened up. ── */
   function units(el) {
@@ -60,7 +52,6 @@
     });
     card.querySelector('.lx-q').classList.add('lx-inked');
   }
-  if (count < 2) card.classList.add('lx-few');           // no "tap a line" tip for one-liners
 
   /* ── Focus line: tap a line of the answer or explanation to keep it
      bright and dim the rest; tap it again (or empty space) to clear. ── */

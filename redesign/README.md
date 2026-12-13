@@ -1,68 +1,54 @@
-# Casebook — redesigned Anki cards for bar review
+# Dusk — redesigned Anki cards
 
-A separate redesign of the Moonlit Hills template. Nothing in the repo root
-(`front.html`, `back.html`, `styling.css`, `cloze/`) is changed, so you can try
-this on a copy of your note type and switch back any time.
+A separate redesign of the bar-review card templates. Your current
+Moonlit Hills files (`front.html`, `back.html`, `styling.css`, `cloze/`)
+are not touched.
 
-Open **`preview.html`** in a browser to try it with sample cards
-(Space shows the answer, H opens the explanation, tap a line to focus it).
+## What it looks like
 
-## The idea
+- **Background:** an animated bay at dusk, drawn in a flat, animated-film
+  style. A striped setting sun over the water, violet ridges, a city
+  skyline with twinkling windows and blinking antenna lights, drifting
+  clouds, a sailboat that crosses now and then, a small flock of birds,
+  glowing baywalk lamps and swaying palms. The scene keeps running when
+  you flip a card, so it never restarts.
+- **Front:** the question and nothing else, on a dark glass card. The card
+  pops up and the question rises into place.
+- **Back:** a line of light sweeps out from the centre with a glint, then
+  the answer pops in one paragraph, bullet or table at a time.
+- **Focus line:** tap any line of the answer to keep it bright and dim the
+  rest. Tap it again to clear.
+- **Explanation:** a button under the answer opens it. You can also press
+  **H**, or use User Action 1 on AnkiDroid. The button is greyed out when a
+  note has no explanation.
+- **Answer style:** plain and formal. One text colour, with structure shown
+  by bold and bullets only.
+- Works offline (no web fonts or images) and turns animation off when your
+  device is set to reduce motion.
 
-A page from a law book at night: an oxblood spine with gold bands, warm
-parchment ink and a serif face made for long reading.
+## Files to paste into Anki
 
-- **Front:** the question sits over three ruled lines. Answer it in your head
-  on those lines before you flip.
-- **Back:** the rule under the question turns red, the ruled lines fade, and
-  the answer is written in piece by piece (paragraph, list item, table) in
-  fresh red ink that dries to the page colour. The question steps back to a
-  quieter ink so the answer leads.
-- **Focus a line:** tap any line of the answer or explanation to keep it bright
-  and dim the rest. Tap it again, or tap the question, to clear.
-- **Explanation drawer:** the button under the card, **H** on desktop, or
-  AnkiDroid's *User Action 1*. Its lines are inked in each time it opens.
-- **Running head:** the last two levels of the deck name
-  (`Bar Review::Civil Law::Obligations` shows *Civil Law / Obligations*).
-- **Content style:** the reviewer formatter is unchanged, and answers keep the
-  plain formal style: one ink colour, structure shown by bold and bullets,
-  justified paragraphs, ruled tables.
+| Note type | Front Template | Back Template | Styling |
+|---|---|---|---|
+| Basic (Front, Back, Explanation) | `redesign/front.html` | `redesign/back.html` | `redesign/styling.css` |
+| Cloze (Text, Back Extra) | `redesign/cloze/front.html` | `redesign/cloze/back.html` | `redesign/cloze/styling.css` |
 
-Works on Anki desktop, AnkiMobile and AnkiDroid. System fonts only (Charter /
-Iowan / Palatino / Noto Serif), no network loads. With *Reduce motion* on, every
-animation is off and the answer simply shows.
+Try it in a copy of your note type first (Tools → Manage Note Types →
+Add → Clone), so your current cards stay as they are.
 
-## Install (try it on a copy first)
-
-1. *Tools → Manage Note Types → Add → Clone:* your current basic note type.
-   Name it e.g. "Bar Review (Casebook)".
-2. *Cards…* on the clone, then paste:
-
-| File | Paste into |
-| --- | --- |
-| `redesign/front.html` | **Front Template** |
-| `redesign/back.html` | **Back Template** |
-| `redesign/styling.css` | **Styling** |
-
-Fields: **Front**, **Back**, **Explanation** (same as now).
-
-To move cards over: *Browse → select notes → Notes → Change Note Type*.
-
-### Cloze
-
-Clone your cloze note type (it must be a *Clone: Cloze* type), then paste
-`redesign/cloze/front.html`, `redesign/cloze/back.html` and
-`redesign/cloze/styling.css` (the same stylesheet). Fields: **Text**,
-**Back Extra**. The blank is a red ruled slot; on the back the answer is
-written into it and Back Extra opens below a red rule.
+Open `redesign/preview.html` in a browser to flip through sample cards.
 
 ## Editing
 
-The templates are generated. Edit `src/redesign/` (and `redesign/styling.css`
-directly), then run:
+The pasted files are generated. Edit these instead, then rebuild:
 
-```sh
-python3 tools/build_redesign.py   # rebuilds redesign/ and redesign/preview.html
+- `src/redesign/front.html`, `back.html`, `cloze/*.html`: the templates
+- `src/redesign/behaviour.html`: reveal, focus line and explanation button
+- `src/redesign/stage.html`: keeps one card on screen in every Anki client
+- `tools/gen_dusk.py`: draws the background into `src/redesign/scene.html`
+- `redesign/styling.css`: all colours and animation (edited directly)
+
 ```
-
-The reviewer formatter (`src/format.html`) is shared with the current theme.
+python3 tools/gen_dusk.py
+python3 tools/build_redesign.py
+```
