@@ -8,7 +8,8 @@
      vortex turns over hills with cypresses and a small temple, clouds
      swirl, stars and fireflies shine at night, and feathers and leaves
      drift down through beams of light that slowly sweep across the
-     stone. The scene keeps running when the card flips.
+     stone. The scene keeps running when the card flips. Only whole
+     layers move, so animating it never repaints the drawing.
    • One strict palette of eight colours (section 1). Every colour in the
      theme is one of them, at some opacity, or a mix of two. Dark and
      light mode only swap their roles. By night the blues are a little
@@ -21,8 +22,9 @@
    • Front: the question and nothing else.
    • Back: a line of light opens from a small star, the answer comes into
      focus piece by piece, and the explanation follows at the bottom of
-     the card. Tap its heading (or press H, or AnkiDroid User Action 1)
-     to fold it away. Tap a line to focus it.
+     the card. The book button in the top left corner brings it into view;
+     its heading, the H key or AnkiDroid User Action 1 fold it away.
+     Tap a line to focus it.
    • One stylesheet for the basic and cloze note types. No network
      fonts or images. Respects "reduce motion".
    ════════════════════════════════════════════════════════════════ */
@@ -46,7 +48,7 @@
   --ochre: #c9a24f;     --ochre-rgb: 201, 162, 79;
   --parchment: #f0e7d3; --parchment-rgb: 240, 231, 211;
   --sepia: #5c4532;     --sepia-rgb: 92, 69, 50;
-  --vermilion: #a8452b; --vermilion-rgb: 168, 69, 43;
+  --vermilion: #a8452b;
   --laurel: #4d5f3a;    --laurel-rgb: 77, 95, 58;
   /* ember: ochre and vermilion mixed half and half, for warm highlights */
   --ink: #2c2523;  --ink-rgb: 44,37,35;
@@ -83,19 +85,18 @@
   --edge-hi:  rgba(var(--lapis-rgb), 0.55);
   --crack:    rgba(var(--midnight-rgb), 0.95);
   --light:    rgba(var(--lapis-rgb), 0.5);
-  --beam:     var(--ochre);    --beam-op: 0.6;  --spill-blend: screen;
+  --beam:     var(--ochre);    --beam-op: 0.55;
   /* light sweeping over the stone, and the side it leaves in shadow */
-  --glow-rgb: var(--ember-rgb); --glow-op: 0.28; --glow-blend: screen;
+  --glow-rgb: var(--ember-rgb); --glow-op: 0.2;
   --side:     rgba(var(--midnight-rgb), 0.96);
   /* stone texture */
   --fl-shade: var(--midnight); --tex-op: 0.34;
   --fl-lit:   var(--lapis);    --tex2-op: 0.28;
   /* plants and land */
-  --leaf:     var(--laurel);
-  --leaf-hi:  var(--ember);
+  --leaf:     #283021;   /* laurel at half light */
+  --leaf-hi:  #5d3a1f;   /* ember at half light */
   --leaf-lo:  var(--midnight);
-  --vine:     var(--sepia);
-  --veg-filter: brightness(0.5) saturate(0.85);
+  --vine:     #2e2319;   /* sepia at half light */
   --veg-shadow: rgba(var(--midnight-rgb), 0.8);
   --haze:     var(--lapis);
   --hill-far: var(--navy);
@@ -175,15 +176,15 @@
   --edge-hi:  rgba(var(--ochre-rgb), 0.6);
   --crack:    rgba(var(--ink-rgb), 0.9);
   --light:    rgba(var(--ochre-rgb), 0.22);
-  --beam:     var(--ochre);     --beam-op: 0.72; --spill-blend: normal;
-  --glow-rgb: var(--parchment-rgb); --glow-op: 0.55; --glow-blend: soft-light;
+  --beam:     var(--ochre);     --beam-op: 0.72;
+  --glow-rgb: var(--parchment-rgb); --glow-op: 0.3;
   --side:     rgba(var(--ink-rgb), 0.7);
   --fl-shade: var(--ink);      --tex-op: 0.22;
   --fl-lit:   var(--parchment); --tex2-op: 0.38;
+  --leaf:     var(--laurel);
   --leaf-hi:  var(--ochre);
   --leaf-lo:  var(--midnight);
   --vine:     var(--sepia);
-  --veg-filter: saturate(1);
   --veg-shadow: rgba(var(--ink-rgb), 0.55);
   --haze:     var(--parchment);
   --hill-far: rgba(var(--lapis-rgb), 0.55);
@@ -341,11 +342,7 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-vn         { stroke: var(--vine); }
 .lx-lv         { stroke: var(--leaf-lo); opacity: 0.35; }
 .lx-lvn        { stroke: var(--leaf-lo); stroke-width: 0.55; opacity: 0.45; }
-/* plants cast a soft shadow on the stone behind them */
-.lx-veg        { filter: var(--veg-filter)
-                   drop-shadow(calc(var(--u) * 6 * var(--veg-sx)) calc(var(--u) * 8) calc(var(--u) * 4) var(--veg-shadow)); }
-.lx-veg-l      { --veg-sx: -1; }
-.lx-veg-r      { --veg-sx: 1; }
+.lx-fl-veg     { flood-color: var(--veg-shadow); }
 .lx-hill-far   { fill: var(--hill-far); }
 .lx-hill-near  { fill: var(--hill-near); }
 .lx-tree       { fill: var(--tree); }
@@ -372,20 +369,22 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-swirl    { animation: lx-turn 900s linear infinite; }
 .lx-warm     { animation: lx-breathe 11s ease-in-out infinite alternate; }
 .lx-core     { animation: lx-breathe 6s ease-in-out infinite alternate; --d: 2s; }
-.lx-beams > svg { animation: lx-breathe 9s ease-in-out infinite alternate; --d: 3s; }
+.lx-warm, .lx-core, .lx-side, .lx-side::after { will-change: opacity; }
+.lx-dots > i { will-change: transform, opacity; }
+.lx-beams > svg { animation: lx-breathe 9s ease-in-out infinite alternate; --d: 3s; will-change: opacity; }
 /* Directional light: the sun's light pours out through the arch in a fan
-   that spreads to the bottom corners. Shafts inside the fan sway slowly
-   and flicker, a pool of light follows them, and the far side of the
-   building falls into shadow. */
-.lx-beams { mix-blend-mode: var(--spill-blend); }
-.lx-shafts { animation: lx-sweep 26s ease-in-out infinite alternate; }
+   that spreads to the bottom corners. The shafts inside it sway slowly as
+   one layer, pivoting on the sun, a pool of light follows them, and the
+   far side of the building falls into shadow. */
+.lx-shafts {
+  opacity: var(--beam-op);
+  transform-origin: 50% calc(100% - 570 * var(--u));
+  animation: lx-sweep 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
 @keyframes lx-sweep { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
-.lx-shaft { opacity: var(--o, 1); animation: lx-flicker var(--t, 8s) ease-in-out infinite alternate; }
-@keyframes lx-flicker { from { opacity: calc(var(--o, 1) * 0.3); } to { opacity: var(--o, 1); } }
-.lx-cone { animation: lx-breathe 11s ease-in-out infinite alternate; }
 .lx-glow {
   background: radial-gradient(34% 44% at 50% 60%, rgba(var(--glow-rgb), var(--glow-op)) 0%, rgba(var(--glow-rgb), 0) 72%);
-  mix-blend-mode: var(--glow-blend);
   animation: lx-pool 26s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -401,47 +400,58 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 }
 @keyframes lx-side { from { opacity: 1; } to { opacity: 0.25; } }
 
-/* Ivy sways where it hangs */
-.lx-sway-v { animation: lx-vine 7s ease-in-out infinite alternate; }
-@keyframes lx-vine { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
 
 /* Fireflies wander and blink */
-.lx-fly { animation: var(--fly-path, lx-fly-a) var(--t, 12s) ease-in-out infinite; }
+.lx-fly {
+  background: radial-gradient(closest-side, var(--fly) 0%, var(--fly) 18%, transparent 100%);
+  animation: var(--fly-path, lx-fly-a) var(--t, 12s) ease-in-out infinite;
+}
 .lx-fly-b { --fly-path: lx-fly-b; }
 .lx-fly-c { --fly-path: lx-fly-c; }
 @keyframes lx-fly-a {
-  0%   { transform: translate(0, 0);       opacity: 0; }
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
   15%  { opacity: 1; }
-  40%  { transform: translate(28px, -30px); opacity: 0.35; }
+  40%  { transform: translate3d(calc(28 * var(--u)), calc(-30 * var(--u)), 0); opacity: 0.35; }
   60%  { opacity: 1; }
-  100% { transform: translate(-14px, -64px); opacity: 0; }
+  100% { transform: translate3d(calc(-14 * var(--u)), calc(-64 * var(--u)), 0); opacity: 0; }
 }
 @keyframes lx-fly-b {
-  0%   { transform: translate(0, 0);       opacity: 0; }
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
   20%  { opacity: 0.9; }
-  50%  { transform: translate(-34px, -18px); opacity: 0.2; }
+  50%  { transform: translate3d(calc(-34 * var(--u)), calc(-18 * var(--u)), 0); opacity: 0.2; }
   75%  { opacity: 1; }
-  100% { transform: translate(-8px, -52px); opacity: 0; }
+  100% { transform: translate3d(calc(-8 * var(--u)), calc(-52 * var(--u)), 0); opacity: 0; }
 }
 @keyframes lx-fly-c {
-  0%   { transform: translate(0, 0);       opacity: 0; }
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
   25%  { opacity: 1; }
-  45%  { transform: translate(18px, 14px); opacity: 0.4; }
+  45%  { transform: translate3d(calc(18 * var(--u)), calc(14 * var(--u)), 0); opacity: 0.4; }
   70%  { opacity: 0.95; }
-  100% { transform: translate(40px, -36px); opacity: 0; }
+  100% { transform: translate3d(calc(40 * var(--u)), calc(-36 * var(--u)), 0); opacity: 0; }
 }
-.lx-star     { animation: lx-twinkle var(--t, 5s) ease-in-out infinite alternate; }
+.lx-stars > svg { animation: lx-twinkle 7s ease-in-out infinite alternate; will-change: opacity; }
+.lx-stars-b > svg { --d: 3.5s; }
 @keyframes lx-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
 @keyframes lx-breathe { from { opacity: 0.7; } to { opacity: 1; } }
 @keyframes lx-turn { to { transform: rotate(360deg); } }
 
+/* Motes and fireflies: small dots placed in drawing units */
+.lx-dots > i {
+  position: absolute;
+  left: calc(50% + (var(--x) - 720 - var(--r)) * var(--u));
+  top: calc(100% - (900 - var(--y) + var(--r)) * var(--u));
+  width: calc(var(--r) * 2 * var(--u));
+  height: calc(var(--r) * 2 * var(--u));
+  border-radius: 50%;
+  opacity: 0;
+}
 /* Motes drift up through the sunlight */
-.lx-mote { animation: lx-mote var(--t, 12s) linear infinite; }
+.lx-mote { background: var(--mote); animation: lx-mote var(--t, 12s) linear infinite; }
 @keyframes lx-mote {
-  0%   { transform: translateY(0);      opacity: 0; }
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
   20%  { opacity: 0.9; }
   80%  { opacity: 0.7; }
-  100% { transform: translateY(-140px); opacity: 0; }
+  100% { transform: translate3d(0, calc(-140 * var(--u)), 0); opacity: 0; }
 }
 
 /* The cloud bank at the foot of the sky: a strip two periods wide,
@@ -488,15 +498,6 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   opacity: var(--grain-op);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
-  animation: lx-grain 0.9s steps(1) infinite;
-}
-@keyframes lx-grain {
-  0%   { transform: translate3d(0, 0, 0); }
-  17%  { transform: translate3d(-23px, 14px, 0); }
-  33%  { transform: translate3d(31px, -9px, 0); }
-  50%  { transform: translate3d(-12px, -27px, 0); }
-  67%  { transform: translate3d(19px, 22px, 0); }
-  83%  { transform: translate3d(-34px, 6px, 0); }
 }
 
 /* Soften the middle behind the card and darken the edges, for focus */
@@ -772,6 +773,11 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   box-shadow: 0 0 0 5px var(--btn-halo), 0 10px 22px -8px var(--btn-drop),
               inset 0 1px 0 rgba(var(--parchment-rgb), 0.18);
 }
+.lx-corner-l { right: auto; left: max(14px, env(safe-area-inset-left)); }
+.lx-corner .lx-book { width: 24px; height: 24px; padding: 0; border: 0; background: none; }
+.lx-corner .lx-book path { stroke-width: 1.8; }
+.lx-corner.is-open { background: var(--btn-ring); color: var(--btn-solid); }
+.lx-corner:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
 .lx-corner:hover, .lx-corner:focus-visible { box-shadow: 0 0 0 7px var(--btn-halo), 0 0 26px -4px var(--btn-ring); }
 
 /* Mode button: a moon in dark mode, a sun in light mode */
@@ -935,18 +941,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-cloze .cloze-inactive { color: inherit; }
 
 /* ════════════════════════════════════════════════
-   10. OPTIONAL HUD (ids injected by add-ons)
-   ════════════════════════════════════════════════ */
-#gm-time-box, #gm-streak-box {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 12px; border-radius: 999px;
-  border: 1px solid var(--btn-edge); background: var(--card-bg);
-  font: 600 12px/1 var(--sans); color: var(--ink-soft); white-space: nowrap;
-}
-#gm-time-val, #gm-streak-val { color: var(--ink); font-variant-numeric: tabular-nums; }
-
-/* ════════════════════════════════════════════════
-   11. SMALL SCREENS · REDUCED MOTION
+   10. SMALL SCREENS · REDUCED MOTION
    ════════════════════════════════════════════════ */
 @media (max-width: 560px) {
   #lx-stage { padding: 18px 12px; }

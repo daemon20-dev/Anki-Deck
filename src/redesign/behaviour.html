@@ -83,7 +83,30 @@
       btn.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));
     }
+    if (window.lxSyncExplCorner) window.lxSyncExplCorner();
   };
+
+  /* The corner book button: opens the explanation and scrolls it into view;
+     pressed again while it is open, it folds it away. */
+  window.lxShowExplanation = function () {
+    var wrap = document.getElementById('lx-expl');
+    if (!wrap) return;
+    var open = !wrap.classList.contains('is-open') || !window.lxExplSeen;
+    window.lxToggleExplanation(open);
+    window.lxExplSeen = open;
+    if (open && wrap.scrollIntoView) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.lxSyncExplCorner();
+  };
+  window.lxSyncExplCorner = function () {
+    var b = document.getElementById('lx-expl-corner');
+    var wrap = document.getElementById('lx-expl');
+    if (!b) return;
+    b.disabled = !wrap;
+    b.classList.toggle('is-open', !!(wrap && wrap.classList.contains('is-open')));
+    b.title = wrap ? 'Explanation (H)' : 'No explanation on this card';
+  };
+  window.lxExplSeen = false;
+  window.lxSyncExplCorner();
 
   if (window.lxSyncTheme) window.lxSyncTheme();
 

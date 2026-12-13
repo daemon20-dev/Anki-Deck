@@ -18,9 +18,13 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
 - **Depth and light:** the stone is shaded, with a very fine grunge texture,
   the arch opening has depth, and the columns cast soft shadows. The sun's
   light pours out through the arch in a fan of shafts that spreads down to
-  the bottom corners; the shafts sway and flicker, a pool of light follows
+  the bottom corners; the shafts sway slowly as one, a pool of light follows
   them, and the far side falls into shadow. Dust, and fireflies at night,
   drift through it. There is no paper texture; only a very fine film grain.
+- **Speed:** only whole layers move (turning, sliding or fading), so the
+  browser never has to repaint the drawing while it animates. The plants
+  hold still with their shadows drawn once, and repeated stonework is drawn
+  from shared tiles, which keeps each template near 355 KB.
 - **Strict palette:** eight colours and their mixes: midnight `#050b16`,
   navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
   sepia `#5c4532`, vermilion `#a8452b` (small accents only) and laurel
@@ -43,9 +47,11 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   into focus one paragraph, bullet or table at a time.
 - **Focus line:** tap any line of the answer to keep it bright and dim the
   rest. Tap it again to clear.
-- **Explanation:** shown open at the bottom of the card, under a heading
-  with a book icon. Tap the heading to fold it away, or press **H**, or use
-  User Action 1 on AnkiDroid. Notes with no explanation show nothing there.
+- **Explanation:** a round book button sits in the top left corner of every
+  answer side. Tap it to bring the explanation into view, and again to fold
+  it. It is dimmed when the note has no explanation. The explanation itself
+  is open at the bottom of the card under a heading with the same icon; tap
+  the heading, press **H**, or use User Action 1 on AnkiDroid to fold it.
 - **Type:** a book serif for the question, a clean sans for the answer.
   Plain formal answers: one ink colour, structure by bold and bullets only.
 - Works offline (no web fonts or images) and turns animation off when your
