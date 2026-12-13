@@ -1,0 +1,21 @@
+<!-- ░░ CASEBOOK · CLOZE BACK ░░  fields: Text, Back Extra
+     The blank is inked in place; Back Extra opens below a red rule. -->
+<div id="lx-stage">
+<article id="lx-card" class="lx-back lx-cloze">
+<!-- @include head.html -->
+  <div id="gm-question" class="gm-block lx-q">{{cloze:Text}}</div>
+
+  {{#Back Extra}}
+  <div class="lx-sep" aria-hidden="true"></div>
+  <div class="lx-reveal lx-reveal--extra">
+    <div class="lx-reveal-inner">
+      <div id="gm-answer" class="gm-block lx-a lx-x">{{Back Extra}}</div>
+    </div>
+  </div>
+  {{/Back Extra}}
+</article>
+</div>
+
+<!-- @include stage.html -->
+
+<!-- @include behaviour.html -->

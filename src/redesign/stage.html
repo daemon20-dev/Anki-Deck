@@ -1,0 +1,14 @@
+<script>
+(function () {
+  /* Keep exactly one Casebook card on screen: this template's own stage
+     (the element just before this script). Anki desktop keeps one page
+     alive between cards, so remove any stage or live night scene that an
+     earlier card — or the older Moonlit Hills template — left behind. */
+  var me = document.currentScript && document.currentScript.previousElementSibling;
+  if (!me || me.id !== 'lx-stage') return;
+  var old = document.querySelectorAll('#lx-stage, #gm-stage, #gm-scene.gm-scene-live');
+  for (var i = 0; i < old.length; i++) {
+    if (old[i] !== me && !me.contains(old[i])) old[i].parentNode.removeChild(old[i]);
+  }
+}());
+</script>

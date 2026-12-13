@@ -1,0 +1,487 @@
+<!-- Generated from src/redesign/ by tools/build_redesign.py — edit src/redesign/, then rebuild. -->
+<!-- ░░ CASEBOOK · FRONT ░░  fields: Front, Back, Explanation -->
+<div id="lx-stage">
+<article id="lx-card" class="lx-front">
+  <div class="lx-spine" aria-hidden="true"></div>
+  <header class="lx-head"><span class="lx-deck">{{Deck}}</span></header>
+  <div id="gm-question" class="gm-block lx-q">{{Front}}</div>
+
+  <!-- Recall space: ruled lines to answer on, in your head, before you flip -->
+  <div class="lx-sep" aria-hidden="true"></div>
+  <div class="lx-slot" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <footer class="lx-foot">
+    <button id="lx-expl-btn" class="lx-btn" type="button" aria-controls="lx-expl" aria-expanded="false" disabled>
+      Explanation <kbd class="lx-kbd">H</kbd>
+    </button>
+  </footer>
+</article>
+</div>
+
+<script>
+(function () {
+  /* Keep exactly one Casebook card on screen: this template's own stage
+     (the element just before this script). Anki desktop keeps one page
+     alive between cards, so remove any stage or live night scene that an
+     earlier card — or the older Moonlit Hills template — left behind. */
+  var me = document.currentScript && document.currentScript.previousElementSibling;
+  if (!me || me.id !== 'lx-stage') return;
+  var old = document.querySelectorAll('#lx-stage, #gm-stage, #gm-scene.gm-scene-live');
+  for (var i = 0; i < old.length; i++) {
+    if (old[i] !== me && !me.contains(old[i])) old[i].parentNode.removeChild(old[i]);
+  }
+}());
+</script>
+
+<script>
+(function () {
+  'use strict';
+  /* ── Reviewer formatter (basic deck) ──────────────────────────────────
+     Runs when a card is shown; notes are never modified. Works on Front,
+     Back and Explanation whether the text was pasted as plain text
+     (Circle to Search, phones, Markdown from an AI chat) or as rich text.
+
+     Structure (plain text / Markdown only):
+       ## / ### / ####  and  "I. Title" / "A. Title"   → headings
+       • ● - * ◦ ▪ (indented = nested)                  → bullet lists
+       1.  a.  i. (indented or lettered = nested)       → numbered lists
+       tab- or |-separated rows, |---| separators       → tables
+       **bold**  *italic*                               → bold / italic
+     Conventions (any text):
+       General Rule: / Exception: / Exceptions: / NOTE: → labelled lines
+       ELEMENTS OF …: / REQUISITES OF …: (all caps)     → list labels
+       OBLIGATION (all-caps line)                       → definition term
+       "As to subject matter:" before a list            → sub-label
+       "- Term - description" list items                → bold term
+       [Art. 1156, NCC]                                 → provision citation
+       (Case v. Case, G.R. No. …, Year)                 → italic case cite
+  */
+  var NB = '(?:\\s|&nbsp;|\\u00a0)';
+  var LEAD_TAGS = /^((?:<[^>]+>)*)([\s\S]*)$/;
+  var MD_HEAD = /^\s*(#{1,6})\s+([\s\S]*)$/;
+  var BULLET = new RegExp('^(' + NB + '*)([•●◦○▪■‣⁃∙·\\-–*])' + NB + '+([\\s\\S]*)$');
+  var NUMBER = new RegExp('^(' + NB + '*)(\\d{1,3}|[ivx]{1,5}|[a-z]|[IVXL]{1,4}|[A-Z])([.)])' + NB + '+([\\s\\S]*)$');
+  var PAREN = new RegExp('^(' + NB + '*)\\((\\d{1,2}|[a-z])\\)' + NB + '+([\\s\\S]*)$');
+  var LIST_STYLE = { '1': 'decimal', a: 'lower-alpha', A: 'upper-alpha', i: 'lower-roman',
+                     p1: 'gm-paren-decimal', pa: 'gm-paren-alpha' };
+  var BACK = false;   // set per block: (1)-style enumerations are a back-side feature
+
+  // "…are: (1) consent; (2) object; and (3) cause." → one line per item
+  function splitInline(line) {
+    var re = /(^|[\s:;,—-])\((\d{1,2}|[a-z])\)(?=\s|&nbsp;)/g, m, marks = [];
+    while ((m = re.exec(line))) marks.push({ at: m.index + m[1].length, key: m[2] });
+    if (marks.length < 2) return [line];
+    var first = marks[0].key;
+    if (first !== '1' && first !== 'a') return [line];
+    for (var k = 1; k < marks.length; k++) {               // must count up: (1)(2)(3) / (a)(b)(c)
+      var want = /\d/.test(first) ? String(k + 1) : String.fromCharCode(97 + k);
+      if (marks[k].key !== want) { marks = marks.slice(0, k); break; }
+    }
+    if (marks.length < 2) return [line];
+    var out = [], head = line.slice(0, marks[0].at).replace(/\s+$/, '');
+    if (strip(head).trim()) out.push(head);
+    marks.forEach(function (mk, k) {
+      var piece = line.slice(mk.at, k + 1 < marks.length ? marks[k + 1].at : line.length);
+      out.push(piece.replace(/(?:\s|&nbsp;)*(?:;|,)?(?:\s|&nbsp;)*(?:and|or)?(?:\s|&nbsp;)*$/i, ''));
+    });
+    return out;
+  }
+
+  function strip(s) { return s.replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' '); }
+  function indentOf(s) { return s.replace(/&nbsp;| /g, ' ').replace(/\t/g, '    ').length; }
+
+  function inline(s) {
+    return s
+      .replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>')
+      .replace(/__([^_]+?)__/g, '<b>$1</b>')
+      .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, '$1<i>$2</i>');
+  }
+
+  // "Main Concept Title": short, no closing punctuation, mostly capitalised words
+  function looksLikeTitle(html) {
+    var t = strip(html).trim();
+    if (!t || t.length > 110 || /[.;,]$/.test(t)) return false;
+    var words = t.split(/\s+/);
+    var caps = words.filter(function (w) { return /^[A-Z0-9("'\[]/.test(w); }).length;
+    return caps >= Math.ceil(words.length * 0.6);
+  }
+
+  function classify(raw) {
+    var t = LEAD_TAGS.exec(raw), tags = t[1], rest = t[2], m;
+    var plain = strip(rest);
+    if (/^\s*```/.test(plain)) return { kind: 'skip' };
+
+    if ((m = MD_HEAD.exec(rest))) {
+      var n = m[1].length;
+      return { kind: 'head', level: n <= 2 ? 2 : n === 3 ? 3 : 4, html: tags + m[2] };
+    }
+    if (BACK && (m = PAREN.exec(rest))) {
+      var pk = /\d/.test(m[2]) ? 'p1' : 'pa';
+      var pind = indentOf(m[1]);
+      return { kind: 'li', ordered: true, type: pk, level: pind >= 2 ? Math.min(3, Math.floor(pind / 2)) : (pk === 'pa' ? 1 : 0),
+               html: tags + m[3], weak: pk === 'pa' };
+    }
+    if ((m = BULLET.exec(rest))) {
+      var ind = indentOf(m[1]);
+      var lvl = ind >= 2 ? Math.min(3, Math.floor(ind / 2)) : 0;
+      if (/[◦○]/.test(m[2])) lvl = Math.max(lvl, 1);
+      if (/[▪■]/.test(m[2])) lvl = Math.max(lvl, 2);
+      return { kind: 'li', ordered: false, level: lvl, html: tags + m[3] };
+    }
+    if ((m = NUMBER.exec(rest))) {
+      var mark = m[2], body = tags + m[4];
+      if (/^[A-Z]+$/.test(mark) && m[3] === '.' && looksLikeTitle(m[4])) {
+        // Plain-text headings: "I. Main Concept" (Roman) / "A. Sub-Concept" (letter)
+        var roman = /^[IVXL]+$/.test(mark) && (mark.length > 1 || /[IVX]/.test(mark));
+        return { kind: 'head', level: roman ? 2 : 3, html: tags + mark + '. ' + m[4] };
+      }
+      var type = /^\d/.test(mark) ? '1' : /^[ivx]{2,}$/.test(mark) ? 'i' : /^[A-Z]+$/.test(mark) ? 'A' : 'a';
+      var indN = indentOf(m[1]);
+      var level = indN >= 2 ? Math.min(3, Math.floor(indN / 2)) : type === '1' ? 0 : type === 'i' ? 2 : 1;
+      return { kind: 'li', ordered: true, type: type, level: level, html: body, weak: type !== '1' };
+    }
+    if (plain.indexOf('\t') !== -1) return { kind: 'row', cells: raw.split('\t') };
+    if ((plain.match(/\|/g) || []).length >= 2 || /^\s*\|/.test(plain)) {
+      if (/^[\s|:\-]+$/.test(plain)) return { kind: 'sep' };          // |---|---|
+      var cells = raw.split('|');
+      if (/^\s*(<[^>]+>\s*)*$/.test(cells[0])) cells.shift();
+      if (cells.length && /^\s*(<[^>]+>\s*)*$/.test(cells[cells.length - 1])) cells.pop();
+      return { kind: 'row', cells: cells };
+    }
+    return { kind: /^\s*$/.test(plain) ? 'blank' : 'text', html: raw };
+  }
+
+  function buildList(items) {
+    var out = '', stack = [];
+    function open(it) {
+      var tag = it.ordered ? 'ol' : 'ul';
+      out += '<' + tag + (it.ordered ? ' style="list-style-type:' + LIST_STYLE[it.type] + '"' : '') + '>';
+      stack.push({ tag: tag, level: it.level });
+    }
+    items.forEach(function (it) {
+      if (!stack.length) open(it);
+      else if (it.level > stack[stack.length - 1].level) open(it);
+      else {
+        out += '</li>';
+        while (stack.length > 1 && it.level < stack[stack.length - 1].level) out += '</' + stack.pop().tag + '></li>';
+        var top = stack[stack.length - 1];
+        if ((it.ordered ? 'ol' : 'ul') !== top.tag && it.level === top.level) {
+          out += '</' + stack.pop().tag + '>';
+          open(it);
+        }
+      }
+      out += '<li>' + inline(it.html.trim());
+    });
+    out += '</li>';
+    while (stack.length) out += '</' + stack.pop().tag + '>' + (stack.length ? '</li>' : '');
+    return out;
+  }
+
+  function buildTable(rows) {
+    return '<table>' + rows.map(function (r, i) {
+      var tag = i === 0 ? 'th' : 'td';
+      return '<tr>' + r.cells.map(function (c) { return '<' + tag + '>' + inline(c.trim()) + '</' + tag + '>'; }).join('') + '</tr>';
+    }).join('') + '</table>';
+  }
+
+  /* 1. Plain text / Markdown → structure */
+  function structure(el) {
+    var html = el.innerHTML;
+    if (/<(ul|ol|table|h[1-6])\b/i.test(html)) return;   // already rich: keep as pasted
+
+    var lines = html
+      .replace(/\r/g, '')
+      .replace(/<(div|p)(\s[^>]*)?>\s*<br\s*\/?>\s*<\/\1>/gi, '\n')      // <div><br></div> = empty line
+      .replace(/<\/(div|p)>\s*<(div|p)(\s[^>]*)?>/gi, '\n')
+      .replace(/<\/?(div|p)(\s[^>]*)?>/gi, '\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/^\n+|\n+$/g, '')
+      .split('\n');
+    if (BACK) lines = [].concat.apply([], lines.map(splitInline));
+    var parts = lines.map(classify);
+
+    // Lettered / roman items only count when another list item is next to them
+    parts.forEach(function (p, i) {
+      if (!p.weak) return;
+      var near = function (j, d) { while (parts[j] && parts[j].kind === 'blank') j += d; return parts[j] && parts[j].kind === 'li'; };
+      if (!near(i - 1, -1) && !near(i + 1, 1)) parts[i] = { kind: 'text', html: lines[i] };
+    });
+
+    var out = [], i = 0;
+    var nextNonBlank = function (j) { while (parts[j] && parts[j].kind === 'blank') j++; return j; };
+    while (i < parts.length) {
+      var p = parts[i];
+      if (p.kind === 'li') {
+        var items = [];
+        while (i < parts.length && parts[i].kind === 'li') {
+          items.push(parts[i]);
+          var n = nextNonBlank(i + 1);
+          i = parts[n] && parts[n].kind === 'li' ? n : i + 1;
+        }
+        out.push({ block: buildList(items) });
+      } else if (p.kind === 'row' || p.kind === 'sep') {
+        var rows = [];
+        while (i < parts.length && (parts[i].kind === 'row' || parts[i].kind === 'sep')) {
+          if (parts[i].kind === 'row') rows.push(parts[i]);
+          i++;
+        }
+        out.push(rows.length >= 2 ? { block: buildTable(rows) }
+          : { line: rows.map(function (r) { return r.cells.join(' '); }).join(' ') });
+      } else if (p.kind === 'head') {
+        out.push({ block: '<h' + p.level + '>' + inline(p.html.trim()) + '</h' + p.level + '>' });
+        i++;
+      } else if (p.kind === 'skip') {
+        i++;
+      } else {
+        out.push(p.kind === 'blank' ? { blank: true } : { line: p.html });
+        i++;
+      }
+    }
+
+    var res = '';
+    out.forEach(function (o, k) {
+      if (o.block) res += o.block;
+      else if (o.line !== undefined) res += '<div class="gm-line">' + inline(o.line) + '</div>';
+      else if (k > 0 && out[k - 1].line !== undefined && out[k + 1] && out[k + 1].line !== undefined) res += '<div class="gm-gap"></div>';
+    });
+    el.innerHTML = res;
+  }
+
+  /* Group content under its heading so the hierarchy shows:
+     h2 (I.) > h3 (A.) section > h4 section. Headings stay at their own level;
+     the content below them is wrapped and indented. */
+  function sectionize(el) {
+    if (!el.querySelector(':scope > h3, :scope > h4')) return;
+    var frag = document.createDocumentFragment(), sec3 = null, sec4 = null;
+    function section(level) { var d = document.createElement('div'); d.className = 'gm-sec gm-sec--' + level; return d; }
+    Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+      var tag = n.nodeType === 1 ? n.tagName : '';
+      if (tag === 'H1' || tag === 'H2') { sec3 = sec4 = null; frag.appendChild(n); }
+      else if (tag === 'H3') { sec4 = null; frag.appendChild(n); sec3 = section(3); frag.appendChild(sec3); }
+      else if (tag === 'H4') { var host = sec3 || frag; host.appendChild(n); sec4 = section(4); host.appendChild(sec4); }
+      else (sec4 || sec3 || frag).appendChild(n);
+    });
+    el.innerHTML = '';
+    el.appendChild(frag);
+    Array.prototype.forEach.call(el.querySelectorAll('.gm-sec'), function (d) { if (!d.childNodes.length) d.remove(); });
+  }
+
+  /* Content after an ALL-CAPS list label ("LEGAL EFFECTS …:") belongs to
+     it until the next topic, label or heading: wrap it so it is indented
+     beneath the label (topic > list label > sub-label > items). */
+  function groupUnderLabels(el) {
+    var kids = Array.prototype.slice.call(el.children), group = null;
+    kids.forEach(function (n) {
+      var stop = /^H[1-6]$/.test(n.tagName) || n.classList.contains('gm-term') || n.classList.contains('gm-caps-label');
+      if (stop) {
+        group = null;
+        if (n.classList.contains('gm-caps-label')) {
+          group = document.createElement('div');
+          group.className = 'gm-sec gm-sec--label';
+          n.parentNode.insertBefore(group, n.nextSibling);
+        }
+        return;
+      }
+      if (group) group.appendChild(n);
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('.gm-sec--label'), function (d) { if (!d.childNodes.length) d.remove(); });
+  }
+
+  /* 2. Reviewer conventions (any text, rich or plain) */
+  var CITE = /\[([^\[\]]{2,160})\]/g;
+  var CASE = /\(([^()]{0,200}?(?:\sv(?:s)?\.\s|G\.R\.|\bPhil\.|SCRA)[^()]{0,200})\)/g;
+  var LABEL = /^(\s*(?:<(?!\/)[^>]+>\s*)*)(General Rules?|Exceptions? to the Exceptions?|Exceptions?|NOTES?|Note|Notes)\s*(:)?((?:\s*<\/[^>]+>)*)\s*(:)?\s*/;
+
+  function decorate(el) {
+    // Citations, in text only (never inside tags)
+    el.innerHTML = el.innerHTML.replace(/(^|>)([^<]+)/g, function (all, gt, text) {
+      return gt + text
+        .replace(CITE, function (m, inner) {
+          return /\d|NCC|Code|Constitution|Rules?|R\.A\.|Act|Decree/.test(inner) ? '<span class="gm-cite">[' + inner + ']</span>' : m;
+        })
+        .replace(CASE, '<i class="gm-case">($1)</i>');
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('i, em'), function (n) {
+      if (/^\s*\(/.test(n.textContent) && /\)\s*$/.test(n.textContent)) n.classList.add('gm-case');
+    });
+
+    var nodes = el.querySelectorAll('.gm-line, p, li, div');
+    Array.prototype.forEach.call(nodes, function (node) {
+      if (node.tagName === 'DIV' && !node.classList.contains('gm-line') &&
+          node.querySelector('div, p, ul, ol, table, h2, h3, h4')) return;     // containers
+
+      // Labelled lines: General Rule / Exception / NOTE
+      var m = LABEL.exec(node.innerHTML);
+      if (m && (m[3] || m[5])) {
+        var word = m[2].toLowerCase();
+        var kind = /^note/.test(word) ? 'note' : /^exception/.test(word) ? 'exc' : 'rule';
+        node.innerHTML = m[1] + '<span class="gm-label gm-label--' + kind + '">' + m[2] + ':</span>' + m[4] +
+          (node.innerHTML.length > m[0].length ? ' ' : '') + node.innerHTML.slice(m[0].length);
+        node.classList.add('gm-labelled', 'gm-labelled--' + kind);
+        return;
+      }
+
+      // Own text (without nested lists)
+      var own = node.cloneNode(true);
+      Array.prototype.forEach.call(own.querySelectorAll('ul, ol, table'), function (x) { x.remove(); });
+      var txt = own.textContent.replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+      var noCite = txt.replace(/\[[^\]]*\]/g, '').trim();
+      var letters = noCite.replace(/[^A-Za-z]/g, '');
+      var allCaps = letters.length >= 3 && letters === letters.toUpperCase();
+      var next = node.nextElementSibling;
+
+      if (node.tagName !== 'LI') {
+        if (allCaps && /:$/.test(noCite)) { node.classList.add('gm-caps-label'); return; }     // ELEMENTS OF …:
+        if (allCaps && noCite.split(' ').length <= 6 && !/[.:]$/.test(noCite)) { node.classList.add('gm-term'); return; }  // OBLIGATION
+        if (/:$/.test(txt) && txt.length <= 110 && next && /^(UL|OL|TABLE)$/.test(next.tagName)) {
+          node.classList.add('gm-sublabel');                                                    // As to subject matter:
+          return;
+        }
+      }
+
+      // "Term - description" list items: bold term (unless already bold)
+      if (node.tagName === 'LI') {
+        var t = /^((?:\s*<(?!\/)[^>]+>)*)([^<>]{2,90}?)\s[-–]\s/.exec(node.innerHTML);
+        if (t && !/<(b|strong)\b/i.test(t[1]) && t[2].trim().split(/\s+/).length <= 10) {
+          node.innerHTML = t[1] + '<b class="gm-dt">' + t[2].trim() + '</b> - ' + node.innerHTML.slice(t[0].length);
+        }
+      }
+    });
+
+    groupUnderLabels(el);
+    sectionize(el);
+
+    // Structured content reads as a justified reviewer page
+    if (el.querySelector('h2, h3, h4, ul, ol, table, .gm-labelled, .gm-caps-label, .gm-term') ||
+        el.querySelectorAll('.gm-line').length > 2) el.classList.add('gm-rich');
+  }
+
+  var blocks = document.querySelectorAll('#gm-question, #gm-answer, #gm-expl-body');
+  for (var b = 0; b < blocks.length; b++) {
+    if (blocks[b].getAttribute('data-gm-formatted')) continue;     // already done
+    blocks[b].setAttribute('data-gm-formatted', '1');
+    BACK = blocks[b].id !== 'gm-question';
+    try { structure(blocks[b]); } catch (e) { /* never break the card over formatting */ }
+    try { decorate(blocks[b]); } catch (e) { }
+  }
+}());
+</script>
+
+<!-- RUNNING HEAD · INK REVEAL · FOCUS LINE · EXPLANATION (button, H, AnkiDroid User Action 1) -->
+<script>
+(function () {
+  'use strict';
+  var card = document.querySelector('#lx-stage > #lx-card');
+  if (!card) return;
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+
+  /* ── Running head: "Bar Review::Civil Law::Obligations" → "Civil Law / Obligations" ── */
+  var deck = card.querySelector('.lx-deck');
+  if (deck) {
+    var parts = deck.textContent.split('::').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length) deck.textContent = parts.slice(-2).join(' / ');
+    else deck.parentNode.removeChild(deck);
+  }
+
+  /* ── Ink units: the pieces of an answer that are written in one by one
+     (paragraphs, headings, list items, tables). Nested lists travel with
+     their parent item; heading sections are opened up. ── */
+  function units(el) {
+    var out = [];
+    for (var k = 0; k < el.childNodes.length; k++) {          // loose text: the block is one unit
+      var n = el.childNodes[k];
+      if (n.nodeType === 3 && n.nodeValue.trim()) return [el];
+    }
+    (function walk(node) {
+      each(node.children, function (c) {
+        var t = c.tagName;
+        if (t === 'UL' || t === 'OL') {
+          each(c.children, function (li) { if (li.tagName === 'LI') out.push(li); });
+        } else if (c.classList.contains('gm-sec')) {
+          walk(c);
+        } else if (!/^(BR|SCRIPT|STYLE)$/.test(t) && !c.classList.contains('gm-gap')) {
+          out.push(c);
+        }
+      });
+    }(el));
+    return out.length ? out : [el];
+  }
+  function ink(el) {
+    var list = units(el);
+    list.forEach(function (u, i) {
+      u.classList.add('lx-u');
+      u.style.setProperty('--i', Math.min(i, 14));
+    });
+    el.classList.add('lx-inked');
+    return list.length;
+  }
+
+  var back = card.classList.contains('lx-back');
+  var answer = document.getElementById('gm-answer');
+  var expl = document.getElementById('gm-expl-body');
+  var count = 0;
+  if (back && answer) count = ink(answer);
+  if (back && expl && expl !== answer) ink(expl);
+  if (back && card.classList.contains('lx-cloze')) {
+    each(card.querySelectorAll('.lx-q .cloze'), function (c, i) {
+      c.classList.add('lx-u');
+      c.style.setProperty('--i', i);
+    });
+    card.querySelector('.lx-q').classList.add('lx-inked');
+  }
+  if (count < 2) card.classList.add('lx-few');           // no "tap a line" tip for one-liners
+
+  /* ── Focus line: tap a line of the answer or explanation to keep it
+     bright and dim the rest; tap it again (or empty space) to clear. ── */
+  if (back) {
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('a, button, input, textarea, select, .cloze')) return;
+      var u = e.target.closest('.lx-inked .lx-u');
+      var lit = card.querySelector('.lx-lit');
+      if (lit) lit.classList.remove('lx-lit');
+      var on = u && u !== lit;
+      if (on) u.classList.add('lx-lit');
+      card.classList.toggle('lx-spot', !!on);
+    });
+  }
+
+  /* ── Explanation drawer. Looks elements up on every call, so it never
+     holds on to a stale card (Anki desktop reuses the page between cards). ── */
+  window.lxToggleExplanation = function (force) {
+    var wrap = document.getElementById('lx-expl');
+    var btn = document.getElementById('lx-expl-btn');
+    if (!wrap) return;
+    var open = typeof force === 'boolean' ? force : !wrap.classList.contains('is-open');
+    wrap.classList.toggle('is-open', open);
+    if (!open) {
+      var c = document.getElementById('lx-card');
+      var lit = c && c.querySelector('#lx-expl .lx-lit');
+      if (lit) { lit.classList.remove('lx-lit'); c.classList.remove('lx-spot'); }
+    }
+    if (btn) {
+      btn.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+  };
+
+  var btn = document.getElementById('lx-expl-btn');
+  if (btn) btn.disabled = !document.getElementById('lx-expl');
+
+  /* AnkiDroid: bind a gesture to "User Action 1" */
+  window.userJs1 = function () { window.lxToggleExplanation(); };
+
+  /* Desktop: H toggles the explanation (bound once per page) */
+  if (!window.lxHotkeyBound) {
+    window.lxHotkeyBound = true;
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.code === 'KeyH' || e.key === 'h' || e.key === 'H') {
+        if (window.lxToggleExplanation) window.lxToggleExplanation();
+      }
+    });
+  }
+}());
+</script>

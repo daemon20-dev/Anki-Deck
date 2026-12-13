@@ -1,0 +1,23 @@
+<!-- ░░ CASEBOOK · FRONT ░░  fields: Front, Back, Explanation -->
+<div id="lx-stage">
+<article id="lx-card" class="lx-front">
+<!-- @include head.html -->
+  <div id="gm-question" class="gm-block lx-q">{{Front}}</div>
+
+  <!-- Recall space: ruled lines to answer on, in your head, before you flip -->
+  <div class="lx-sep" aria-hidden="true"></div>
+  <div class="lx-slot" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <footer class="lx-foot">
+    <button id="lx-expl-btn" class="lx-btn" type="button" aria-controls="lx-expl" aria-expanded="false" disabled>
+      Explanation <kbd class="lx-kbd">H</kbd>
+    </button>
+  </footer>
+</article>
+</div>
+
+<!-- @include stage.html -->
+
+<!-- @include ../format.html -->
+
+<!-- @include behaviour.html -->

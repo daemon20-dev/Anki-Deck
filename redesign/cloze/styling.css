@@ -1,0 +1,572 @@
+/* ════════════════════════════════════════════════════════════════
+   CASEBOOK — Anki card theme for bar review
+   ────────────────────────────────────────────────────────────────
+   A page from a law book at night: an oxblood spine, warm parchment
+   ink, a serif made for long reading.
+   • Front: the question over ruled lines — answer it in your head first.
+   • Back: the rule turns red, the lines fade, and the answer is inked
+     in piece by piece. Tap any line to focus it.
+   • Explanation drawer: button, H on desktop, AnkiDroid User Action 1.
+   • One stylesheet for the basic and the cloze note types.
+   • No network fonts or images. Respects "reduce motion".
+   ════════════════════════════════════════════════════════════════ */
+
+/* ════════════════════════════════════════════════
+   1. TOKENS
+   ════════════════════════════════════════════════ */
+:root {
+  /* Desk and page */
+  --desk:     #110b0c;   /* the room: oxblood-black */
+  --desk-2:   #1c1214;
+  --leaf:     #1e1719;   /* the page */
+  --leaf-2:   #2a2023;   /* raised: drawer, hover */
+  --rule:     rgba(236, 222, 204, 0.11);   /* ruled lines, hairlines */
+  --rule-2:   rgba(236, 222, 204, 0.2);
+
+  /* Ink */
+  --ink:      #efe5d6;   /* parchment */
+  --ink-soft: #c2b4a2;
+  --ink-mute: #8a7d70;
+
+  /* Binding */
+  --oxblood:  #7d1a26;   /* spine */
+  --seal:     #d8454f;   /* red ink: the answer rule, fresh ink */
+  --gilt:     #c9a35a;   /* gold leaf: spine bands, keys, focus */
+  --gilt-soft: rgba(201, 163, 90, 0.4);
+
+  /* Type: system faces only, so nothing loads or reflows between cards */
+  --serif: Charter, 'Bitstream Charter', 'Iowan Old Style', 'Palatino Linotype',
+           'Book Antiqua', Palatino, 'Noto Serif', Georgia, serif;
+  --sans:  -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --lh: 1.7;             /* answer line height = ruled line spacing */
+
+  /* Motion */
+  --ease:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ════════════════════════════════════════════════
+   2. ANKI WRAPPER RESET
+   ════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  min-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--desk);
+}
+::-webkit-scrollbar { width: 0; height: 0; }
+
+body {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden;
+}
+
+.card, .card.nightMode, .card.night_mode {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  font-family: var(--serif);
+  color: var(--ink);
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+#qa { opacity: 1 !important; transition: none !important; }
+
+img { max-width: 100%; height: auto; border-radius: 4px; }
+::selection { background: rgba(216, 69, 79, 0.35); color: #fff; }
+
+/* The stage is fixed and full-screen, so the card is placed the same way
+   in every Anki client. Auto margins keep it centred while it grows;
+   tall cards scroll. Taps outside the card fall through to Anki. */
+#lx-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 18px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% 40%, var(--desk-2) 0%, transparent 70%),
+    var(--desk);
+}
+#lx-stage > #lx-card { pointer-events: auto; }
+
+/* ════════════════════════════════════════════════
+   3. THE PAGE
+   ════════════════════════════════════════════════ */
+#lx-card {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  margin: auto;
+  padding: 30px 40px 26px 58px;      /* left side makes room for the spine */
+  border-radius: 3px 10px 10px 3px;
+  background: var(--leaf);
+  box-shadow:
+    0 34px 70px -34px rgba(0, 0, 0, 0.85),
+    0 10px 24px -12px rgba(40, 6, 12, 0.6),
+    inset 0 1px 0 rgba(255, 240, 220, 0.04);
+  font: 17px/var(--lh) var(--serif);
+  color: var(--ink);
+  /* Own GPU layer: text stays crisp while things animate around it */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Paper grain: one static noise tile, painted once */
+#lx-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;                       /* under the text, over the page colour */
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The spine: oxblood leather with two pairs of gold bands */
+.lx-spine {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 14px;
+  border-radius: 3px 0 0 3px;
+  background:
+    linear-gradient(var(--gilt), var(--gilt)) 0 22px / 100% 1px no-repeat,
+    linear-gradient(var(--gilt), var(--gilt)) 0 26px / 100% 1px no-repeat,
+    linear-gradient(var(--gilt), var(--gilt)) 0 calc(100% - 22px) / 100% 1px no-repeat,
+    linear-gradient(var(--gilt), var(--gilt)) 0 calc(100% - 26px) / 100% 1px no-repeat,
+    linear-gradient(90deg, #5a0f19 0%, var(--oxblood) 45%, #651420 100%);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.45), 2px 0 6px -2px rgba(0, 0, 0, 0.6);
+}
+
+/* Running head: the subject, like the top of a book page */
+.lx-head {
+  min-height: 1.4em;
+  margin-bottom: 14px;
+  font: italic 13.5px/1.4 var(--serif);
+  color: var(--ink-mute);
+  letter-spacing: 0.01em;
+}
+
+/* ════════════════════════════════════════════════
+   4. QUESTION · RULE · RECALL LINES · ANSWER
+   ════════════════════════════════════════════════ */
+.gm-block { overflow-wrap: break-word; }
+
+.lx-q {
+  font-size: 1.32em;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* A hairline under the question; on the back a red stroke draws over it */
+.lx-sep {
+  position: relative;
+  height: 1px;
+  margin-top: 22px;
+  background: var(--rule-2);
+}
+.lx-sep::after {
+  content: '';
+  position: absolute;
+  inset: -0.5px 0;
+  background: var(--seal);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Recall lines: three ruled lines at the answer's line spacing */
+.lx-slot {
+  display: grid;
+  grid-template-rows: repeat(3, calc(var(--lh) * 1em));
+  padding-top: 14px;
+  height: calc(3 * var(--lh) * 1em + 14px);
+}
+.lx-slot i {
+  align-self: end;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left center;
+}
+
+/* Answer and explanation text */
+.lx-a { color: var(--ink); --unit-ink: var(--ink); }
+.lx-x { font-size: 0.94em; color: var(--ink-soft); --unit-ink: var(--ink-soft); }
+
+/* ════════════════════════════════════════════════
+   5. FRONT: entrance
+   ════════════════════════════════════════════════ */
+.lx-front { animation: lx-enter 0.5s var(--ease) both; }
+.lx-front .lx-spine { animation: lx-spine 0.6s var(--ease) both; }
+.lx-front .lx-slot i { animation: lx-draw 0.7s var(--ease) both; }
+.lx-front .lx-slot i:nth-child(1) { animation-delay: 0.18s; }
+.lx-front .lx-slot i:nth-child(2) { animation-delay: 0.26s; }
+.lx-front .lx-slot i:nth-child(3) { animation-delay: 0.34s; }
+
+@keyframes lx-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translateZ(0); }
+}
+@keyframes lx-spine {
+  from { transform: scaleY(0.6); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+@keyframes lx-draw {
+  from { transform: scaleX(0); }
+  to   { transform: none; }
+}
+
+/* ════════════════════════════════════════════════
+   6. BACK: the answer is inked in
+   ════════════════════════════════════════════════ */
+/* The question steps back to a quieter ink */
+.lx-back .lx-q { color: var(--ink-soft); animation: lx-quiet 0.6s ease both; }
+.lx-back.lx-cloze .lx-q { color: var(--ink); animation: none; }
+@keyframes lx-quiet { from { color: var(--ink); } to { color: var(--ink-soft); } }
+
+/* The red stroke draws across */
+.lx-back .lx-sep::after { animation: lx-draw 0.5s var(--ease-in-out) both; transform: none; }
+
+/* The reveal starts at the height of the recall lines, then settles on
+   the answer's own height: the card grows (or shrinks) smoothly and stays
+   centred, instead of jumping. */
+.lx-reveal {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: lx-open 0.55s var(--ease) both;
+}
+.lx-reveal-inner { min-height: 0; overflow: hidden; }
+.lx-reveal-inner > .gm-block { padding-top: 14px; }
+.lx-reveal > .lx-slot {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  pointer-events: none;
+  animation: lx-fade 0.5s ease 0.1s both;
+}
+.lx-reveal--extra { animation-name: lx-open-from-zero; }
+@keyframes lx-open {
+  from { grid-template-rows: 0fr; min-height: calc(3 * var(--lh) * 1em + 14px); }
+  to   { grid-template-rows: 1fr; min-height: 0; }
+}
+@keyframes lx-open-from-zero {
+  from { grid-template-rows: 0fr; }
+  to   { grid-template-rows: 1fr; }
+}
+@keyframes lx-fade { to { opacity: 0; } }
+
+/* If the reveal script never runs, the answer still appears */
+.lx-back .lx-a:not(.lx-inked) { animation: lx-show 0.3s ease 0.35s both; }
+@keyframes lx-show { from { opacity: 0; } to { opacity: 1; } }
+
+/* Ink units: each piece is wiped in left to right, in fresh red ink that
+   dries to the page's ink. Only the start state is held (backwards), so
+   once written each line is ordinary text again. */
+.lx-inked .lx-u {
+  animation:
+    lx-wipe 0.6s var(--ease) calc(0.22s + var(--i, 0) * 70ms) backwards,
+    lx-dry 1.5s ease-out calc(0.22s + var(--i, 0) * 70ms) backwards;
+}
+@keyframes lx-wipe {
+  from {
+    opacity: 0.15;
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+            mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: 100% 0; mask-position: 100% 0;
+  }
+  to {
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+            mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: 0 0; mask-position: 0 0;
+  }
+}
+@keyframes lx-dry {
+  from { color: var(--seal); }
+  to   { color: var(--unit-ink, var(--ink)); }
+}
+
+/* Focus line: one line stays bright, the rest step back */
+.lx-u { transition: opacity 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease; border-radius: 3px; }
+.lx-back .lx-inked .lx-u:not(.cloze) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lx-spot .lx-inked .lx-u:not(.cloze) { opacity: 0.3; }
+.lx-spot .lx-inked .lx-u.lx-lit {
+  opacity: 1;
+  background-color: rgba(201, 163, 90, 0.1);
+  box-shadow: 0 0 0 5px rgba(201, 163, 90, 0.1);
+}
+.lx-spot .lx-q { opacity: 0.45; transition: opacity 0.25s ease; }
+
+/* ════════════════════════════════════════════════
+   7. EXPLANATION DRAWER
+   ════════════════════════════════════════════════ */
+.lx-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--ease);
+}
+.lx-drawer-inner { min-height: 0; overflow: hidden; }
+.lx-drawer.is-open { grid-template-rows: 1fr; }
+.lx-drawer .lx-x {
+  margin-top: 20px;
+  padding: 16px 20px 16px 22px;
+  border-radius: 0 8px 8px 0;
+  background: var(--leaf-2);
+  box-shadow: inset 2px 0 0 var(--gilt-soft);
+  text-align: justify;
+  text-align-last: left;
+  -webkit-hyphens: auto;
+          hyphens: auto;
+}
+/* Explanation lines are inked in each time the drawer opens */
+.lx-drawer:not(.is-open) .lx-u { animation: none; }
+.lx-drawer.is-open .lx-inked .lx-u {
+  animation-delay: calc(0.12s + var(--i, 0) * 55ms), calc(0.12s + var(--i, 0) * 55ms);
+}
+
+/* ════════════════════════════════════════════════
+   8. FOOTER
+   ════════════════════════════════════════════════ */
+.lx-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+.lx-cloze .lx-foot { display: none; }
+
+.lx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px 0 14px;
+  border-radius: 7px;
+  border: 1px solid var(--rule-2);
+  background: transparent;
+  font: 500 14px/1 var(--sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+/* Chevron: points down, turns up when the drawer is open */
+.lx-btn::after {
+  content: '';
+  width: 6px; height: 6px;
+  margin: -3px 1px 0 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.35s var(--ease), margin 0.35s var(--ease);
+}
+.lx-btn.is-open::after { transform: rotate(-135deg); margin-top: 3px; }
+.lx-btn:not(:disabled):hover { color: var(--ink); background: var(--leaf-2); border-color: var(--gilt-soft); }
+.lx-btn:not(:disabled):active { transform: translateY(1px); }
+.lx-btn.is-open { color: var(--ink); border-color: var(--gilt-soft); background: var(--leaf-2); }
+.lx-btn:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+.lx-btn:disabled { opacity: 0.32; cursor: default; }
+.lx-back .lx-btn:not(:disabled) { animation: lx-wake 0.5s ease both; }
+@keyframes lx-wake { from { opacity: 0.32; } to { opacity: 1; } }
+
+.lx-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px; height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 163, 90, 0.45);
+  box-shadow: 0 1px 0 rgba(201, 163, 90, 0.35);
+  font: 600 11px/1 var(--sans);
+  color: var(--gilt);
+}
+
+.lx-tip { font: italic 13px/1.4 var(--serif); color: var(--ink-mute); transition: opacity 0.3s ease; }
+.lx-few .lx-tip, .lx-spot .lx-tip { opacity: 0; }
+
+/* ════════════════════════════════════════════════
+   9. CONTENT — your fields, formatted by the reviewer script
+      Plain formal style: one ink colour, structure by bold and bullets.
+   ════════════════════════════════════════════════ */
+.gm-block b, .gm-block strong { font-weight: 700; color: inherit; }
+.gm-block b[style*="font-weight:normal"], .gm-block b[style*="font-weight: normal"] { font-weight: inherit; }
+.gm-block i, .gm-block em { font-style: italic; }
+.gm-block u { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.gm-block s, .gm-block strike, .gm-block del { text-decoration: line-through; opacity: 0.75; }
+.gm-block sup, .gm-block sub { font-size: 0.75em; line-height: 0; }
+.gm-block mark { background: rgba(201, 163, 90, 0.2); color: inherit; padding: 0 0.15em; border-radius: 2px; }
+.gm-block a { color: inherit; text-decoration-color: var(--gilt-soft); text-underline-offset: 0.18em; }
+.gm-block code { font: 0.88em/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.gm-block hr { border: 0; border-top: 1px solid var(--rule-2); margin: 0.9em 0; }
+.gm-block blockquote { margin: 0.6em 0; padding-left: 1em; box-shadow: inset 2px 0 0 var(--rule-2); }
+
+.gm-block p { margin: 0 0 0.6em; }
+.gm-block p:last-child { margin-bottom: 0; }
+.gm-block .gm-line:not(:last-child) { margin-bottom: 0.6em; }
+.gm-gap { height: 0.2em; }
+
+/* Headings and reviewer labels: bold, same size, a little air above */
+.gm-block h1, .gm-block h2, .gm-block h3, .gm-block h4,
+.gm-term, .gm-caps-label, .gm-sublabel {
+  margin: 1.1em 0 0.3em;
+  font-size: 1em;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: inherit;
+  color: inherit;
+}
+.gm-block > :first-child, .gm-sec > :first-child { margin-top: 0 !important; }
+.gm-label, .gm-dt { font-weight: 700; color: inherit; }
+.gm-labelled--rule, .gm-labelled--exc, .gm-labelled--note { margin: 0.35em 0; }
+.gm-cite, .gm-case { color: inherit; font-size: inherit; }
+
+/* Structured answers read as a justified page */
+.gm-block.gm-rich { text-align: justify; text-align-last: left; -webkit-hyphens: auto; hyphens: auto; }
+
+/* Lists */
+.gm-block ul, .gm-block ol { margin: 0.4em 0 0.6em; padding-left: 1.4em; }
+.gm-block ul { list-style: disc outside; }
+.gm-block ul ul { list-style-type: circle; }
+.gm-block ol { list-style: decimal outside; }
+.gm-block ol ol { list-style-type: lower-alpha; }
+.gm-block ol ol ol { list-style-type: lower-roman; }
+.gm-block li { margin: 0.2em 0; padding-left: 0.25em; }
+.gm-block li::marker { color: var(--ink-mute); }
+.gm-block li > ul, .gm-block li > ol { margin: 0.2em 0; }
+.gm-block li p { margin: 0; }
+@counter-style gm-paren-decimal { system: extends decimal; prefix: "("; suffix: ") "; }
+@counter-style gm-paren-alpha   { system: extends lower-alpha; prefix: "("; suffix: ") "; }
+.gm-block ol[style*="gm-paren"] { padding-left: 2em; }
+li.lx-u { margin-left: -0.25em; padding-left: 0.5em; }   /* room for the focus highlight */
+
+/* Tables: ruled like a casebook comparison; wide ones scroll sideways */
+.gm-block table {
+  display: block;
+  width: max-content !important;
+  max-width: 100%;
+  margin: 0.7em 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  line-height: 1.5;
+  text-align: left;
+}
+.gm-block th, .gm-block td {
+  min-width: 5em;
+  padding: 0.55em 0.9em 0.55em 0;
+  vertical-align: top;
+  border: 0 !important;
+  border-bottom: 1px solid var(--rule) !important;
+  width: auto !important;
+  overflow-wrap: break-word;
+  -webkit-hyphens: manual; hyphens: manual;
+  text-align: left;
+  text-align-last: auto;
+}
+.gm-block th, .gm-block thead td { font-weight: 700; border-bottom-color: var(--rule-2) !important; background: none !important; }
+.gm-block tr > :first-child { font-weight: 700; }
+.gm-block table p { margin: 0; }
+
+/* Paste leftovers that clash with a dark page: black text, white
+   backgrounds, foreign fonts. Real colours and highlights are kept. */
+.gm-block [style*="font-family"] { font-family: inherit !important; }
+.gm-block [style*="color: rgb(0, 0, 0)"], .gm-block [style*="color:rgb(0,0,0)"],
+.gm-block [style*="color: #000000"], .gm-block [style*="color:#000000"],
+.gm-block [style*="color: #000;"], .gm-block [style*="color:#000;"],
+.gm-block [style*="color: black"], .gm-block [style*="color:black"],
+.gm-block font[color="#000000"], .gm-block font[color="black"] { color: inherit !important; }
+.gm-block [style*="background-color: rgb(255, 255, 255)"], .gm-block [style*="background-color:rgb(255,255,255)"],
+.gm-block [style*="background-color: #fff"], .gm-block [style*="background-color:#fff"],
+.gm-block [style*="background-color: white"], .gm-block [style*="background-color:white"],
+.gm-block [style*="background: white"], .gm-block [style*="background:white"],
+.gm-block [style*="background: #fff"], .gm-block [style*="background:#fff"],
+.gm-block [style*="background: rgb(255, 255, 255)"], .gm-block [style*="background:rgb(255,255,255)"],
+.gm-block [style*="background-color: #ffffff"], .gm-block td[bgcolor="#ffffff"], .gm-block td[bgcolor="white"],
+.gm-block [style*="background-color: transparent"] { background-color: transparent !important; }
+.gm-block [style*="background-color: rgb(255, 255, 255)"] * { background-color: transparent !important; }
+
+/* Anki {{hint:Field}} */
+.gm-block a.hint { font: italic 0.9em var(--serif); color: var(--ink-mute); text-decoration: none; border-bottom: 1px dashed var(--ink-mute); }
+.gm-block div.hint { margin-top: 0.4em; color: var(--ink-soft); }
+
+/* ════════════════════════════════════════════════
+   10. CLOZE
+   ════════════════════════════════════════════════ */
+/* Cloze text reads as body text, not a title */
+.lx-cloze .lx-q { font-size: 1.12em; line-height: var(--lh); }
+/* The blank: a ruled slot in red ink */
+.lx-cloze .cloze {
+  display: inline-block;
+  min-width: 3.2em;
+  padding: 0 0.3em;
+  font-weight: 700;
+  text-align: center;
+  color: var(--seal);
+  box-shadow: inset 0 -1.5px 0 var(--seal);
+}
+.lx-front.lx-cloze .cloze { letter-spacing: 0.08em; }
+/* On the back the answer is written into the slot, then dries */
+.lx-back.lx-cloze .cloze { color: var(--ink); box-shadow: inset 0 -1.5px 0 rgba(216, 69, 79, 0.55); --unit-ink: var(--ink); }
+.lx-cloze .cloze-inactive { color: inherit; }
+.lx-cloze .lx-sep { margin-top: 20px; }
+
+/* ════════════════════════════════════════════════
+   11. OPTIONAL HUD (ids injected by add-ons)
+   ════════════════════════════════════════════════ */
+#gm-time-box, #gm-streak-box {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 7px;
+  border: 1px solid var(--rule-2); background: var(--leaf);
+  font: 500 12px/1 var(--sans); color: var(--ink-soft); white-space: nowrap;
+}
+#gm-time-val, #gm-streak-val { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ════════════════════════════════════════════════
+   12. SMALL SCREENS · REDUCED MOTION
+   ════════════════════════════════════════════════ */
+@media (max-width: 560px) {
+  #lx-stage { padding: 16px 10px; }
+  #lx-card { padding: 22px 18px 18px 32px; font-size: 16px; border-radius: 2px 8px 8px 2px; }
+  .lx-spine { width: 9px; }
+  .lx-q { font-size: 1.22em; }
+  .lx-head { margin-bottom: 10px; font-size: 13px; }
+  .lx-sep { margin-top: 18px; }
+  .lx-drawer .lx-x { padding: 14px 14px 14px 16px; }
+  .lx-kbd { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lx-card, #lx-card *, #lx-card *::before, #lx-card *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .lx-back .lx-sep::after { transform: none; }
+  .lx-reveal > .lx-slot { display: none; }
+}

@@ -1,0 +1,142 @@
+<!-- Generated from src/redesign/ by tools/build_redesign.py — edit src/redesign/, then rebuild. -->
+<!-- ░░ CASEBOOK · CLOZE FRONT ░░  fields: Text, Back Extra -->
+<div id="lx-stage">
+<article id="lx-card" class="lx-front lx-cloze">
+  <div class="lx-spine" aria-hidden="true"></div>
+  <header class="lx-head"><span class="lx-deck">{{Deck}}</span></header>
+  <div id="gm-question" class="gm-block lx-q">{{cloze:Text}}</div>
+</article>
+</div>
+
+<script>
+(function () {
+  /* Keep exactly one Casebook card on screen: this template's own stage
+     (the element just before this script). Anki desktop keeps one page
+     alive between cards, so remove any stage or live night scene that an
+     earlier card — or the older Moonlit Hills template — left behind. */
+  var me = document.currentScript && document.currentScript.previousElementSibling;
+  if (!me || me.id !== 'lx-stage') return;
+  var old = document.querySelectorAll('#lx-stage, #gm-stage, #gm-scene.gm-scene-live');
+  for (var i = 0; i < old.length; i++) {
+    if (old[i] !== me && !me.contains(old[i])) old[i].parentNode.removeChild(old[i]);
+  }
+}());
+</script>
+
+<!-- RUNNING HEAD · INK REVEAL · FOCUS LINE · EXPLANATION (button, H, AnkiDroid User Action 1) -->
+<script>
+(function () {
+  'use strict';
+  var card = document.querySelector('#lx-stage > #lx-card');
+  if (!card) return;
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+
+  /* ── Running head: "Bar Review::Civil Law::Obligations" → "Civil Law / Obligations" ── */
+  var deck = card.querySelector('.lx-deck');
+  if (deck) {
+    var parts = deck.textContent.split('::').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length) deck.textContent = parts.slice(-2).join(' / ');
+    else deck.parentNode.removeChild(deck);
+  }
+
+  /* ── Ink units: the pieces of an answer that are written in one by one
+     (paragraphs, headings, list items, tables). Nested lists travel with
+     their parent item; heading sections are opened up. ── */
+  function units(el) {
+    var out = [];
+    for (var k = 0; k < el.childNodes.length; k++) {          // loose text: the block is one unit
+      var n = el.childNodes[k];
+      if (n.nodeType === 3 && n.nodeValue.trim()) return [el];
+    }
+    (function walk(node) {
+      each(node.children, function (c) {
+        var t = c.tagName;
+        if (t === 'UL' || t === 'OL') {
+          each(c.children, function (li) { if (li.tagName === 'LI') out.push(li); });
+        } else if (c.classList.contains('gm-sec')) {
+          walk(c);
+        } else if (!/^(BR|SCRIPT|STYLE)$/.test(t) && !c.classList.contains('gm-gap')) {
+          out.push(c);
+        }
+      });
+    }(el));
+    return out.length ? out : [el];
+  }
+  function ink(el) {
+    var list = units(el);
+    list.forEach(function (u, i) {
+      u.classList.add('lx-u');
+      u.style.setProperty('--i', Math.min(i, 14));
+    });
+    el.classList.add('lx-inked');
+    return list.length;
+  }
+
+  var back = card.classList.contains('lx-back');
+  var answer = document.getElementById('gm-answer');
+  var expl = document.getElementById('gm-expl-body');
+  var count = 0;
+  if (back && answer) count = ink(answer);
+  if (back && expl && expl !== answer) ink(expl);
+  if (back && card.classList.contains('lx-cloze')) {
+    each(card.querySelectorAll('.lx-q .cloze'), function (c, i) {
+      c.classList.add('lx-u');
+      c.style.setProperty('--i', i);
+    });
+    card.querySelector('.lx-q').classList.add('lx-inked');
+  }
+  if (count < 2) card.classList.add('lx-few');           // no "tap a line" tip for one-liners
+
+  /* ── Focus line: tap a line of the answer or explanation to keep it
+     bright and dim the rest; tap it again (or empty space) to clear. ── */
+  if (back) {
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('a, button, input, textarea, select, .cloze')) return;
+      var u = e.target.closest('.lx-inked .lx-u');
+      var lit = card.querySelector('.lx-lit');
+      if (lit) lit.classList.remove('lx-lit');
+      var on = u && u !== lit;
+      if (on) u.classList.add('lx-lit');
+      card.classList.toggle('lx-spot', !!on);
+    });
+  }
+
+  /* ── Explanation drawer. Looks elements up on every call, so it never
+     holds on to a stale card (Anki desktop reuses the page between cards). ── */
+  window.lxToggleExplanation = function (force) {
+    var wrap = document.getElementById('lx-expl');
+    var btn = document.getElementById('lx-expl-btn');
+    if (!wrap) return;
+    var open = typeof force === 'boolean' ? force : !wrap.classList.contains('is-open');
+    wrap.classList.toggle('is-open', open);
+    if (!open) {
+      var c = document.getElementById('lx-card');
+      var lit = c && c.querySelector('#lx-expl .lx-lit');
+      if (lit) { lit.classList.remove('lx-lit'); c.classList.remove('lx-spot'); }
+    }
+    if (btn) {
+      btn.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+  };
+
+  var btn = document.getElementById('lx-expl-btn');
+  if (btn) btn.disabled = !document.getElementById('lx-expl');
+
+  /* AnkiDroid: bind a gesture to "User Action 1" */
+  window.userJs1 = function () { window.lxToggleExplanation(); };
+
+  /* Desktop: H toggles the explanation (bound once per page) */
+  if (!window.lxHotkeyBound) {
+    window.lxHotkeyBound = true;
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.code === 'KeyH' || e.key === 'h' || e.key === 'H') {
+        if (window.lxToggleExplanation) window.lxToggleExplanation();
+      }
+    });
+  }
+}());
+</script>
