@@ -443,15 +443,15 @@ arch_defs = ('<defs>'
              # stone texture: large mottling in shade, fine pitting in light
              # (each is drawn once into a small seamless tile, then repeated: cheap to paint)
              '<filter id="lx-f-stone" x="0" y="0" width="1" height="1">'
-             '<feTurbulence type="fractalNoise" baseFrequency=".008 .015" numOctaves="4" seed="7" stitchTiles="stitch" result="n"/>'
-             '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -1.05" result="a"/>'
+             '<feTurbulence type="fractalNoise" baseFrequency=".022 .034" numOctaves="4" seed="7" stitchTiles="stitch" result="n"/>'
+             '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -.92" result="a"/>'
              '<feFlood class="lx-fl-shade" result="c"/><feComposite in="c" in2="a" operator="in"/></filter>'
              '<filter id="lx-f-pits" x="0" y="0" width="1" height="1">'
              '<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" stitchTiles="stitch" result="n"/>'
              '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.4 0 0 0 -1.75" result="a"/>'
              '<feFlood class="lx-fl-lit" result="c"/><feComposite in="c" in2="a" operator="in"/></filter>'
-             '<pattern id="lx-p-stone" patternUnits="userSpaceOnUse" width="500" height="500">'
-             '<rect width="500" height="500" filter="url(#lx-f-stone)"/></pattern>'
+             '<pattern id="lx-p-stone" patternUnits="userSpaceOnUse" width="320" height="320">'
+             '<rect width="320" height="320" filter="url(#lx-f-stone)"/></pattern>'
              '<pattern id="lx-p-pits" patternUnits="userSpaceOnUse" width="200" height="200">'
              '<rect width="200" height="200" filter="url(#lx-f-pits)"/></pattern>'
              '</defs>')
@@ -466,16 +466,46 @@ shading = (f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-key)"/>'
 arch = (arch_defs + walls + f'<g {MIRROR}>{walls}</g>' + archivolt()
         + cols + f'<g {MIRROR}>{cols}</g>' + entablature() + steps + shading)
 
-# Beams of light falling from the sun across the stone, and the sun's glow on it
-beams = []
-for a_deg, w, L, op in ((62, .05, 900, .5), (79, .035, 950, .38), (101, .04, 950, .42), (119, .055, 900, .5), (140, .03, 760, .3), (40, .03, 760, .3)):
-    a = math.radians(a_deg)
-    p = [(SX + 40 * math.cos(a - w), SY + 40 * math.sin(a - w)), (SX + L * math.cos(a - w * 1.6), SY + L * math.sin(a - w * 1.6)),
-         (SX + L * math.cos(a + w * 1.6), SY + L * math.sin(a + w * 1.6)), (SX + 40 * math.cos(a + w), SY + 40 * math.sin(a + w))]
-    beams.append(f'<path d="{poly(p)} Z" opacity="{op}"/>')
-beams = (f'<defs><radialGradient id="lx-g-beam" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY}" r="950">'
-         + stop(0, "--beam", .55) + stop(.45, "--beam", .2) + stop(1, "--beam", 0) +
-         f'</radialGradient></defs><g fill="url(#lx-g-beam)">{"".join(beams)}</g>')
+# Light pouring out through the arch. The sun stands inside the opening, so
+# its light leaves through it in a fan: every ray starts at the sun, and the
+# fan's outer edges graze the two jambs on the springline, spreading down to
+# the bottom corners. A soft cone fills the fan; brighter shafts sway inside it.
+def toward(px, py, r):
+    a = math.atan2(py - SY, px - SX)
+    return SX + math.cos(a) * r, SY + math.sin(a) * r
+
+
+EL = toward(AX - A_IN + REV, AY, 1500)                    # left and right edges of the fan
+ER = toward(AX + A_IN - REV, AY, 1500)
+CONE = (f"M{AX - A_IN + REV} {AY} L{f(EL[0])} {f(EL[1])} L{f(ER[0])} {f(ER[1])} L{AX + A_IN - REV} {AY} "
+        f"A{A_IN - REV} {A_IN - REV} 0 0 0 {AX - A_IN + REV} {AY} Z")
+a_l = math.degrees(math.atan2(AY - SY, AX - A_IN + REV - SX))
+a_r = math.degrees(math.atan2(AY - SY, AX + A_IN - REV - SX))
+srng = random.Random(9)
+shafts = []
+for k in range(17):
+    ang = math.radians(a_r - 6 + (a_l - a_r + 12) * (k + srng.uniform(-.3, .3)) / 16)
+    w = math.radians(srng.uniform(.5, 2.2))
+    r0 = 120
+    p = [(SX + math.cos(ang - w * .3) * r0, SY + math.sin(ang - w * .3) * r0),
+         (SX + math.cos(ang - w) * 1500, SY + math.sin(ang - w) * 1500),
+         (SX + math.cos(ang + w) * 1500, SY + math.sin(ang + w) * 1500),
+         (SX + math.cos(ang + w * .3) * r0, SY + math.sin(ang + w * .3) * r0)]
+    shafts.append(f'<path class="lx-shaft" d="{poly(p)} Z" style="--d:{f(srng.uniform(0, 9))}s;--t:{f(srng.uniform(5, 11))}s;'
+                  f'--o:{f(srng.uniform(.35, 1))}"/>')
+beams = (f'<defs><radialGradient id="lx-g-beam" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY}" r="1000">'
+         + stop(0, "--beam", .7) + stop(.3, "--beam", .5) + stop(.6, "--beam", .18) + stop(1, "--beam", 0) +
+         f'</radialGradient>'
+         f'<radialGradient id="lx-g-cone" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY}" r="980">'
+         + stop(0, "--beam", .55) + stop(.35, "--beam", .32) + stop(.7, "--beam", .08) + stop(1, "--beam", 0) +
+         f'</radialGradient>'
+         f'<clipPath id="lx-c-cone"><path d="{CONE}"/></clipPath>'
+         f'<filter id="lx-f-haze" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter></defs>'
+         f'<path d="{CONE}" fill="url(#lx-g-cone)" filter="url(#lx-f-haze)" class="lx-cone"/>'
+         f'<g clip-path="url(#lx-c-cone)"><g class="lx-shafts" style="transform-origin:{SX}px {SY}px" fill="url(#lx-g-beam)">'
+         + "".join(shafts) + '</g></g>'
+         # where the light lands on the steps in front of the opening
+         f'<ellipse cx="{AX}" cy="{STEP + 14}" rx="560" ry="34" fill="url(#lx-g-cone)" class="lx-pool"/>')
 
 # Motes drifting in the sunlight
 motes = "".join(

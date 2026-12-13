@@ -74,12 +74,12 @@
   --recess:   rgba(var(--midnight-rgb), 0.55);
   --shadow:   rgba(var(--midnight-rgb), 0.6);
   --light:    rgba(var(--lapis-rgb), 0.5);
-  --beam:     var(--ochre);    --beam-op: 0.42;
+  --beam:     var(--ochre);    --beam-op: 0.6;  --spill-blend: screen;
   /* light sweeping over the stone, and the side it leaves in shadow */
   --glow-rgb: var(--ochre-rgb); --glow-op: 0.2; --glow-blend: screen;
   --side:     rgba(var(--midnight-rgb), 0.75);
   /* stone texture */
-  --fl-shade: var(--midnight); --tex-op: 0.55;
+  --fl-shade: var(--midnight); --tex-op: 0.42;
   --fl-lit:   var(--lapis);    --tex2-op: 0.35;
   /* plants and land */
   --leaf:     var(--laurel);
@@ -157,10 +157,10 @@
   --recess:   rgba(var(--sepia-rgb), 0.28);
   --shadow:   rgba(var(--sepia-rgb), 0.42);
   --light:    rgba(var(--ochre-rgb), 0.22);
-  --beam:     var(--parchment); --beam-op: 0.6;
+  --beam:     var(--ochre);     --beam-op: 0.72; --spill-blend: normal;
   --glow-rgb: var(--parchment-rgb); --glow-op: 0.55; --glow-blend: soft-light;
   --side:     rgba(var(--sepia-rgb), 0.3);
-  --fl-shade: var(--sepia);    --tex-op: 0.32;
+  --fl-shade: var(--sepia);    --tex-op: 0.26;
   --fl-lit:   var(--parchment); --tex2-op: 0.5;
   --leaf-hi:  var(--ochre);
   --leaf-lo:  var(--midnight);
@@ -348,21 +348,23 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-warm     { animation: lx-breathe 11s ease-in-out infinite alternate; }
 .lx-core     { animation: lx-breathe 6s ease-in-out infinite alternate; --d: 2s; }
 .lx-beams > svg { animation: lx-breathe 9s ease-in-out infinite alternate; --d: 3s; }
-/* Directional light: the beams swing slowly about the sun, a pool of light
-   follows them across the stone, and the far side falls into shadow. */
-.lx-beams {
-  transform-origin: 50% calc(100% - 570 * var(--u));
-  animation: lx-sweep 26s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes lx-sweep { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+/* Directional light: the sun's light pours out through the arch in a fan
+   that spreads to the bottom corners. Shafts inside the fan sway slowly
+   and flicker, a pool of light follows them, and the far side of the
+   building falls into shadow. */
+.lx-beams { mix-blend-mode: var(--spill-blend); }
+.lx-shafts { animation: lx-sweep 26s ease-in-out infinite alternate; }
+@keyframes lx-sweep { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.lx-shaft { opacity: var(--o, 1); animation: lx-flicker var(--t, 8s) ease-in-out infinite alternate; }
+@keyframes lx-flicker { from { opacity: calc(var(--o, 1) * 0.3); } to { opacity: var(--o, 1); } }
+.lx-cone { animation: lx-breathe 11s ease-in-out infinite alternate; }
 .lx-glow {
   background: radial-gradient(34% 44% at 50% 60%, rgba(var(--glow-rgb), var(--glow-op)) 0%, rgba(var(--glow-rgb), 0) 72%);
   mix-blend-mode: var(--glow-blend);
   animation: lx-pool 26s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes lx-pool { from { transform: translate3d(16vw, 0, 0); } to { transform: translate3d(-16vw, 0, 0); } }
+@keyframes lx-pool { from { transform: translate3d(8vw, 0, 0); } to { transform: translate3d(-8vw, 0, 0); } }
 .lx-side, .lx-side::after { background: linear-gradient(90deg, var(--side) 0%, transparent 42%); }
 .lx-side { animation: lx-side 26s ease-in-out infinite alternate; }
 .lx-side::after {
@@ -953,7 +955,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-feather:nth-child(even) { display: none; }
   .lx-glow { animation-name: lx-pool-narrow; }
 }
-@keyframes lx-pool-narrow { from { transform: translate3d(22vw, 0, 0); } to { transform: translate3d(-22vw, 0, 0); } }
+@keyframes lx-pool-narrow { from { transform: translate3d(12vw, 0, 0); } to { transform: translate3d(-12vw, 0, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,

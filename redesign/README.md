@@ -13,11 +13,12 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   grass at the foot of the wall. Beyond the arch, hills with cypresses,
   umbrella pines and a small temple. A sun turns inside rings of light,
   clouds swirl around it, and feathers and leaves drift down.
-- **Depth and light:** the stone is shaded and textured, the arch opening
-  has depth, and the columns cast soft shadows. Beams of light swing
-  slowly about the sun, a pool of light follows them across the stone and
-  the far side falls into shadow. Dust, and fireflies at night, drift
-  through it. A paper and plaster texture lies over everything.
+- **Depth and light:** the stone is shaded, with a fine grunge texture,
+  the arch opening has depth, and the columns cast soft shadows. The sun's
+  light pours out through the arch in a fan of shafts that spreads down to
+  the bottom corners; the shafts sway and flicker, a pool of light follows
+  them, and the far side falls into shadow. Dust, and fireflies at night,
+  drift through it. A paper and plaster texture lies over everything.
 - **Strict palette:** eight colours and their mixes: midnight `#050b16`,
   navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
   sepia `#5c4532`, vermilion `#a8452b` (small accents only) and laurel
