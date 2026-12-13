@@ -346,6 +346,11 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-tree-ln    { stroke: var(--tree); }
 .lx-temple     { fill: var(--temple); }
 .lx-temple-sh  { fill: var(--hill-near); }
+.lx-barrel     { fill: var(--sepia); }
+.lx-barrel-dk  { fill: rgba(44, 37, 35, 0.5); }
+.lx-barrel-in  { fill: #2c2523; }
+.lx-barrel-hp  { fill: none; stroke: #2c2523; }
+.lx-barrel-lt  { fill: none; stroke: rgba(var(--ochre-rgb), 0.55); }
 /* Only the light and the clouds move. Whole layers turn (cheap for the
    GPU), pivoting on the sun: the rays turn slowly and the clouds swirl
    around it slower still. The rings and the glow hold still. */
@@ -519,6 +524,14 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
    ════════════════════════════════════════════════ */
 .lx-back .lx-q { color: var(--ink-soft); font-size: 1.32em; }
 .lx-back.lx-cloze .lx-q { color: var(--ink); font-size: 1.22em; animation: none; }
+
+/* Turning the card over: the back swings in about its upright axis */
+.lx-back { animation: lx-flip 0.36s var(--ease) backwards; }
+@keyframes lx-flip {
+  from { opacity: 0; transform: perspective(1400px) rotateY(-82deg); }
+  55%  { opacity: 1; }
+  to   { opacity: 1; transform: perspective(1400px) rotateY(0deg); }
+}
 
 /* The answer appears at once, without resizing the card frame by frame */
 .lx-reveal { animation: lx-show 0.2s ease both; }
@@ -709,8 +722,13 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   box-shadow: 0 0 0 5px var(--btn-halo), 0 10px 22px -8px var(--btn-drop),
               inset 0 1px 0 rgba(var(--parchment-rgb), 0.18);
 }
-.lx-corner-2 { right: calc(max(14px, env(safe-area-inset-right)) + 58px); }
-.lx-corner .lx-book { width: 24px; height: 24px; padding: 0; border: 0; background: none; }
+/* the explanation button is a little smaller than the mode button, centred on the same line */
+.lx-corner-2 {
+  width: 40px; height: 40px;
+  top: calc(max(14px, env(safe-area-inset-top)) + 3px);
+  right: calc(max(14px, env(safe-area-inset-right)) + 58px);
+}
+.lx-corner .lx-book { width: 21px; height: 21px; padding: 0; border: 0; background: none; }
 .lx-corner .lx-book path { stroke-width: 1.8; }
 .lx-corner.is-open { background: var(--btn-ring); color: var(--btn-solid); }
 .lx-corner:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
@@ -905,27 +923,29 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   .lx-beams > svg, .lx-glow, .lx-side, .lx-side::after { animation: none; will-change: auto; }
 }
 
-/* Still mode: phones and tablets. The theme script marks the page
+/* Device mode: phones and tablets. The theme script marks the page
    lx-still on any Android, iPhone or iPad (a mouse on a tablet included),
-   any touch screen, or a page Anki marks as mobile. There the scene is
-   drawn once and nothing moves or is held apart from the page: no
-   animation anywhere in the scene or the card, no layer of its own for
-   the card, every layer cut to the screen. A tablet's browser dropped those
-   separate layers for a frame at a time, so the card, the light beams and
-   the glow vanished and came back. Computers keep the moving rays and
-   clouds. */
+   any touch screen, or a page Anki marks as mobile. A tablet's browser
+   dropped the scene's many large moving layers for a frame at a time, so
+   the card, the light beams and the glow vanished and came back. Here only
+   two layers move, each cut to the screen: the light rays glow and fade in
+   place, and the low clouds drift gently back and forth. Everything else
+   in the scene is drawn once and stays still, and the card has no layer of
+   its own between animations (it still turns over and its text still
+   comes in). Computers keep the full motion. */
 html.lx-still #lx-scene { contain: strict; }
-html.lx-still #lx-scene *, html.lx-still #lx-scene *::before, html.lx-still #lx-scene *::after,
-html.lx-still #lx-stage *, html.lx-still #lx-stage *::before, html.lx-still #lx-stage *::after {
+html.lx-still #lx-scene *, html.lx-still #lx-scene *::before, html.lx-still #lx-scene *::after {
   animation: none !important;
   will-change: auto !important;
   transition: none !important;
 }
-html.lx-still #lx-scene .lx-strip { transform: none !important; }
+html.lx-still #lx-scene .lx-rays { transform: none; animation: lx-ray-glow 9s ease-in-out infinite alternate !important; }
+html.lx-still #lx-scene .lx-bank { animation: lx-sway 36s ease-in-out infinite alternate !important; }
 html.lx-still .lx-l, html.lx-still .lx-l > svg { overflow: hidden; }
 html.lx-still #lx-card { transform: none; isolation: auto; transition: none; }
-html.lx-still #lx-card.lx-ready { animation: none !important; }
-html.lx-still #lx-stage #lx-card:not(.lx-ready) { animation: lx-failsafe 0s linear 1.2s forwards !important; }
+html.lx-still #lx-card.lx-ready { animation-fill-mode: backwards !important; }
+@keyframes lx-ray-glow { from { opacity: 1; } to { opacity: 0.45; } }
+@keyframes lx-sway { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   #lx-scene *, #lx-scene *::before, #lx-scene *::after,

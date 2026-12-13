@@ -172,14 +172,26 @@ def column(cx, r=28, top=ARC_B, base=800):
     cap_h = 58
     s0, s1 = top + cap_h, base
     o = []
-    # pedestal (with a sunk panel) and attic base
-    o.append(f'<rect x="{f(cx - r - 14)}" y="{base + 26}" width="{2 * r + 28}" height="{STEP - base - 26}" class="lx-st"/>')
+    def solid(d):                       # stone with the column's round shading, the same at top and bottom
+        return f'<path d="{d}" class="lx-st"/><path d="{d}" fill="url(#lx-g-col)"/>'
+
+    def box(x, y, w, h, rr=0):
+        if not rr:
+            return f"M{f(x)} {f(y)}h{f(w)}v{f(h)}h{f(-w)}Z"
+        return (f"M{f(x + rr)} {f(y)}H{f(x + w - rr)}A{rr} {rr} 0 0 1 {f(x + w)} {f(y + rr)}V{f(y + h - rr)}"
+                f"A{rr} {rr} 0 0 1 {f(x + w - rr)} {f(y + h)}H{f(x + rr)}A{rr} {rr} 0 0 1 {f(x)} {f(y + h - rr)}"
+                f"V{f(y + rr)}A{rr} {rr} 0 0 1 {f(x + rr)} {f(y)}Z")
+    # pedestal (with a sunk panel) and attic base: two rounded rings and a plinth, shaded
+    # and gilded like the capital, so the foot of the column matches its head
+    o.append(solid(box(cx - r - 14, base + 26, 2 * r + 28, STEP - base - 26)))
     o.append(f'<rect x="{f(cx - r - 6)}" y="{base + 36}" width="{2 * r + 12}" height="{STEP - base - 46}" class="lx-rc" rx="1"/>')
-    o.append(f'<rect x="{f(cx - r - 18)}" y="{base + 22}" width="{2 * r + 36}" height="7" class="lx-st"/>'
-             f'<path d="M{f(cx - r - 18)} {base + 22}h{2 * r + 36}" class="lx-gd" stroke-width="1"/>')
-    o.append(f'<rect x="{f(cx - r - 9)}" y="{base + 12}" width="{2 * r + 18}" height="11" rx="5" class="lx-st"/>'
-             f'<rect x="{f(cx - r - 5)}" y="{base + 2}" width="{2 * r + 10}" height="11" rx="5" class="lx-st"/>'
-             f'<path d="M{f(cx - r - 9)} {base + 17}h{2 * r + 18}M{f(cx - r - 5)} {base + 7}h{2 * r + 10}" class="lx-ln" stroke-width=".8"/>')
+    o.append(solid(box(cx - r - 20, base + 22, 2 * r + 40, 7))
+             + f'<path d="M{f(cx - r - 20)} {base + 22}h{2 * r + 40}M{f(cx - r - 20)} {base + 29}h{2 * r + 40}" class="lx-gd" stroke-width="1"/>')
+    o.append(solid(box(cx - r - 11, base + 12, 2 * r + 22, 11, 5)) + solid(box(cx - r - 6, base + 2, 2 * r + 12, 11, 5))
+             + f'<path d="M{f(cx - r - 9)} {base + 17.5}h{2 * r + 18}M{f(cx - r - 4)} {base + 7.5}h{2 * r + 8}" class="lx-ln" stroke-width=".8"/>')
+    # a gilded fillet where the shaft meets the base, as the necking does under the capital
+    o.append(solid(box(cx - r + 1, base - 1, 2 * r - 2, 4))
+             + f'<path d="M{f(cx - r - 4)} {base + 2.5}h{2 * r + 8}" class="lx-gd" stroke-width="1"/>')
     # shaft with entasis, shading and flutes
     sh = (f"M{f(cx - r)} {s1} C{f(cx - r - 2)} {f((s0 + s1) / 2)} {f(cx - r + 3)} {s0 + 20} {f(cx - r + 3)} {s0} "
           f"L{f(cx + r - 3)} {s0} C{f(cx + r - 3)} {s0 + 20} {f(cx + r + 2)} {f((s0 + s1) / 2)} {f(cx + r)} {s1} Z")
@@ -189,8 +201,8 @@ def column(cx, r=28, top=ARC_B, base=800):
         o.append(f'<path d="M{f(fx)} {s0 + 6}V{s1 - 6}" class="lx-ln" stroke-width="1.1" stroke-linecap="round"/>')
     # capital: necking, bell with two rows of acanthus, volutes, abacus
     ny = s0
-    o.append(f'<rect x="{f(cx - r + 1)}" y="{ny - 5}" width="{2 * r - 2}" height="6" class="lx-st"/>'
-             f'<path d="M{f(cx - r + 1)} {ny - 5}h{2 * r - 2}" class="lx-gd" stroke-width="1"/>')
+    o.append(solid(box(cx - r + 1, ny - 5, 2 * r - 2, 6))
+             + f'<path d="M{f(cx - r + 1)} {ny - 5}h{2 * r - 2}" class="lx-gd" stroke-width="1"/>')
     bell = f"M{f(cx - r + 2)} {ny - 5} L{f(cx - r - 10)} {top + 14} L{f(cx + r + 10)} {top + 14} L{f(cx + r - 2)} {ny - 5} Z"
     o.append(f'<path d="{bell}" class="lx-st"/><path d="{bell}" fill="url(#lx-g-col)"/>')
     for row, (yb, h, n) in enumerate(((ny - 5, 22, 5), (ny - 20, 22, 4))):
@@ -200,16 +212,16 @@ def column(cx, r=28, top=ARC_B, base=800):
             lx_ = x0 + k * w
             leaf = (f"M{f(lx_ + 1)} {f(yb)} C{f(lx_ - 2)} {f(yb - h * .6)} {f(lx_ + w * .25)} {f(yb - h)} {f(lx_ + w / 2)} {f(yb - h - 4)} "
                     f"C{f(lx_ + w * .75)} {f(yb - h)} {f(lx_ + w + 2)} {f(yb - h * .6)} {f(lx_ + w - 1)} {f(yb)} Z")
-            o.append(f'<path d="{leaf}" class="lx-st"/><path d="{leaf}" fill="none" class="lx-gd" stroke-width=".9"/>'
+            o.append(solid(leaf) + f'<path d="{leaf}" fill="none" class="lx-gd" stroke-width=".9"/>'
                      f'<path d="M{f(lx_ + w / 2)} {f(yb - 2)}V{f(yb - h)}" class="lx-ln" stroke-width=".7"/>')
     for side in (-1, 1):
         vx, vy = cx + side * (r + 9), top + 20
-        o.append(f'<circle cx="{f(vx)}" cy="{vy}" r="7" class="lx-st"/>'
+        o.append(f'<circle cx="{f(vx)}" cy="{vy}" r="7" class="lx-st"/><circle cx="{f(vx)}" cy="{vy}" r="7" fill="url(#lx-g-col)"/>'
                  f'<path d="M{f(vx)} {vy - 7} A7 7 0 1 {1 if side > 0 else 0} {f(vx + side * 2)} {vy + 7} '
                  f'A4.5 4.5 0 1 {1 if side > 0 else 0} {f(vx)} {vy - 2} A2 2 0 1 {1 if side > 0 else 0} {f(vx + side * 1.5)} {vy + 1.5}" '
                  f'fill="none" class="lx-gd" stroke-width="1.1"/>')
     ab = f"M{f(cx - r - 18)} {top + 12} Q{cx} {top + 4} {f(cx + r + 18)} {top + 12} L{f(cx + r + 20)} {top} L{f(cx - r - 20)} {top} Z"
-    o.append(f'<path d="{ab}" class="lx-st"/><path d="{ab}" fill="none" class="lx-gd" stroke-width="1"/>'
+    o.append(solid(ab) + f'<path d="{ab}" fill="none" class="lx-gd" stroke-width="1"/>'
              f'<circle cx="{cx}" cy="{top + 12}" r="3.2" class="lx-gf"/>')
     return "".join(o)
 
@@ -914,16 +926,44 @@ def ridge_y(x, y0, amp, seed):
     return pts
 
 
-_far = [y for xx, y in ridge_y(0, 812, 22, 2) if 840 <= xx <= 920]
+def barrel(cx, gy, L=30, H=20):
+    """Diogenes' barrel, empty, lying on its side with its open end toward the left."""
+    T, B = gy - H, gy - 1
+    M, x0, x1 = (T + B) / 2, cx - L / 2, cx + L / 2
+    body = (f"M{f(x0)} {f(T + 1.5)} Q{f(cx)} {f(T - 2.5)} {f(x1)} {f(T + 1.5)} "
+            f"Q{f(x1 + 3)} {f(M)} {f(x1)} {f(B - 1.5)} Q{f(cx)} {f(B + 2.5)} {f(x0)} {f(B - 1.5)} Z")
+    hoops = "".join(f'<path d="M{f(x)} {f(T - .4)} Q{f(x + 2.6)} {f(M)} {f(x)} {f(B + .4)}" class="lx-barrel-hp" stroke-width="1.6"/>'
+                    for x in (cx - L * .22, cx + L * .26))
+    staves = "".join(f'<path d="M{f(x0 + 4)} {f(y)} Q{f(cx)} {f(y + (y - M) * .25)} {f(x1)} {f(y)}" class="lx-barrel-hp" stroke-width=".55" opacity=".6"/>'
+                     for y in (M - H * .22, M + H * .22))
+    return (f'<ellipse cx="{f(cx + 3)}" cy="{f(gy)}" rx="{f(L * .62)}" ry="2.6" fill="url(#lx-g-pool2)"/>'
+            f'<path d="{body}" class="lx-barrel"/>'
+            f'<path d="M{f(x0)} {f(M)} H{f(x1 + 2)} V{f(B + 2)} H{f(x0)} Z" class="lx-barrel-dk" clip-path="url(#lx-c-barrel)"/>'
+            f'<clipPath id="lx-c-barrel"><path d="{body}"/></clipPath>'
+            + staves + hoops +
+            f'<path d="M{f(x0 + 3)} {f(T + .4)} Q{f(cx)} {f(T - 2.2)} {f(x1 - 2)} {f(T + .8)}" class="lx-barrel-lt" stroke-width="1.4" stroke-linecap="round"/>'
+            # the open end: a rim of staves around the dark hollow inside
+            f'<ellipse cx="{f(x0)}" cy="{f(M)}" rx="{f(H * .24)}" ry="{f(H / 2 - .5)}" class="lx-barrel"/>'
+            f'<ellipse cx="{f(x0 - .4)}" cy="{f(M)}" rx="{f(H * .17)}" ry="{f(H / 2 - 2.4)}" class="lx-barrel-in"/>'
+            f'<ellipse cx="{f(x0)}" cy="{f(M)}" rx="{f(H * .24)}" ry="{f(H / 2 - .5)}" class="lx-barrel-hp" stroke-width="1.3"/>')
+
+
+_near = [y for xx, y in ridge_y(0, 842, 16, 5) if 800 <= xx <= 860]   # the flattest stretch of the near hill
 LIFT = 28                               # how far the hills rise from where they sat
+# The temple stands on the near hill, its steps set into the ground and a shadow at its foot,
+# so it no longer floats in the haze over the far ridge
 land = ('<g transform="translate(0 -%d)">' % LIFT + LAND_DEFS + ridge(812, 22, 2, "lx-hill-far")
-        + temple(880, min(_far) + 1.5, 1.0, foot=max(_far) + 6)
         + '<rect x="360" y="780" width="740" height="70" fill="url(#lx-g-haze)"/>'
         + ridge(842, 16, 5, "lx-hill-near")
+        + '<ellipse cx="836" cy="%s" rx="48" ry="3.5" fill="url(#lx-g-pool2)"/>' % f(max(_near) + 2)
+        # the temple is cut along the ground line, so its bottom step sinks into the hill
+        + '<clipPath id="lx-c-ground"><path d="M820 600 ' + poly([(x, y + 1) for x, y in ridge_y(0, 842, 16, 5) if 760 <= x <= 900]).replace('M', 'L', 1) + ' L900 600 Z"/></clipPath>'
+        + '<g clip-path="url(#lx-c-ground)">' + temple(830, min(_near) - 1, 1.0, foot=max(_near) + 8) + '</g>'
+        + barrel(700, 842)
         + "".join(cypress(x, b, h, w) for x, b, h, w in
                   ((452, 846, 96, 17), (474, 848, 70, 13), (512, 850, 118, 19), (936, 846, 108, 18),
                    (962, 849, 78, 14), (990, 846, 124, 20)))
-        + pine(590, 846, 62) + pine(800, 849, 50) + '</g>')
+        + pine(590, 846, 62) + pine(755, 849, 50) + '</g>')
 
 # ════════════════ ASSEMBLE ════════════════
 html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" style="display:none">\n',
