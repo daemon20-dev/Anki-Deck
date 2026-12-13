@@ -28,10 +28,11 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
 - **Dark mode:** a deep blue night, parchment text on midnight, gold
   details. **Light mode:** a rich day sky with deep blue cloud shadows,
   midnight text on parchment. Switch with the round sun or moon button in
-  the top right corner, the **T** key, or User Action 2 on AnkiDroid. Your
+  the top right corner of the screen (on both sides of every card, off
+  the card itself), the **T** key, or User Action 2 on AnkiDroid. Your
   choice is remembered. If your Anki client can't keep it, the cards follow
   Anki's own night mode.
-- **Front:** the question and nothing else.
+- **Front:** the question and nothing else on the card.
 - **Back:** a line of light opens from a small star, then the answer comes
   into focus one paragraph, bullet or table at a time.
 - **Focus line:** tap any line of the answer to keep it bright and dim the

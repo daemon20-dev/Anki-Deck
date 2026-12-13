@@ -71,16 +71,16 @@
   --line:     rgba(var(--midnight-rgb), 0.85);
   --gilt:     rgba(var(--ochre-rgb), 0.85);
   --gilt-fill: var(--ochre);
-  --recess:   rgba(var(--midnight-rgb), 0.55);
-  --shadow:   rgba(var(--midnight-rgb), 0.6);
+  --recess:   rgba(var(--midnight-rgb), 0.82);
+  --shadow:   rgba(var(--midnight-rgb), 0.88);
   --light:    rgba(var(--lapis-rgb), 0.5);
   --beam:     var(--ochre);    --beam-op: 0.6;  --spill-blend: screen;
   /* light sweeping over the stone, and the side it leaves in shadow */
   --glow-rgb: var(--ochre-rgb); --glow-op: 0.2; --glow-blend: screen;
-  --side:     rgba(var(--midnight-rgb), 0.75);
+  --side:     rgba(var(--midnight-rgb), 0.92);
   /* stone texture */
-  --fl-shade: var(--midnight); --tex-op: 0.42;
-  --fl-lit:   var(--lapis);    --tex2-op: 0.35;
+  --fl-shade: var(--midnight); --tex-op: 0.34;
+  --fl-lit:   var(--lapis);    --tex2-op: 0.28;
   /* plants and land */
   --leaf:     var(--laurel);
   --leaf-hi:  var(--ochre);
@@ -99,7 +99,7 @@
   --vane:   rgba(var(--parchment-rgb), 0.92);
   --quill:  var(--ochre);
   --grain-op: 0.08;  --plaster-op: 0.5;
-  --plaster-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .039 0 0 0 0 .075 0 0 0 0 .133 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
+  --plaster-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .039 0 0 0 0 .075 0 0 0 0 .133 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
   --vignette: rgba(var(--midnight-rgb), 0.92);
   --veil: rgba(var(--midnight-rgb), 0.35);
 
@@ -112,7 +112,7 @@
                  0 2px 6px rgba(var(--midnight-rgb), 0.6),
                  0 26px 50px -18px rgba(var(--midnight-rgb), 0.95),
                  0 70px 130px -40px rgba(var(--midnight-rgb), 1);
-  --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .941 0 0 0 0 .906 0 0 0 0 .827 1.5 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.11' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .941 0 0 0 0 .906 0 0 0 0 .827 1.5 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
   --card-tex-op: 0.09;
   --ink:        var(--parchment);
   --ink-strong: var(--parchment);
@@ -127,12 +127,12 @@
   --expl-bg:    rgba(var(--navy-rgb), 0.55);
   --btn-bg:     rgba(var(--midnight-rgb), 0.7);
   --btn-edge:   rgba(var(--ochre-rgb), 0.35);
-  --btn-solid:  rgba(var(--navy-rgb), 0.94);
+  --btn-solid:  var(--midnight);
   --btn-ring:   var(--ochre);
   --btn-ink:    var(--ochre);
-  --btn-halo:   rgba(var(--ochre-rgb), 0.16);
+  --btn-halo:   rgba(var(--ochre-rgb), 0.22);
   --btn-drop:   rgba(var(--midnight-rgb), 0.9);
-  --expl-head-bg: rgba(var(--ochre-rgb), 0.12);
+  --expl-head-bg: rgba(var(--ochre-rgb), 0.2);
 
   color-scheme: dark;
 }
@@ -153,17 +153,18 @@
   --stone:    var(--parchment);
   --st-shade: var(--sepia);
   --st-lit:   var(--ochre);
-  --line:     rgba(var(--sepia-rgb), 0.72);
+  --line:     rgba(var(--sepia-rgb), 0.9);
   --gilt:     rgba(var(--sepia-rgb), 0.85);
   --gilt-fill: var(--ochre);
-  --recess:   rgba(var(--sepia-rgb), 0.28);
-  --shadow:   rgba(var(--sepia-rgb), 0.42);
+  --recess:   rgba(var(--sepia-rgb), 0.55);
+  --inscr:    var(--parchment);
+  --shadow:   rgba(var(--sepia-rgb), 0.75);
   --light:    rgba(var(--ochre-rgb), 0.22);
   --beam:     var(--ochre);     --beam-op: 0.72; --spill-blend: normal;
   --glow-rgb: var(--parchment-rgb); --glow-op: 0.55; --glow-blend: soft-light;
-  --side:     rgba(var(--sepia-rgb), 0.3);
-  --fl-shade: var(--sepia);    --tex-op: 0.26;
-  --fl-lit:   var(--parchment); --tex2-op: 0.5;
+  --side:     rgba(var(--sepia-rgb), 0.58);
+  --fl-shade: var(--sepia);    --tex-op: 0.2;
+  --fl-lit:   var(--parchment); --tex2-op: 0.38;
   --leaf-hi:  var(--ochre);
   --leaf-lo:  var(--midnight);
   --vine:     var(--sepia);
@@ -180,8 +181,8 @@
   --vane:   var(--parchment);
   --quill:  var(--sepia);
   --grain-op: 0.09;  --plaster-op: 0.6;
-  --plaster-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .361 0 0 0 0 .271 0 0 0 0 .196 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
-  --vignette: rgba(var(--sepia-rgb), 0.3);
+  --plaster-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='225' elevation='40'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .361 0 0 0 0 .271 0 0 0 0 .196 -1.6 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E");
+  --vignette: rgba(var(--sepia-rgb), 0.6);
   --veil: rgba(var(--parchment-rgb), 0.4);
 
   --card-bg:   rgba(var(--parchment-rgb), 0.95);
@@ -192,8 +193,8 @@
                  0 2px 6px rgba(var(--sepia-rgb), 0.2),
                  0 24px 48px -20px rgba(var(--sepia-rgb), 0.5),
                  0 64px 120px -40px rgba(var(--midnight-rgb), 0.5);
-  --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .361 0 0 0 0 .271 0 0 0 0 .196 -1.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
-  --card-tex-op: 0.4;
+  --card-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.11' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .361 0 0 0 0 .271 0 0 0 0 .196 -1.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  --card-tex-op: 0.24;
   --ink:        var(--midnight);
   --ink-strong: var(--midnight);
   --ink-soft:   rgba(var(--midnight-rgb), 0.8);
@@ -207,12 +208,12 @@
   --expl-bg:    rgba(var(--ochre-rgb), 0.1);
   --btn-bg:     rgba(var(--parchment-rgb), 0.85);
   --btn-edge:   rgba(var(--sepia-rgb), 0.32);
-  --btn-solid:  var(--parchment);
-  --btn-ring:   rgba(var(--sepia-rgb), 0.75);
-  --btn-ink:    var(--vermilion);
-  --btn-halo:   rgba(var(--parchment-rgb), 0.5);
-  --btn-drop:   rgba(var(--sepia-rgb), 0.45);
-  --expl-head-bg: rgba(var(--ochre-rgb), 0.2);
+  --btn-solid:  var(--navy);
+  --btn-ring:   var(--ochre);
+  --btn-ink:    var(--ochre);
+  --btn-halo:   rgba(var(--navy-rgb), 0.2);
+  --btn-drop:   rgba(var(--midnight-rgb), 0.55);
+  --expl-head-bg: rgba(var(--ochre-rgb), 0.32);
 
   color-scheme: light;
 }
@@ -267,7 +268,6 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   align-items: center;
   padding: 26px 16px;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   pointer-events: none;
 }
@@ -313,7 +313,7 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-ln         { stroke: var(--line); }
 .lx-gd         { stroke: var(--gilt); }
 .lx-gf         { fill: var(--gilt-fill); }
-.lx-inscr      { fill: var(--gilt-fill); font: 600 21px var(--serif); letter-spacing: 0.32em; }
+.lx-inscr      { fill: var(--inscr, var(--gilt-fill)); font: 600 21px var(--serif); letter-spacing: 0.32em; }
 .lx-beams      { opacity: var(--beam-op); }
 .lx-mote       { fill: var(--mote); }
 .lx-fl-shade   { flood-color: var(--fl-shade); }
@@ -691,6 +691,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border: 0;
   border-radius: 9px 9px 0 0;
   background: var(--expl-head-bg);
+  border-bottom: 1px solid var(--gold-soft);
   font: 700 12.5px/1 var(--serif);
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -764,17 +765,15 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
   right: max(14px, env(safe-area-inset-right));
-  z-index: 3;
+  z-index: 5;
   pointer-events: auto;
   color: var(--btn-ink);
   background: var(--btn-solid);
-  border: 1.5px solid var(--btn-ring);
+  border: 2px solid var(--btn-ring);
   box-shadow: 0 0 0 5px var(--btn-halo), 0 10px 22px -8px var(--btn-drop),
               inset 0 1px 0 rgba(var(--parchment-rgb), 0.18);
-  animation: lx-corner-in 0.8s var(--ease) 0.6s backwards;
 }
 .lx-corner:hover, .lx-corner:focus-visible { box-shadow: 0 0 0 7px var(--btn-halo), 0 0 26px -4px var(--btn-ring); }
-@keyframes lx-corner-in { from { opacity: 0; transform: scale(0.6); } }
 
 /* Mode button: a moon in dark mode, a sun in light mode */
 .lx-orb {

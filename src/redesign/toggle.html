@@ -1,4 +1,8 @@
-        <button id="lx-theme-btn" class="lx-btn lx-icon-btn lx-corner" type="button" aria-pressed="false" aria-label="Switch between dark and light mode" title="Dark or light mode (T)"
-                onclick="event.stopPropagation(); window.lxSetTheme && window.lxSetTheme(null, this);">
-          <span class="lx-orb" aria-hidden="true"></span>
-        </button>
+<!-- The mode button: on both sides of every card, fixed to the top right
+     corner of the screen and kept outside the scrolling stage, so it is
+     always in the same place. -->
+<button id="lx-theme-btn" class="lx-btn lx-icon-btn lx-corner" type="button" aria-pressed="false" aria-label="Switch between dark and light mode" title="Dark or light mode (T)"
+        onclick="event.stopPropagation(); window.lxSetTheme && window.lxSetTheme(null, this);">
+  <span class="lx-orb" aria-hidden="true"></span>
+</button>
+<script>window.lxSyncTheme && window.lxSyncTheme();</script>

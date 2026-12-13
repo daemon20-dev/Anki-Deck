@@ -307,7 +307,7 @@ def left_half():
     return "".join(o)
 
 
-def cast(cx, r=28, top=ARC_B, base=800, dx=-26):
+def cast(cx, r=28, top=ARC_B, base=800, dx=-40):
     """The soft shadow a column throws on the wall behind it, away from the light."""
     return (f'<path d="M{f(cx - r - 20 + dx)} {top + 6} H{f(cx + r + 20 + dx)} L{f(cx + r + dx)} {top + 60} '
             f'L{f(cx + r + dx + 8)} {base + 30} H{f(cx - r + dx + 8)} L{f(cx - r + dx)} {top + 60} Z" '
@@ -315,7 +315,7 @@ def cast(cx, r=28, top=ARC_B, base=800, dx=-26):
 
 
 def left_columns():
-    return cast(160) + cast(340, dx=-14) + column(160) + column(340)
+    return cast(160) + cast(340, dx=-26) + column(160) + column(340)
 
 
 def archivolt():
@@ -409,52 +409,74 @@ steps = (f'<rect x="-400" y="{STEP}" width="2240" height="100" class="lx-st"/>'
 
 arch_defs = ('<defs>'
              '<linearGradient id="lx-g-col" x1="0" y1="0" x2="1" y2="0">'
-             + stop(0, "--st-shade", .75) + stop(.3, "--st-shade", .2) + stop(.62, "--st-lit", .7)
-             + stop(.8, "--st-lit", .15) + stop(1, "--st-shade", .55) +
+             + stop(0, "--st-shade", 0.96) + stop(.3, "--st-shade", 0.33) + stop(.62, "--st-lit", .7)
+             + stop(.8, "--st-lit", .15) + stop(1, "--st-shade", 0.82) +
              '</linearGradient>'
              '<linearGradient id="lx-g-niche" x1="0" y1="0" x2="1" y2="0">'
-             + stop(0, "--st-shade", .65) + stop(.55, "--st-shade", .15) + stop(1, "--st-shade", .5) +
+             + stop(0, "--st-shade", 0.96) + stop(.55, "--st-shade", 0.26) + stop(1, "--st-shade", 0.75) +
              '</linearGradient>'
              f'<radialGradient id="lx-g-arch" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY}" r="420">'
-             + stop(0, "--st-lit", .7) + stop(.75, "--st-lit", .25) + stop(1, "--st-shade", .35) +
+             + stop(0, "--st-lit", .7) + stop(.75, "--st-lit", .25) + stop(1, "--st-shade", 0.54) +
              '</radialGradient>'
              '<linearGradient id="lx-g-jamb" x1="0" y1="0" x2="1" y2="0">'
-             + stop(0, "--st-shade", .7) + stop(.7, "--st-shade", .2) + stop(1, "--st-lit", .55) +
+             + stop(0, "--st-shade", 0.96) + stop(.7, "--st-shade", 0.33) + stop(1, "--st-lit", .55) +
              '</linearGradient>'
              f'<radialGradient id="lx-g-reveal" gradientUnits="userSpaceOnUse" cx="{AX}" cy="{AY}" r="{A_IN}">'
-             + stop((A_IN - REV) / A_IN, "--st-lit", .6) + stop((A_IN - REV / 2) / A_IN, "--st-shade", .35)
-             + stop(1, "--st-shade", .8) +
+             + stop((A_IN - REV) / A_IN, "--st-lit", .6) + stop((A_IN - REV / 2) / A_IN, "--st-shade", 0.54)
+             + stop(1, "--st-shade", 0.96) +
              '</radialGradient>'
              '<linearGradient id="lx-g-cast" x1="0" y1="0" x2="0" y2="1">'
-             + stop(0, "--st-shade", .75) + stop(.5, "--st-shade", .45) + stop(1, "--st-shade", .2) +
+             + stop(0, "--st-shade", 0.96) + stop(.5, "--st-shade", 0.68) + stop(1, "--st-shade", 0.33) +
              '</linearGradient>'
              # key light: from the sun through the arch, falling off to the edges
              f'<radialGradient id="lx-g-key" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY + 120}" r="980">'
-             + stop(0, "--st-lit", .42) + stop(.3, "--st-lit", .14) + stop(.55, "--st-shade", .08)
-             + stop(.8, "--st-shade", .5) + stop(1, "--st-shade", .82) +
+             + stop(0, "--st-lit", .42) + stop(.3, "--st-lit", .14) + stop(.55, "--st-shade", 0.16)
+             + stop(.8, "--st-shade", 0.75) + stop(1, "--st-shade", 0.96) +
              '</radialGradient>'
              # ambient occlusion: dark under the ceiling and along the ground
              '<linearGradient id="lx-g-ao" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="1000">'
-             + stop(0, "--st-shade", .7) + stop(.33, "--st-shade", .15) + stop(.42, "--st-shade", .3)
-             + stop(.48, "--st-shade", 0) + stop(.8, "--st-shade", 0) + stop(.88, "--st-shade", .35)
-             + stop(1, "--st-shade", .7) +
+             + stop(0, "--st-shade", 0.96) + stop(.33, "--st-shade", 0.26) + stop(.42, "--st-shade", 0.47)
+             + stop(.48, "--st-shade", 0.05) + stop(.8, "--st-shade", 0.05) + stop(.88, "--st-shade", 0.54)
+             + stop(1, "--st-shade", 0.96) +
              '</linearGradient>'
+             '<linearGradient id="lx-g-floorsh" x1="0" y1="0" x2="0" y2="1">'
+             + stop(0, "--st-shade", .92) + stop(.4, "--st-shade", .6) + stop(1, "--st-shade", .1) + '</linearGradient>'
+             '<linearGradient id="lx-g-cornice" x1="0" y1="0" x2="0" y2="1">'
+             + stop(0, "--st-shade", .85) + stop(.35, "--st-shade", .4) + stop(1, "--st-shade", 0) + '</linearGradient>'
+             '<linearGradient id="lx-g-edge" x1="0" y1="0" x2="1" y2="0">'
+             + stop(0, "--st-shade", .9) + stop(.55, "--st-shade", .45) + stop(1, "--st-shade", 0) + '</linearGradient>'
              '<filter id="lx-f-soft" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>'
              # stone texture: large mottling in shade, fine pitting in light
              # (each is drawn once into a small seamless tile, then repeated: cheap to paint)
              '<filter id="lx-f-stone" x="0" y="0" width="1" height="1">'
-             '<feTurbulence type="fractalNoise" baseFrequency=".075 .1" numOctaves="3" seed="7" stitchTiles="stitch" result="n"/>'
+             '<feTurbulence type="fractalNoise" baseFrequency=".15 .19" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>'
              '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -.92" result="a"/>'
              '<feFlood class="lx-fl-shade" result="c"/><feComposite in="c" in2="a" operator="in"/></filter>'
              '<filter id="lx-f-pits" x="0" y="0" width="1" height="1">'
-             '<feTurbulence type="fractalNoise" baseFrequency=".2" numOctaves="2" seed="3" stitchTiles="stitch" result="n"/>'
+             '<feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="1" seed="3" stitchTiles="stitch" result="n"/>'
              '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.4 0 0 0 -1.75" result="a"/>'
              '<feFlood class="lx-fl-lit" result="c"/><feComposite in="c" in2="a" operator="in"/></filter>'
-             '<pattern id="lx-p-stone" patternUnits="userSpaceOnUse" width="160" height="160">'
-             '<rect width="160" height="160" filter="url(#lx-f-stone)"/></pattern>'
-             '<pattern id="lx-p-pits" patternUnits="userSpaceOnUse" width="120" height="120">'
-             '<rect width="120" height="120" filter="url(#lx-f-pits)"/></pattern>'
+             '<pattern id="lx-p-stone" patternUnits="userSpaceOnUse" width="100" height="100">'
+             '<rect width="100" height="100" filter="url(#lx-f-stone)"/></pattern>'
+             '<pattern id="lx-p-pits" patternUnits="userSpaceOnUse" width="80" height="80">'
+             '<rect width="80" height="80" filter="url(#lx-f-pits)"/></pattern>'
              '</defs>')
+def floor_shadow(cx, w, base=800, reach=200):
+    """The shadow a column or pier throws on the ground, pointing away from the sun."""
+    dx = (cx - SX) / (base - SY) * reach        # continue the line from the sun through the base
+    return (f'<path d="M{f(cx - w)} {base} L{f(cx + w)} {base} L{f(cx + w * 1.6 + dx)} {base + reach} '
+            f'L{f(cx - w * 1.6 + dx)} {base + reach} Z" fill="url(#lx-g-floorsh)" filter="url(#lx-f-soft)"/>')
+
+
+def directional():
+    o = [floor_shadow(160, 34), floor_shadow(340, 34), floor_shadow(AX - A_IN + 10, 30, reach=160),
+         # the cornice shades the wall just below it
+         f'<rect x="-400" y="{ARC_B}" width="{AX - A_OUT + 400}" height="64" fill="url(#lx-g-cornice)"/>',
+         # the wall farthest from the opening sinks into shadow
+         '<rect x="-400" y="-200" width="520" height="1200" fill="url(#lx-g-edge)"/>']
+    return "".join(o)
+
+
 walls, cols = left_half(), left_columns()
 # everything but the opening of the arch, for light and texture laid over the stone
 OPEN = f"M{AX - A_IN} {STEP} V{AY} A{A_IN} {A_IN} 0 0 1 {AX + A_IN} {AY} V{STEP} Z"
@@ -463,8 +485,10 @@ shading = (f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-key)"/>'
            f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-ao)"/>'
            f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-stone)" class="lx-tex"/>'
            f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-p-pits)" class="lx-tex2"/>')
+dirs = directional()
 arch = (arch_defs + walls + f'<g {MIRROR}>{walls}</g>' + archivolt()
-        + cols + f'<g {MIRROR}>{cols}</g>' + entablature() + steps + shading)
+        + cols + f'<g {MIRROR}>{cols}</g>' + entablature() + steps
+        + dirs + f'<g {MIRROR}>{dirs}</g>' + shading)
 
 # Light pouring out through the arch. The sun stands inside the opening, so
 # its light leaves through it in a fan: every ray starts at the sun, and the
