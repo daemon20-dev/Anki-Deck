@@ -308,15 +308,15 @@ def left_half():
     return "".join(o)
 
 
-def cast(cx, r=28, top=ARC_B, base=800, dx=-40):
-    """The soft shadow a column throws on the wall behind it, away from the light."""
-    return (f'<path d="M{f(cx - r - 20 + dx)} {top + 6} H{f(cx + r + 20 + dx)} L{f(cx + r + dx)} {top + 60} '
-            f'L{f(cx + r + dx + 8)} {base + 30} H{f(cx - r + dx + 8)} L{f(cx - r + dx)} {top + 60} Z" '
+def cast(cx, r=28, top=ARC_B, base=800, dx=-22):
+    """The soft shadow a column throws on the wall just behind it, on the side away from the opening."""
+    return (f'<path d="M{f(cx - r - 10 + dx)} {top + 6} H{f(cx + r + 6 + dx)} L{f(cx + r + dx)} {top + 60} '
+            f'L{f(cx + r + dx + 4)} {base} H{f(cx - r + dx + 4)} L{f(cx - r + dx)} {top + 60} Z" '
             f'fill="url(#lx-g-cast)" filter="url(#lx-f-soft)"/>')
 
 
 def left_columns():
-    return cast(160) + cast(340, dx=-26) + column(160) + column(340)
+    return cast(160) + cast(340, dx=-16) + column(160) + column(340)
 
 
 def archivolt():
@@ -483,19 +483,20 @@ arch_defs = ('<defs>'
              '<pattern id="lx-p-pits" patternUnits="userSpaceOnUse" width="80" height="80">'
              '<rect width="80" height="80" filter="url(#lx-f-pits)"/></pattern>'
              '</defs>')
-def floor_shadow(cx, w, base=800, reach=200):
-    """The shadow a column or pier throws on the ground, pointing away from the sun."""
+def floor_shadow(cx, w, base=STEP, reach=140):
+    """The shadow a column or pier throws on the ground from the foot of its pedestal,
+    pointing away from the sun (which shines out through the opening)."""
     dx = (cx - SX) / (base - SY) * reach        # continue the line from the sun through the base
     return (f'<path d="M{f(cx - w)} {base} L{f(cx + w)} {base} L{f(cx + w * 1.6 + dx)} {base + reach} '
             f'L{f(cx - w * 1.6 + dx)} {base + reach} Z" fill="url(#lx-g-floorsh)" filter="url(#lx-f-soft)"/>')
 
 
 def directional():
-    o = [floor_shadow(160, 34), floor_shadow(340, 34), floor_shadow(AX - A_IN + 10, 30, reach=160),
+    o = [floor_shadow(160, 42), floor_shadow(340, 42), floor_shadow(AX - A_IN - 12, 24, reach=110),
          # the cornice shades the wall just below it
          f'<rect x="-400" y="{ARC_B}" width="{AX - A_OUT + 400}" height="64" fill="url(#lx-g-cornice)"/>',
          # the wall farthest from the opening sinks into shadow
-         '<rect x="-400" y="-200" width="520" height="1200" fill="url(#lx-g-edge)"/>']
+         '<rect x="-400" y="-200" width="520" height="1200" fill="url(#lx-g-edge)" class="lx-edge"/>']
     return "".join(o)
 
 
@@ -545,16 +546,19 @@ def wear(seed):
     lo, hi = [], []
     # cracks running down the wall from the architrave and up from the steps
     for x0, y0, ang, L in ((rng.uniform(20, 110), ARC_B + 8, 1.75, 150), (rng.uniform(200, 290), STEP - 2, -1.45, 90),
-                           (rng.uniform(380, 418), AY + 20, 1.6, 110), (rng.uniform(-60, 0), ARC_B + 200, 1.3, 120)):
+                           (rng.uniform(380, 418), AY + 20, 1.6, 110), (rng.uniform(-60, 0), ARC_B + 200, 1.3, 120),
+                           (rng.uniform(-300, -140), ARC_B + 8, 1.6, 170), (rng.uniform(-340, -200), STEP - 2, -1.7, 120),
+                           (rng.uniform(60, 110), STEP - 2, -1.35, 70), (rng.uniform(-150, -60), ARC_B + 330, 1.9, 90)):
         lo.append(crack(x0, y0, ang + rng.uniform(-.2, .2), L * rng.uniform(.8, 1.2), rng))
     # spalled patches on the outer wall and the pier
     for x0, y0, r in ((rng.uniform(120, 150), rng.uniform(ARC_B + 120, 640), 16), (rng.uniform(385, 415), rng.uniform(600, 780), 12),
-                      (rng.uniform(-40, 10), rng.uniform(560, 760), 20)):
+                      (rng.uniform(-40, 10), rng.uniform(560, 760), 20), (rng.uniform(-260, -160), rng.uniform(ARC_B + 60, 600), 24),
+                      (rng.uniform(-360, -280), rng.uniform(640, 800), 18), (rng.uniform(230, 270), rng.uniform(ARC_B + 50, 560), 11)):
         lo.append(spall(x0, y0, r * 1.4, r, rng))
     # chipped arrises along the bed joints of the wall
     for i, y in enumerate(range(ARC_B + 40, STEP, 46)):
         for x in range(-400 + (i % 2) * 48, AX - A_IN, 96):
-            if rng.random() < .16 and not (130 < x < 190 or 310 < x < 370):
+            if rng.random() < .27 and not (130 < x < 190 or 310 < x < 370):
                 lo.append(chip(x + rng.choice((-1, 1)) * 2, y, rng, 1.3))
     # a crack across the arch band, from its outer edge in toward the opening
     a = math.radians(rng.uniform(138, 156))
@@ -569,10 +573,20 @@ def wear(seed):
             hi.append(chip(x + rng.uniform(0, 30), ARC_B + 1, rng, .9))
         if rng.random() < .2:
             hi.append(chip(x + rng.uniform(0, 30), STEP + 1, rng, 1.1))
-    # a corner broken off the cornice
-    cx = rng.uniform(-200, 100)
-    hi.append(f'<path d="M{f(cx)} {FRZ - 1} l6 -9 l11 3 l8 -6 l10 12 Z" class="lx-crk-fill"/>'
-              f'<path d="M{f(cx + 6)} {FRZ - 10} l11 3 l8 -6" fill="none" class="lx-hl" stroke-width=".9"/>')
+    # hairline cracks running up the column shafts, and a chipped flute
+    for cx in (160, 340):
+        hi.append(crack(cx + rng.uniform(-14, 14), 796, -1.57 + rng.uniform(-.1, .1), rng.uniform(70, 140), rng, 1.1, False))
+        hi.append(chip(cx + rng.uniform(-20, 20), rng.uniform(ARC_B + 120, 700), rng, 1.0, down=False))
+    # pieces broken off the cornice
+    for cx in (rng.uniform(-300, -150), rng.uniform(-60, 120)):
+        hi.append(f'<path d="M{f(cx)} {FRZ - 1} l6 -9 l11 3 l8 -6 l10 12 Z" class="lx-crk-fill"/>'
+                  f'<path d="M{f(cx + 6)} {FRZ - 10} l11 3 l8 -6" fill="none" class="lx-hl" stroke-width=".9"/>')
+    # a block missing its face low on the pier, and a step with a broken edge
+    bx = rng.uniform(388, 404)
+    hi.append(f'<path d="M{f(bx)} 780 l14 -4 l6 18 l-4 22 l-16 2 l-3 -20 Z" class="lx-crk-fill" opacity=".75"/>'
+              f'<path d="M{f(bx + 14)} 776 l6 18 l-4 22" fill="none" class="lx-hl" stroke-width=".9"/>')
+    sx = rng.uniform(200, 300)
+    hi.append(f'<path d="M{f(sx)} {STEP} l10 7 l18 -2 l9 6 l14 -11 Z" class="lx-crk-fill"/>')
     return "".join(lo), "".join(hi)
 
 
@@ -624,8 +638,10 @@ beams = (f'<defs><radialGradient id="lx-g-beam" gradientUnits="userSpaceOnUse" c
          + stop(0, "--beam", .55) + stop(.35, "--beam", .32) + stop(.7, "--beam", .08) + stop(1, "--beam", 0) +
          f'</radialGradient>'
          f'<clipPath id="lx-c-cone"><path d="{CONE}"/></clipPath>'
-         f'<filter id="lx-f-haze" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter></defs>'
-         f'<path d="{CONE}" fill="url(#lx-g-cone)" filter="url(#lx-f-haze)"/>'
+         f'</defs>'
+         + "".join(f'<path d="{CONE}" fill="url(#lx-g-cone)" opacity="{o}" transform="matrix({k} 0 0 1 {f(SX * (1 - k))} 0)"/>'
+                   for k, o in ((1.1, .3), (1, .35), (.88, .4)))
+         +
          # where the light lands on the steps in front of the opening
          f'<ellipse cx="{AX}" cy="{STEP + 14}" rx="560" ry="34" fill="url(#lx-g-cone)" class="lx-pool"/>')
 
@@ -940,8 +956,7 @@ feathers += "".join(
     for l, d, t, s in ((8, 4, 29, .9), (24, 21, 33, .7), (71, 11, 31, .85), (94, 27, 35, .75)))
 
 # ════════════════ ASSEMBLE ════════════════
-html = ['<!-- ░░ LUMEN ░░ animated background, generated by tools/gen_fresco.py -->\n',
-        '<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true">\n',
+html = ['<div id="lx-scene" data-version="@SCENE_VERSION@" aria-hidden="true" style="display:none">\n',
         layer("lx-base", sky),
         layer("lx-stars lx-stars-a", stars_a),
         layer("lx-stars lx-stars-b", stars_b),
@@ -967,21 +982,27 @@ html = ['<!-- ░░ LUMEN ░░ animated background, generated by tools/gen_fr
 
 script = """<script>
 (function () {
-  /* One living background: Anki desktop swaps the card HTML on every flip,
-     so the first scene is moved out to <body> and kept, and later copies
-     are dropped. A different data-version (the template was edited)
-     replaces the live one. Clients that reload the page (AnkiDroid) offset
-     every animation by the wall clock, so the scene resumes where it was. */
-  var live = document.querySelector('#lx-scene.lx-live');
-  var fresh = document.querySelector('#lx-scene:not(.lx-live)');
-  if (!fresh) return;
+  /* One living background. The scene arrives as inert text (the script
+     block above), so a card that finds a live scene of the same version
+     costs nothing: Anki desktop swaps only the card on each flip, and the
+     background keeps running. Otherwise the scene is built once and moved
+     out to <body>. Clients that reload the page (AnkiDroid) offset every
+     animation by the wall clock, so the scene resumes where it was. It is
+     hidden unless this theme's stylesheet is present, so another note type
+     never shows it. */
+  var src = document.currentScript && document.currentScript.previousElementSibling;
+  if (!src || src.id !== 'lx-scene-src') return;
+  var text = src.textContent, live = document.querySelector('#lx-scene.lx-live');
+  var m = /data-version="([^"]*)"/.exec(text.slice(0, 200));
+  src.parentNode.removeChild(src);
   if (live) {
-    if (live.getAttribute('data-version') === fresh.getAttribute('data-version')) {
-      fresh.parentNode.removeChild(fresh);
-      return;
-    }
+    if (m && live.getAttribute('data-version') === m[1]) return;
     live.parentNode.removeChild(live);
   }
+  var box = document.createElement('div');
+  box.innerHTML = text;
+  var fresh = box.firstElementChild;
+  if (!fresh) return;
   fresh.style.setProperty('--lx-clock', -((Date.now() / 1000) % 86400).toFixed(2) + 's');
   fresh.classList.add('lx-live');
   document.body.insertBefore(fresh, document.body.firstChild);
@@ -989,5 +1010,8 @@ script = """<script>
 </script>
 """
 if __name__ == "__main__":
-    OUT.write_text("".join(html) + script, encoding="utf-8")
+    body = "".join(html)
+    assert "</script" not in body.lower() and "<!--" not in body
+    OUT.write_text('<!-- ░░ LUMEN ░░ animated background, generated by tools/gen_fresco.py -->\n'
+                   '<script type="text/x-lumen-scene" id="lx-scene-src">' + body + '</script>\n' + script, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")

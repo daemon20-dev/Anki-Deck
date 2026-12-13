@@ -95,6 +95,7 @@
     qa.innerHTML = fill(T[c.type][side], c.fields, side);
     qa.querySelectorAll('script').forEach(old => {
       const s = document.createElement('script');
+      for (const at of old.attributes) s.setAttribute(at.name, at.value);   // as Anki does: type and id kept
       s.textContent = old.textContent;
       old.replaceWith(s);
     });

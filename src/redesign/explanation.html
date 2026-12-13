@@ -1,0 +1,23 @@
+      {{#Explanation}}
+      <!-- The explanation, at the bottom of the card, starts closed. The book
+           button in the corner, its heading, the H key or AnkiDroid User
+           Action 1 open and fold it. -->
+      <section id="lx-expl" class="lx-expl">
+        <button id="lx-expl-btn" class="lx-expl-head" type="button" aria-controls="lx-expl-panel" aria-expanded="false"
+                title="Fold or open the explanation (H)"
+                onclick="event.stopPropagation(); window.lxToggleExplanation && window.lxToggleExplanation();">
+          <svg class="lx-book" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 6.5C9.5 4.8 6.2 4.4 3 5v13c3.2-.6 6.5-.2 9 1.5"/>
+            <path d="M12 6.5c2.5-1.7 5.8-2.1 9-1.5v13c-3.2-.6-6.5-.2-9 1.5"/>
+            <path d="M12 6.5v13"/>
+          </svg>
+          <span class="lx-expl-label">Explanation</span>
+          <span class="lx-chev" aria-hidden="true"></span>
+        </button>
+        <div id="lx-expl-panel" class="lx-drawer">
+          <div class="lx-drawer-inner">
+            <div id="gm-expl-body" class="gm-block lx-x">{{Explanation}}</div>
+          </div>
+        </div>
+      </section>
+      {{/Explanation}}

@@ -1,0 +1,11 @@
+<!-- The explanation button: on both sides of every basic card, in the top
+     right corner beside the mode button. It opens the explanation and brings
+     it into view, and folds it again; it is dimmed when the note has none. -->
+<button id="lx-expl-corner" class="lx-btn lx-icon-btn lx-corner lx-corner-2" type="button" aria-label="Open or fold the explanation" aria-pressed="false" title="Explanation (H)"
+        onclick="event.stopPropagation(); window.lxShowExplanation && window.lxShowExplanation();">
+  <svg class="lx-book" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 6.5C9.5 4.8 6.2 4.4 3 5v13c3.2-.6 6.5-.2 9 1.5"/>
+    <path d="M12 6.5c2.5-1.7 5.8-2.1 9-1.5v13c-3.2-.6-6.5-.2-9 1.5"/>
+    <path d="M12 6.5v13"/>
+  </svg>
+</button>

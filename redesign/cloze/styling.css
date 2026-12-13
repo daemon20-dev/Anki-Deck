@@ -10,20 +10,22 @@
      drift down through beams of light that slowly sweep across the
      stone. The scene keeps running when the card flips. Only whole
      layers move, so animating it never repaints the drawing.
-   • One strict palette of eight colours (section 1). Every colour in the
+   • One strict palette of nine colours (section 1). Every colour in the
      theme is one of them, at some opacity, or a mix of two. Dark and
      light mode only swap their roles. By night the blues are a little
      greyer, with warm orange (ochre mixed with vermilion) on the clouds,
-     leaves and trees.
+     leaves and trees, and the stone is two-toned: warm clay where light
+     falls, blue in shade.
      By day the deepest shadows are near-black umber (sepia mixed into
      midnight).
    • Switch modes with the small round button in the top right corner on
      every card, the T key, or AnkiDroid User Action 2. Remembered.
-   • Front: the question and nothing else.
+   • Front: the question, with the explanation closed below it.
    • Back: a line of light opens from a small star, the answer comes into
      focus piece by piece, and the explanation follows at the bottom of
-     the card. The book button in the top left corner brings it into view;
-     its heading, the H key or AnkiDroid User Action 1 fold it away.
+     the card, closed until asked for: the book button beside the mode
+     button, its heading, the H key or AnkiDroid User Action 1 open it and
+     bring it into view, and fold it again.
      Tap a line to focus it.
    • One stylesheet for the basic and cloze note types. No network
      fonts or images. Respects "reduce motion".
@@ -40,6 +42,7 @@
    sepia      #5c4532   92, 69, 50
    vermilion  #a8452b   168, 69, 43    (small accents in light mode)
    laurel     #4d5f3a   77, 95, 58     (leaves and trees)
+   clay       #7d5a45   125, 90, 69    (warm stone by night)
    ════════════════════════════════════════════════ */
 :root {
   --midnight: #050b16;  --midnight-rgb: 5, 11, 22;
@@ -50,6 +53,7 @@
   --sepia: #5c4532;     --sepia-rgb: 92, 69, 50;
   --vermilion: #a8452b;
   --laurel: #4d5f3a;    --laurel-rgb: 77, 95, 58;
+  --clay: #7d5a45;      --clay-rgb: 125, 90, 69;
   /* ember: ochre and vermilion mixed half and half, for warm highlights */
   --ink: #2c2523;  --ink-rgb: 44,37,35;
   --ember: #b9743d;     --ember-rgb: 185, 116, 61;
@@ -76,22 +80,23 @@
   --star-op:  0.85;
   --stone:    var(--navy);
   --st-shade: var(--midnight);
-  --st-lit:   var(--lapis);
+  --st-lit:   var(--clay);     /* two tones: warm where light falls, blue in shade */
   --line:     rgba(var(--midnight-rgb), 0.85);
   --gilt:     rgba(var(--ochre-rgb), 0.85);
   --gilt-fill: var(--ochre);
   --recess:   rgba(var(--midnight-rgb), 0.9);
   --shadow:   rgba(var(--midnight-rgb), 0.94);
-  --edge-hi:  rgba(var(--lapis-rgb), 0.55);
+  --edge-hi:  rgba(var(--clay-rgb), 0.7);
   --crack:    rgba(var(--midnight-rgb), 0.95);
-  --light:    rgba(var(--lapis-rgb), 0.5);
+  --light:    rgba(var(--clay-rgb), 0.55);
   --beam:     var(--ochre);    --beam-op: 0.55;
   /* light sweeping over the stone, and the side it leaves in shadow */
   --glow-rgb: var(--ember-rgb); --glow-op: 0.2;
-  --side:     rgba(var(--midnight-rgb), 0.96);
+  --side:     rgba(var(--midnight-rgb), 0.9);  --side-op: 1;
+  --edge-op:  1;
   /* stone texture */
   --fl-shade: var(--midnight); --tex-op: 0.34;
-  --fl-lit:   var(--lapis);    --tex2-op: 0.28;
+  --fl-lit:   var(--clay);     --tex2-op: 0.3;
   /* plants and land */
   --leaf:     #283021;   /* laurel at half light */
   --leaf-hi:  #5d3a1f;   /* ember at half light */
@@ -103,7 +108,7 @@
   --hill-near: var(--midnight);
   --tree:     var(--midnight);
   --tree-lit: rgba(var(--ember-rgb), 0.55);
-  --temple:   rgba(var(--lapis-rgb), 0.85);
+  --temple:   rgba(var(--clay-rgb), 0.8);
   --fly:      var(--ochre);    --fly-op: 1;
   --mote:   var(--parchment);
   --vane:   rgba(var(--parchment-rgb), 0.92);
@@ -178,7 +183,8 @@
   --light:    rgba(var(--ochre-rgb), 0.22);
   --beam:     var(--ochre);     --beam-op: 0.72;
   --glow-rgb: var(--parchment-rgb); --glow-op: 0.3;
-  --side:     rgba(var(--ink-rgb), 0.7);
+  --side:     rgba(var(--ink-rgb), 0.62); --side-op: 0.8;
+  --edge-op:  0.55;
   --fl-shade: var(--ink);      --tex-op: 0.22;
   --fl-lit:   var(--parchment); --tex2-op: 0.38;
   --leaf:     var(--laurel);
@@ -221,11 +227,11 @@
   --expl-bg:    rgba(var(--ochre-rgb), 0.1);
   --btn-bg:     rgba(var(--parchment-rgb), 0.85);
   --btn-edge:   rgba(var(--sepia-rgb), 0.32);
-  --btn-solid:  var(--navy);
+  --btn-solid:  var(--parchment);
   --btn-ring:   var(--ochre);
-  --btn-ink:    var(--ochre);
-  --btn-halo:   rgba(var(--navy-rgb), 0.2);
-  --btn-drop:   rgba(var(--midnight-rgb), 0.55);
+  --btn-ink:    var(--sepia);
+  --btn-halo:   rgba(var(--ochre-rgb), 0.28);
+  --btn-drop:   rgba(var(--ink-rgb), 0.45);
   --expl-head-bg: rgba(var(--ochre-rgb), 0.32);
 
   color-scheme: light;
@@ -299,7 +305,7 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   /* one viewBox unit on screen (the drawing is 1440 x 900, cropped to fill) */
   --u: max(100vw / 1440, 100vh / 900);
 }
-#lx-scene.lx-live { z-index: 0; }
+#lx-scene.lx-live { z-index: 0; display: block !important; }
 
 /* One shared clock, so the scene never restarts when the card flips */
 #lx-scene *, #lx-scene *::before, #lx-scene *::after {
@@ -343,6 +349,7 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
 .lx-lv         { stroke: var(--leaf-lo); opacity: 0.35; }
 .lx-lvn        { stroke: var(--leaf-lo); stroke-width: 0.55; opacity: 0.45; }
 .lx-fl-veg     { flood-color: var(--veg-shadow); }
+.lx-edge       { opacity: var(--edge-op); }
 .lx-hill-far   { fill: var(--hill-far); }
 .lx-hill-near  { fill: var(--hill-near); }
 .lx-tree       { fill: var(--tree); }
@@ -389,7 +396,13 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   will-change: transform;
 }
 @keyframes lx-pool { from { transform: translate3d(8vw, 0, 0); } to { transform: translate3d(-8vw, 0, 0); } }
-.lx-side, .lx-side::after { background: linear-gradient(90deg, var(--side) 0%, transparent 42%); }
+.lx-side, .lx-side::after {
+  opacity: var(--side-op);
+  background:
+    radial-gradient(60% 55% at 0% 4%, var(--side), transparent 70%),
+    radial-gradient(55% 50% at 0% 100%, var(--side), transparent 72%),
+    linear-gradient(90deg, var(--side) 0%, transparent 22%);
+}
 .lx-side { animation: lx-side 26s ease-in-out infinite alternate; }
 .lx-side::after {
   content: '';
@@ -398,7 +411,7 @@ img { max-width: 100%; height: auto; border-radius: 6px; }
   transform: scaleX(-1);
   animation: lx-side 26s ease-in-out infinite alternate-reverse;
 }
-@keyframes lx-side { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes lx-side { from { opacity: var(--side-op); } to { opacity: calc(var(--side-op) * 0.3); } }
 
 
 /* Fireflies wander and blink */
@@ -573,33 +586,26 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 /* ════════════════════════════════════════════════
    5. FRONT: the card rises, the question comes into focus
    ════════════════════════════════════════════════ */
-.lx-front { animation: lx-rise 0.8s var(--ease) both; }
-.lx-front .lx-q { animation: lx-focus-in 1.1s var(--ease) 0.12s both; }
+.lx-front { animation: lx-rise 0.28s var(--ease) both; }
+.lx-front .lx-q { animation: lx-focus-in 0.32s var(--ease) 0.03s both; }
 
 @keyframes lx-rise {
-  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.985); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to   { opacity: 1; transform: translateZ(0); }
 }
 @keyframes lx-focus-in {
-  from { opacity: 0; filter: blur(10px); transform: translateY(6px); }
-  to   { opacity: 1; filter: none; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* ════════════════════════════════════════════════
    6. BACK: a line of light opens from a star, the answer comes into focus
    ════════════════════════════════════════════════ */
-.lx-back .lx-q { color: var(--ink-soft); font-size: 1.32em; animation: lx-quiet 0.6s ease both; }
+.lx-back .lx-q { color: var(--ink-soft); font-size: 1.32em; }
 .lx-back.lx-cloze .lx-q { color: var(--ink); font-size: 1.22em; animation: none; }
-@keyframes lx-quiet { from { color: var(--ink-strong); } to { color: var(--ink-soft); } }
 
-/* The card grows smoothly to make room (and stays centred) */
-.lx-reveal {
-  display: grid;
-  grid-template-rows: 1fr;
-  animation: lx-open 0.6s var(--ease) both;
-}
-.lx-reveal-inner { min-height: 0; overflow: hidden; }
-@keyframes lx-open { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+/* The answer appears at once, without resizing the card frame by frame */
+.lx-reveal { animation: lx-show 0.2s ease both; }
 
 /* The line of light, the star at its centre, and one ring of light */
 .lx-sep {
@@ -608,7 +614,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   margin: 22px 0 20px;
   background: linear-gradient(90deg, transparent, var(--gold-soft) 18%, var(--gold) 50%, var(--gold-soft) 82%, transparent)
               center / 100% 1px no-repeat;
-  animation: lx-line 0.9s var(--ease) 0.1s both;
+  animation: lx-line 0.4s var(--ease) both;
 }
 .lx-sep::before {
   content: '';
@@ -618,7 +624,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   margin: -6.5px 0 0 -6.5px;
   background: var(--accent);
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: lx-star 0.8s var(--ease) both;
+  animation: lx-star 0.4s var(--ease) both;
 }
 .lx-sep::after {
   content: '';
@@ -629,7 +635,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border-radius: 50%;
   border: 1px solid var(--gold);
   opacity: 0;
-  animation: lx-ring 1.1s var(--ease) 0.15s both;
+  animation: lx-ring 0.6s var(--ease) 0.05s both;
 }
 @keyframes lx-line { from { background-size: 0% 1px; } to { background-size: 100% 1px; } }
 @keyframes lx-star {
@@ -646,16 +652,16 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-x { font-size: 0.96em; color: var(--ink-soft); }
 
 /* If the reveal script never runs, the answer still appears */
-.lx-back .lx-a:not(.lx-inked) { animation: lx-show 0.4s ease 0.3s both; }
+.lx-back .lx-a:not(.lx-inked) { animation: lx-show 0.2s ease 0.05s both; }
 @keyframes lx-show { from { opacity: 0; } to { opacity: 1; } }
 
 /* Reveal units: each paragraph, list item or table comes into focus in
    turn. Only the start state is held (backwards), so once in place every
    line is ordinary, crisp text again. */
 .lx-inked .lx-u {
-  animation: lx-focus-in 0.8s var(--ease) calc(0.32s + var(--i, 0) * 70ms) backwards;
+  animation: lx-focus-in 0.3s var(--ease) calc(0.06s + min(var(--i, 0), 8) * 30ms) backwards;
 }
-.lx-back.lx-cloze .lx-q .lx-u { animation: lx-focus-in 0.8s var(--ease) calc(0.08s + var(--i, 0) * 90ms) backwards; }
+.lx-back.lx-cloze .lx-q .lx-u { animation: lx-focus-in 0.3s var(--ease) calc(0.02s + min(var(--i, 0), 8) * 30ms) backwards; }
 
 /* Focus line: tap a line to keep it bright and dim the rest */
 .lx-u { border-radius: 6px; transition: opacity 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease; }
@@ -677,8 +683,8 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   border: 1px solid var(--gold-soft);
   border-radius: 10px;
   background: var(--expl-bg);
-  animation: lx-btn-in 0.7s var(--ease) 0.5s backwards;
-  transition: padding-bottom 0.5s var(--ease);
+  animation: lx-btn-in 0.3s var(--ease) 0.1s backwards;
+  transition: padding-bottom 0.3s var(--ease);
 }
 .lx-expl:not(.is-open) { padding-bottom: 0; }
 .lx-expl-head {
@@ -726,7 +732,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-drawer {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.5s var(--ease);
+  transition: grid-template-rows 0.3s var(--ease);
 }
 .lx-drawer-inner { min-height: 0; overflow: hidden; }
 .lx-expl.is-open .lx-drawer { grid-template-rows: 1fr; }
@@ -737,7 +743,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
           hyphens: auto;
 }
 .lx-expl:not(.is-open) .lx-u { animation: none; }
-.lx-expl .lx-inked .lx-u { animation-delay: calc(0.7s + var(--i, 0) * 55ms); }
+.lx-expl .lx-inked .lx-u { animation-delay: calc(0.05s + min(var(--i, 0), 8) * 25ms); }
 
 .lx-btn {
   display: inline-flex;
@@ -760,7 +766,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .lx-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .lx-icon-btn { width: 46px; height: 46px; padding: 0; }
 
-/* The mode button sits in the top right corner of the screen, off the card */
+/* The mode and explanation buttons sit together in the top right corner of the screen, off the card */
 .lx-corner {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
@@ -773,7 +779,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   box-shadow: 0 0 0 5px var(--btn-halo), 0 10px 22px -8px var(--btn-drop),
               inset 0 1px 0 rgba(var(--parchment-rgb), 0.18);
 }
-.lx-corner-l { right: auto; left: max(14px, env(safe-area-inset-left)); }
+.lx-corner-2 { right: calc(max(14px, env(safe-area-inset-right)) + 58px); }
 .lx-corner .lx-book { width: 24px; height: 24px; padding: 0; border: 0; background: none; }
 .lx-corner .lx-book path { stroke-width: 1.8; }
 .lx-corner.is-open { background: var(--btn-ring); color: var(--btn-solid); }

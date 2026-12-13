@@ -13,28 +13,7 @@
       <div class="lx-sep" aria-hidden="true"></div>
       <div id="gm-answer" class="gm-block lx-a">{{Back}}</div>
 
-      {{#Explanation}}
-      <!-- The explanation follows the answer at the bottom of the card.
-           Tap its heading, press H or use AnkiDroid User Action 1 to fold it. -->
-      <section id="lx-expl" class="lx-expl is-open">
-        <button id="lx-expl-btn" class="lx-expl-head is-open" type="button" aria-controls="lx-expl-panel" aria-expanded="true"
-                title="Fold or open the explanation (H)"
-                onclick="event.stopPropagation(); window.lxToggleExplanation && window.lxToggleExplanation();">
-          <svg class="lx-book" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 6.5C9.5 4.8 6.2 4.4 3 5v13c3.2-.6 6.5-.2 9 1.5"/>
-            <path d="M12 6.5c2.5-1.7 5.8-2.1 9-1.5v13c-3.2-.6-6.5-.2-9 1.5"/>
-            <path d="M12 6.5v13"/>
-          </svg>
-          <span class="lx-expl-label">Explanation</span>
-          <span class="lx-chev" aria-hidden="true"></span>
-        </button>
-        <div id="lx-expl-panel" class="lx-drawer">
-          <div class="lx-drawer-inner">
-            <div id="gm-expl-body" class="gm-block lx-x">{{Explanation}}</div>
-          </div>
-        </div>
-      </section>
-      {{/Explanation}}
+<!-- @include explanation.html -->
     </div>
   </div>
 </article>
@@ -44,17 +23,7 @@
 
 <!-- @include toggle.html -->
 
-<!-- The explanation button: always in the top left corner of the answer side.
-     It opens the explanation and brings it into view; it is dimmed on cards
-     with no explanation. -->
-<button id="lx-expl-corner" class="lx-btn lx-icon-btn lx-corner lx-corner-l" type="button" aria-label="Show the explanation" title="Explanation (H)"
-        onclick="event.stopPropagation(); window.lxShowExplanation && window.lxShowExplanation();">
-  <svg class="lx-book" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 6.5C9.5 4.8 6.2 4.4 3 5v13c3.2-.6 6.5-.2 9 1.5"/>
-    <path d="M12 6.5c2.5-1.7 5.8-2.1 9-1.5v13c-3.2-.6-6.5-.2-9 1.5"/>
-    <path d="M12 6.5v13"/>
-  </svg>
-</button>
+<!-- @include book.html -->
 
 <!-- @include ../format.html -->
 

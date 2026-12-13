@@ -24,17 +24,23 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
 - **Speed:** only whole layers move (turning, sliding or fading), so the
   browser never has to repaint the drawing while it animates. The plants
   hold still with their shadows drawn once, and repeated stonework is drawn
-  from shared tiles, which keeps each template near 355 KB.
-- **Strict palette:** eight colours and their mixes: midnight `#050b16`,
+  from shared tiles. The background travels inside each template as inert
+  text and is built only once: on Anki desktop a flip swaps just the card,
+  and the live background keeps running untouched. The card itself appears
+  in about a third of a second, using only fades and small movements.
+- **Strict palette:** nine colours and their mixes: midnight `#050b16`,
   navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
-  sepia `#5c4532`, vermilion `#a8452b` (small accents only) and laurel
-  `#4d5f3a` (leaves and trees). They are listed at the top of `styling.css`.
+  sepia `#5c4532`, vermilion `#a8452b` (small accents only), laurel
+  `#4d5f3a` (leaves and trees) and clay `#7d5a45` (lit stone by night, so
+  the night is two-toned: warm where light falls, blue in shade). They are listed at the top of `styling.css`.
   By night the blues are slightly greyer, and a warm orange (ochre and
   vermilion mixed) lights cloud edges, leaves and trees.
   The deepest shadows by day are a near-black umber (sepia mixed into
   midnight).
 - **Weathered stone:** brick courses on the spandrels, bevelled joints,
-  cracks, chipped edges and broken patches, different on each side.
+  cracks (on the walls and up the columns), chipped edges, broken patches,
+  pieces missing from the cornice, the pier and the steps, different on
+  each side.
 - **Dark mode:** a deep blue night, parchment text on midnight, gold
   details. **Light mode:** a rich day sky with deep blue cloud shadows,
   midnight text on parchment. Switch with the round sun or moon button in
@@ -42,16 +48,17 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   the card itself), the **T** key, or User Action 2 on AnkiDroid. Your
   choice is remembered. If your Anki client can't keep it, the cards follow
   Anki's own night mode.
-- **Front:** the question and nothing else on the card.
+- **Front:** the question, with the explanation closed below it.
 - **Back:** a line of light opens from a small star, then the answer comes
   into focus one paragraph, bullet or table at a time.
 - **Focus line:** tap any line of the answer to keep it bright and dim the
   rest. Tap it again to clear.
-- **Explanation:** a round book button sits in the top left corner of every
-  answer side. Tap it to bring the explanation into view, and again to fold
-  it. It is dimmed when the note has no explanation. The explanation itself
-  is open at the bottom of the card under a heading with the same icon; tap
-  the heading, press **H**, or use User Action 1 on AnkiDroid to fold it.
+- **Explanation:** closed until you ask for it. A round book button sits in
+  the top right corner beside the mode button, on both sides of every basic
+  card; tap it, press **H**, or use User Action 1 on AnkiDroid to open the
+  explanation at the bottom of the card and bring it into view, and again to
+  fold it. Its heading opens and folds it too. The button is dimmed when the
+  note has no explanation.
 - **Type:** a book serif for the question, a clean sans for the answer.
   Plain formal answers: one ink colour, structure by bold and bullets only.
 - Works offline (no web fonts or images) and turns animation off when your

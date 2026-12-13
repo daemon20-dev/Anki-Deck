@@ -1,4 +1,4 @@
-<!-- ANSWER REVEAL · FOCUS LINE · EXPLANATION FOLD (heading, H, AnkiDroid User Action 1) -->
+<!-- ANSWER REVEAL · FOCUS LINE · EXPLANATION (book button, heading, H, AnkiDroid User Action 1) -->
 <script>
 (function () {
   'use strict';
@@ -86,32 +86,33 @@
     if (window.lxSyncExplCorner) window.lxSyncExplCorner();
   };
 
-  /* The corner book button: opens the explanation and scrolls it into view;
-     pressed again while it is open, it folds it away. */
+  /* The corner book button (and H, and User Action 1): opens the explanation
+     and brings it into view, or folds it if it is open. */
   window.lxShowExplanation = function () {
     var wrap = document.getElementById('lx-expl');
     if (!wrap) return;
-    var open = !wrap.classList.contains('is-open') || !window.lxExplSeen;
+    var open = !wrap.classList.contains('is-open');
     window.lxToggleExplanation(open);
-    window.lxExplSeen = open;
-    if (open && wrap.scrollIntoView) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    window.lxSyncExplCorner();
+    if (open && wrap.scrollIntoView) {
+      try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { wrap.scrollIntoView(false); }
+    }
   };
   window.lxSyncExplCorner = function () {
     var b = document.getElementById('lx-expl-corner');
     var wrap = document.getElementById('lx-expl');
     if (!b) return;
+    var open = !!(wrap && wrap.classList.contains('is-open'));
     b.disabled = !wrap;
-    b.classList.toggle('is-open', !!(wrap && wrap.classList.contains('is-open')));
+    b.classList.toggle('is-open', open);
+    b.setAttribute('aria-pressed', String(open));
     b.title = wrap ? 'Explanation (H)' : 'No explanation on this card';
   };
-  window.lxExplSeen = false;
   window.lxSyncExplCorner();
 
   if (window.lxSyncTheme) window.lxSyncTheme();
 
   /* AnkiDroid: bind a gesture to "User Action 1" */
-  window.userJs1 = function () { window.lxToggleExplanation(); };
+  window.userJs1 = function () { window.lxShowExplanation(); };
 
   /* Desktop: H toggles the explanation (bound once per page) */
   if (!window.lxHotkeyBound) {
@@ -121,7 +122,7 @@
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.code === 'KeyH' || e.key === 'h' || e.key === 'H') {
-        if (window.lxToggleExplanation) window.lxToggleExplanation();
+        if (window.lxShowExplanation) window.lxShowExplanation();
       }
     });
   }
