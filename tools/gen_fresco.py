@@ -17,9 +17,7 @@ Every layer shares one viewBox (1440 x 900, anchored to the bottom
 centre), so the layers line up on any screen. Only transform and opacity
 are animated.
 """
-import base64
 import math
-import os
 import pathlib
 import random
 
@@ -282,11 +280,13 @@ def left_half():
              f'<rect x="-6" y="{ARC_B + 36}" width="110" height="560" fill="none" class="lx-gd" stroke-width="1.1"/>'
              f'<rect x="4" y="{ARC_B + 46}" width="90" height="540" fill="none" class="lx-ln" stroke-width=".8"/>')
     o.append(garland(10, 90, ARC_B + 80, 46))
+    o.append(wreath(49, ARC_B + 300, 26))
     o.append(garland(10, 90, ARC_B + 470, 40))
     # middle bay (x 188..312): relief panel above a niche with an urn
     bx0, bx1 = 192, 308
     o.append(f'<rect x="{bx0}" y="{ARC_B + 60}" width="{bx1 - bx0}" height="130" class="lx-rc"/>'
              f'<rect x="{bx0}" y="{ARC_B + 60}" width="{bx1 - bx0}" height="130" fill="none" class="lx-gd" stroke-width="1.1"/>')
+    o.append(wreath((bx0 + bx1) / 2, ARC_B + 120, 34))
     nx0, nx1, ntop, nbot = 206, 294, ARC_B + 270, 720
     nr = (nx1 - nx0) / 2
     niche = f"M{nx0} {nbot} V{ntop + nr} A{nr} {nr} 0 0 1 {nx1} {ntop + nr} V{nbot} Z"
@@ -308,29 +308,6 @@ def left_half():
              f'<path d="M{AX - A_OUT - 4} {AY - 10}h{A_OUT - A_IN + 4}M{AX - A_OUT - 4} {AY + 6}h{A_OUT - A_IN + 4}" class="lx-gd" stroke-width="1"/>')
     return "".join(o)
 
-
-
-PAINT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "paintings")
-
-
-def painting(name, x, y, w, h, tone="lx-pt-tone"):
-    """A framed portion of a painting set into a wall panel. Not mirrored, so each side gets its own."""
-    with open(os.path.join(PAINT_DIR, name + ".webp"), "rb") as fh:
-        data = base64.b64encode(fh.read()).decode()
-    return (f'<rect x="{x - 5}" y="{y - 5}" width="{w + 10}" height="{h + 10}" class="lx-pt-mat"/>'
-            f'<image href="data:image/webp;base64,{data}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>'
-            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" class="{tone}"/>'
-            f'<path d="M{x + w} {y} H{x} V{y + h}" fill="none" class="lx-pt-in" stroke-width="5"/>'
-            f'<rect x="{x - 5}" y="{y - 5}" width="{w + 10}" height="{h + 10}" fill="none" class="lx-gd" stroke-width="1.8"/>'
-            f'<rect x="{x - .5}" y="{y - .5}" width="{w + 1}" height="{h + 1}" fill="none" class="lx-gd" stroke-width=".8"/>')
-
-
-def paintings():
-    # near panels: School of Athens (Plato and Aristotle; Diogenes on the steps). Far bays: Icarus; a ceiling apotheosis
-    near, far = (198, ARC_B + 66, 104, 118), (12, ARC_B + 172, 74, 248)
-    mx = lambda b: (1440 - b[0] - b[2],) + b[1:]
-    return (painting("athens", *near) + painting("diogenes", *mx(near))
-            + painting("icarus", *far, "lx-pt-tone lx-pt-far") + painting("apoth", *mx(far), "lx-pt-tone lx-pt-far"))
 
 def cast(cx, r=28, top=ARC_B, base=800, dx=-22):
     """The soft shadow a column throws on the wall just behind it, on the side away from the opening."""
@@ -631,7 +608,7 @@ shading = (f'<path d="{STONE}" fill-rule="evenodd" fill="url(#lx-g-key)"/>'
 dirs = directional()
 arch = (arch_defs + f'<g id="lx-wl">{walls}</g>' + USE_M("lx-wl") + WEAR_CLIP + f'<g {WC}>{wear_l[0]}</g>' + f'<g {MIRROR}><g {WC}>{wear_r[0]}</g></g>' + archivolt()
         + f'<g id="lx-cl">{cols}</g>' + USE_M("lx-cl") + entablature() + steps + f'<g {WC}>{wear_l[1]}</g>' + f'<g {MIRROR}><g {WC}>{wear_r[1]}</g></g>'
-        + f'<g id="lx-dl">{dirs}</g>' + USE_M("lx-dl") + shading + paintings())
+        + f'<g id="lx-dl">{dirs}</g>' + USE_M("lx-dl") + shading)
 
 # Light pouring out through the arch. The sun stands inside the opening, so
 # its light leaves through it in a fan: every ray starts at the sun, and the
