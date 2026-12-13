@@ -36,6 +36,11 @@ theme painted like a classical fresco, and a dark and a light mode. Your current
   the raw field text. On touch screens fewer layers move (the rays, the
   cloud swirl, the light shafts and the cloud bank), and the mode switches
   at once.
+- **Answer layout:** an answer line that fits on one line sits centred; one
+  that wraps is justified across the card. Lists, tables and headings keep
+  their left edge. The back carries Anki's hidden answer marker
+  (`<hr id=answer>`), so Anki knows where the answer starts. Don't use
+  Options > Flip in the Card Types window: it rewrites the two templates.
 - **Strict palette:** nine colours and their mixes: midnight `#050b16`,
   navy `#172a4b`, lapis `#2f5a8f`, ochre `#c9a24f`, parchment `#f0e7d3`,
   sepia `#5c4532`, vermilion `#a8452b` (small accents only), laurel

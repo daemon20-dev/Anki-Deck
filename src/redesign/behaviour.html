@@ -36,13 +36,23 @@
       u.style.setProperty('--i', Math.min(i, 14));
     });
     el.classList.add('lx-inked');
-    return list.length;
+    return list;
+  }
+
+  /* Answer text that fits on one line sits centred; text that runs on to a
+     second line is justified across the full width. Structured answers
+     (lists, tables, headings, labelled rules) keep their left edge. */
+  function fit(el, list) {
+    if (el.classList.contains('gm-rich')) return;
+    list.forEach(function (u) {
+      if (!/^(UL|OL|LI|TABLE|H[1-6])$/.test(u.tagName)) u.classList.add('lx-fit');
+    });
   }
 
   var back = card.classList.contains('lx-back');
   var answer = document.getElementById('gm-answer');
   var expl = document.getElementById('gm-expl-body');
-  if (back && answer) ink(answer);
+  if (back && answer) fit(answer, ink(answer));
   if (back && expl && expl !== answer) ink(expl);
   if (back && card.classList.contains('lx-cloze')) {
     each(card.querySelectorAll('.lx-q .cloze'), function (c, i) {

@@ -960,7 +960,7 @@ script = """<script>
   if (!src || src.id !== 'lx-scene-src') return;
   var text = src.textContent, live = document.querySelector('#lx-scene.lx-live');
   var m = /data-version="([^"]*)"/.exec(text.slice(0, 200));
-  src.parentNode.removeChild(src);
+  src.textContent = '';   // emptied, not removed: Anki walks a live list of scripts, and a removed one made it skip the next
   if (live) {
     if (m && live.getAttribute('data-version') === m[1]) return;
     live.parentNode.removeChild(live);

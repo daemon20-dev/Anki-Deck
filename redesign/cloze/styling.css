@@ -566,6 +566,26 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 
 .lx-a { color: var(--ink); }
+
+/* Answer text: a line that fits sits centred; text that wraps to a second
+   line fills the width and is justified (its last line starts at the left).
+   The card script marks these pieces; lists, tables and headings keep
+   their left edge. */
+.lx-a.lx-fit, .lx-a .lx-fit {
+  width: -webkit-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: justify;
+  text-align-last: left;
+  -webkit-hyphens: auto;
+          hyphens: auto;
+}
+
+/* Anki's marker between question and answer (it looks for this line);
+   it is never drawn. */
+#answer { display: none !important; }
 .lx-x { font-size: 0.96em; color: var(--ink-soft); }
 
 /* If the reveal script never runs, the answer still appears */
@@ -584,8 +604,9 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
    7. EXPLANATION (bottom of the card) · MODE BUTTON (corner)
    ════════════════════════════════════════════════ */
 .lx-expl {
+  --xp: 20px;                                   /* side padding, shared with the heading */
   margin-top: 28px;
-  padding: 0 20px 20px;
+  padding: 0 var(--xp) 20px;
   border: 1px solid var(--gold-soft);
   border-radius: 10px;
   background: var(--expl-bg);
@@ -597,8 +618,8 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
   display: flex;
   align-items: center;
   gap: 10px;
-  width: calc(100% + 40px);
-  margin: 0 -20px 14px;
+  width: calc(100% + 2 * var(--xp));
+  margin: 0 calc(-1 * var(--xp)) 14px;
   padding: 10px 18px 10px 12px;
   border: 0;
   border-radius: 9px 9px 0 0;
@@ -635,19 +656,23 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 }
 .lx-expl-head.is-open .lx-chev { transform: rotate(-135deg); margin-top: 4px; }
 
-.lx-drawer {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s var(--ease);
-}
-.lx-drawer-inner { min-height: 0; overflow: hidden; }
-.lx-expl.is-open .lx-drawer { grid-template-rows: 1fr; }
+/* The drawer is simply shown or hidden (nothing clips it, so no line is
+   ever cut off at its edges), and fades in as it opens. */
+.lx-drawer { display: none; }
+.lx-expl.is-open .lx-drawer { display: block; animation: lx-drawer-in 0.22s var(--ease) both; }
+@keyframes lx-drawer-in { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: none; } }
+
+/* Explanation text: paragraphs justified from a common left edge; list
+   items, labels and headings left-aligned so their lines start together. */
 .lx-expl .lx-x {
   text-align: justify;
   text-align-last: left;
   -webkit-hyphens: auto;
           hyphens: auto;
+  overflow-wrap: anywhere;
 }
+.lx-expl .lx-x li, .lx-expl .lx-x h1, .lx-expl .lx-x h2, .lx-expl .lx-x h3, .lx-expl .lx-x h4,
+.lx-expl .lx-x .gm-term, .lx-expl .lx-x .gm-caps-label, .lx-expl .lx-x .gm-sublabel { text-align: left; }
 .lx-expl:not(.is-open) .lx-u { animation: none; }
 .lx-expl .lx-inked .lx-u { animation-delay: calc(0.05s + min(var(--i, 0), 8) * 25ms); }
 
@@ -803,6 +828,15 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 .gm-block tr > :first-child { font-weight: 700; }
 .gm-block table p { margin: 0; }
 
+/* Paste leftovers that push lines sideways or past the edge: indents and
+   margins from documents, unwrapped preformatted text, fixed widths */
+.gm-block [style*="margin-left"], .gm-block [style*="margin-right"] { margin-left: 0 !important; margin-right: 0 !important; }
+.gm-block [style*="text-indent"] { text-indent: 0 !important; }
+.gm-block [style*="padding-left"]:not(ul):not(ol) { padding-left: 0 !important; }
+.gm-block [style*="white-space"], .gm-block pre { white-space: pre-wrap !important; }
+.gm-block [style*="width"]:not(img):not(td):not(th) { width: auto !important; max-width: 100% !important; }
+.gm-block img, .gm-block pre, .gm-block div, .gm-block p { max-width: 100%; }
+
 /* Paste leftovers that would clash with either mode */
 .gm-block [style*="font-family"] { font-family: inherit !important; }
 .gm-block [style*="color: rgb(0, 0, 0)"], .gm-block [style*="color:rgb(0,0,0)"],
@@ -853,7 +887,7 @@ html.lx-vt::view-transition-new(root) { animation: lx-vt-reveal 0.8s var(--swing
 @media (max-width: 560px) {
   #lx-stage { padding: 18px 12px; }
   #lx-card { padding: 30px 22px; border-radius: 14px; font-size: 16.5px; }
-  .lx-expl { margin-top: 22px; padding: 0 14px 16px; }
+  .lx-expl { --xp: 14px; margin-top: 22px; padding-bottom: 16px; }
   .lx-q { font-size: 1.4em; }
   .lx-back .lx-q { font-size: 1.22em; }
   .lx-sep { margin: 18px 0 16px; }
