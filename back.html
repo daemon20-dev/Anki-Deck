@@ -79,9 +79,11 @@
   <div id="gm-content">
     <div id="gm-question" class="gm-block">{{Front}}</div>
 
-    <!-- Seamless answer reveal (pure CSS) -->
+    <!-- Seamless answer reveal (pure CSS): a moonlit horizon line draws
+         out from the centre, then the answer rises in under it -->
     <div id="gm-back-reveal" class="gm-collapse">
       <div class="gm-collapse-inner">
+        <div class="gm-horizon" aria-hidden="true"></div>
         <div id="gm-answer" class="gm-block">{{Back}}</div>
       </div>
     </div>
@@ -96,16 +98,24 @@
     {{/Explanation}}
   </div>
 
-  <!-- FOOTER: explanation toggle -->
+  <!-- FOOTER: explanation toggle — opens together with the answer, so the
+       front shows nothing but the question -->
+  <div id="gm-footer-reveal" class="gm-collapse gm-auto-reveal">
+  <div class="gm-collapse-inner">
   <div id="gm-footer">
     <button id="gm-expl-btn" type="button" aria-controls="gm-expl-anim-wrap" aria-expanded="false" disabled
             onclick="event.stopPropagation(); window.gmToggleExplanation && window.gmToggleExplanation();">
       Explanation <span class="gm-kbd">H</span>
     </button>
   </div>
+  </div>
+  </div>
 
 </div>
 </div>
+
+<!-- A wish star: now and then, revealing an answer sends one across the sky -->
+<div id="gm-wish" aria-hidden="true"></div>
 
 <script>
 (function () {
@@ -477,7 +487,22 @@
       btn.classList.toggle('gm-expl-open', open);
       btn.setAttribute('aria-expanded', String(open));
     }
+    // On a long card, glide just far enough to bring the opened
+    // explanation into view once it has finished opening.
+    clearTimeout(window.gmExplScroll);
+    if (open) window.gmExplScroll = setTimeout(function () {
+      var body = document.getElementById('gm-expl-body');
+      if (body && body.isConnected && body.getBoundingClientRect().bottom > window.innerHeight) {
+        try { body.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        catch (e) { body.scrollIntoView(false); }
+      }
+    }, 340);
   };
+
+  /* ── Wish star: about one answer in four sends a shooting star across
+     the sky — a small, unpredictable reward that never gets routine. ── */
+  var wish = document.getElementById('gm-wish');
+  if (wish && Math.random() < 0.25) wish.className = 'is-on';
 
   // Enable the button only when this card has an explanation. The click is
   // handled by its inline onclick (no listener to stack up across renders).
